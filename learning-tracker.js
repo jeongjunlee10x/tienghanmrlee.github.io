@@ -63,19 +63,26 @@ export async function recordEvent(kind, title, detail = '') {
   title = clean(title, 110);
   detail = clean(detail, 110);
   if (!title) return;
-  const key = `${kind}|${page}|${title}|${detail}`;
-  const last = recentlySaved.get(key) || 0;
-  if (Date.now() - last < 20000) return;
-  recentlySaved.set(key, Date.now());
+  let key, reservedAt;
   try {
     const user = await currentVerifiedUser();
     if (!user) return;
+    // Reserve only after authentication and scope the deduplication to this UID.
+    key = JSON.stringify([user.uid, kind, page, title, detail]);
+    const now = Date.now();
+    const last = recentlySaved.get(key);
+    if (last !== undefined && now - last < 20000) return;
+    for (const [oldKey, timestamp] of recentlySaved) {
+      if (now - timestamp >= 20000) recentlySaved.delete(oldKey);
+    }
+    reservedAt = now;
+    recentlySaved.set(key, reservedAt);
     await addDoc(collection(db, 'users', user.uid, 'learningEvents'), {
       kind, page, title, detail, createdAt: serverTimestamp()
     });
   } catch (error) {
     console.warn('Chưa ghi được lịch sử học tập:', error.code || error.message);
-    recentlySaved.delete(key);
+    if (key !== undefined && recentlySaved.get(key) === reservedAt) recentlySaved.delete(key);
   }
 }
 
