@@ -55,6 +55,16 @@ require('firebase/compat/firestore');
   const stable=signed.collection(attemptPath).doc('retry-stable-workbook-attempt');
   await assertSucceeds(stable.set(practice));
   await assertFails(stable.set(practice)); // No duplicate updates; server read lets client confirm first save.
+  const other = env.authenticatedContext('learner_B',{email_verified:true}).firestore();
+  await assertFails(other.doc(stable.path).get());
+  await assertFails(other.doc('users/'+uid+'/speakingAttempts/example').get());
+  await assertFails(other.doc(path).get());
+  await assertFails(signed.doc('users/'+uid).set({role:'admin'}));
+  await assertFails(signed.doc('examResults/'+uid+'/attempts/score').set({score:100}));
+  await assertFails(signed.doc(path).set(data));
+  const inconsistent = 'workbook-1-1-2';
+  await assertFails(signed.doc('mrleeV12SparkQueue/'+uid+'-'+day+'-'+inconsistent)
+    .set({...data,activityKey:inconsistent}));
   const saved=await assertSucceeds(stable.get());
   if(!saved.exists)throw Error('Cannot recover stable Workbook attempt after duplicate submission');
  

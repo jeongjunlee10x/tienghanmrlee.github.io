@@ -8,9 +8,11 @@ import { getAuth, reload } from 'https://www.gstatic.com/firebasejs/12.19.0/fire
 import { getFirestore, addDoc, collection, doc, setDoc, getDocFromServer, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
-const page = location.pathname.split('/').pop().toLowerCase();
+const slug = location.pathname.split('/').pop().toLowerCase();
+const page = slug.endsWith('.html') ? slug : slug + '.html';
 const TRACKED_PAGES = new Map([
   ['bai-hoc.html', 'Danh mục bài học'],
+  ['hoc-theo-bai.html', 'Học theo bài'],
   ['so-cap-1.html', 'Giáo trình Sơ cấp 1'],
   ['so-cap-2.html', 'Giáo trình Sơ cấp 2'],
   ['bo-sach.html', 'Bộ sách Tiếng Hàn'],
@@ -55,7 +57,7 @@ function saveFailureMessage(error) {
 const clean = (text, max = 110) => String(text ?? '').trim().slice(0, max);
 const recentlySaved = new Map();
 
-async function recordEvent(kind, title, detail = '') {
+export async function recordEvent(kind, title, detail = '') {
   if (!TRACKED_PAGES.has(page)) return;
   if (!['visit', 'lesson', 'topic', 'practice'].includes(kind)) return;
   title = clean(title, 110);

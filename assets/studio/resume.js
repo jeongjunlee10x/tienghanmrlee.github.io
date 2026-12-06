@@ -1,0 +1,41 @@
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+import {getFirestore,collection,query,orderBy,limit,startAfter,getDocs} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
+import {firebaseConfig,isFirebaseConfigured} from '../../firebase-config.js';
+
+const link = document.querySelector('[data-last-lesson]');
+function lessonFromRecord(data) {
+  if (data.kind !== 'lesson') return null;
+  const current = /^Cấp ([1-6]) · Bài ([1-9]|1[0-5])$/.exec(data.title);
+  const older = /^Sơ cấp ([12]) · Bài ([1-9]|1[0-5])$/.exec(data.title);
+  const match = current || older;
+  if (!match) return null;
+  return {cap:match[1], bai:match[2]};
+}
+async function showLastLesson(user, auth, db) {
+  link.hidden = true;
+  link.removeAttribute('href');
+  if (!user?.emailVerified) return;
+  const events = collection(db,'users',user.uid,'learningEvents');
+  let cursor;
+  while (auth.currentUser?.uid === user.uid) {
+    const constraints = [orderBy('createdAt','desc')];
+    if (cursor) constraints.push(startAfter(cursor));
+    const snapshot = await getDocs(query(events,...constraints,limit(50)));
+    if (auth.currentUser?.uid !== user.uid) return;
+    const lesson = snapshot.docs.map(doc => lessonFromRecord(doc.data())).find(Boolean);
+    if (lesson) {
+      link.href = 'hoc-theo-bai.html?cap='+lesson.cap+'&bai='+lesson.bai;
+      link.textContent = 'Học tiếp · Cấp '+lesson.cap+' · Bài '+lesson.bai;
+      link.hidden = false;
+      return;
+    }
+    if (snapshot.size < 50) return;
+    cursor = snapshot.docs[snapshot.size-1];
+  }
+}
+if (link && isFirebaseConfigured) {
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  onAuthStateChanged(auth,user => showLastLesson(user,auth,getFirestore(app)).catch(error => console.warn('Lịch sử học:',error.code)));
+}

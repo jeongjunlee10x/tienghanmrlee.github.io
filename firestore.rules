@@ -551,7 +551,7 @@ service cloud.firestore {
             && d.day >= 1 && d.day <= 15
             && d.format.matches('^([1-9]|1[0-5])$')
             && d.answers.size() == 6
-            && d.activityKey.matches('^workbook-[1-6]-([1-9]|1[0-5])-([1-9]|1[0-5])$'))
+            && d.activityKey == 'workbook-' + string(d.level) + '-' + string(d.day) + '-' + d.format)
           || (d.type == 'attendance'
             && d.activityKey == 'attendance'
             && d.level == 0 && d.day == 0
@@ -560,12 +560,12 @@ service cloud.firestore {
             && (d.level == 1 || d.level == 2)
             && d.day >= 1 && d.day <= 60
             && d.format == '' && d.answers.size() <= 20
-            && d.activityKey.matches('^(quiz|listening)-[12]-([1-9]|[1-5][0-9]|60)$'))
+            && d.activityKey == d.type + '-' + string(d.level) + '-' + string(d.day))
           || ((d.type == 'mock' || d.type == 'mock-listening' || d.type == 'mock-reading')
             && (d.level == 1 || d.level == 2) && d.day == 0
             && (d.format == 'PBT' || d.format == 'IBT')
             && d.answers.size() <= 110
-            && d.activityKey.matches('^mock(-listening|-reading)?-[12]-(PBT|IBT)$'))
+            && d.activityKey == d.type + '-' + string(d.level) + '-' + d.format)
         );
       }
       allow get: if verified() && resource.data.uid == request.auth.uid;

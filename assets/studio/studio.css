@@ -1,0 +1,18 @@
+/* MR LEE learning workspace. Preserve the independent night theme. */
+[data-last-lesson][hidden]{display:none!important}
+html[data-mrlee-home-design][data-mrlee-home-mode="fresh"] #mrleeNewHome#mrleeNewHome .mr27-hero{background:#123a3b!important;color:#fff!important;border-radius:24px!important;overflow:hidden}
+html[data-mrlee-home-design][data-mrlee-home-mode="fresh"] #mrleeNewHome#mrleeNewHome .mr27-hero-copy{background:#123a3b!important;color:white!important;padding:clamp(24px,4vw,60px)!important}
+html[data-mrlee-home-design][data-mrlee-home-mode="fresh"] #mrleeNewHome#mrleeNewHome .mr27-hero-copy :is(h1,h1 em,p,.mr27-eyebrow){color:white!important}
+html[data-mrlee-home-design][data-mrlee-home-mode="fresh"] #mrleeNewHome#mrleeNewHome .mr27-actions a:first-child{background:#baf16a!important;color:#123a3b!important}
+.studio-paths{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.studio-paths a{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid currentColor;border-radius:24px;color:inherit;font-weight:650;text-decoration:none}
+html:not([data-mrlee-theme="future"]) :is(.mr-lesson-directory-head,.pro-wrap .mrlee27-workintro,.main:has(.stats) .intro){border-left:6px solid #2a7666!important;border-radius:16px!important;background:#eff5e9!important;color:#193c35!important}
+html:not([data-mrlee-theme="future"]) :is(.mr-lesson-section,.pro-wrap .pro-panel,.main:has(.stats) .panel,.ts-program-card,.room-browser-content,.tv-panel,.v10-card){border:1px solid #cad8ce!important;border-radius:16px!important;box-shadow:0 5px 20px #213c3010!important}
+html:not([data-mrlee-theme="future"]) :is(.mr-lesson-section-head h2,.main:has(.stats) h2,.ts-section h2,.pro-wrap h2){color:#163e38!important;text-wrap:balance}
+#lessonContent .mr-lesson-jump{display:flex;gap:6px;flex-wrap:wrap;padding:10px}
+#lessonWorkbook{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+#lessonWorkbook>a{min-width:0!important}
+.main:has(.stats) .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.main:has(.stats) .stat{padding:clamp(12px,3vw,22px);border-top:3px solid #57997f}
+@media(min-width:900px){.pro-wrap #workListPanel .pro-grid,#lessonGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.main:has(.stats) .columns{display:grid;grid-template-columns:minmax(0,1fr)}.studio-paths a{min-height:44px}.mr-lesson-jump a{flex:1 1 40%;text-align:center}}
