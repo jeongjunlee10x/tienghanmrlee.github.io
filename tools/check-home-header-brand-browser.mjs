@@ -14,12 +14,9 @@ try{
  ])for(const theme of ['fresh','future']){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
   try{
-   await context.addInitScript(value=>{
-    localStorage.setItem('MRLEE.THEME.V1',value);
-    sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',value);
-   },theme);
    const page=await context.newPage();
-   await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+   const entry=theme==='future'?'future.html':'index.html';
+   await page.goto('http://127.0.0.1:8765/'+entry,{waitUntil:'domcontentloaded',timeout:60000});
    await page.locator('.site-header .header-inner > a.brand .mrlee-header-brand-name')
     .waitFor({state:'visible',timeout:25000});
    await page.waitForFunction(()=>document.querySelector('.site-header .brand img')?.complete);

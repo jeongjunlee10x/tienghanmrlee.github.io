@@ -4,6 +4,15 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'future.html'
+      - 'assets/branding/home-header-brand-v1.css'
+      - 'tools/check-home-header-brand-browser.mjs'
+      - '.github/workflows/mrlee-home-brand.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'future.html'
       - 'assets/branding/home-header-brand-v1.css'
       - 'tools/check-home-header-brand-browser.mjs'
       - '.github/workflows/mrlee-home-brand.yml'
