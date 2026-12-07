@@ -8,9 +8,11 @@ import { getAuth, reload } from 'https://www.gstatic.com/firebasejs/12.19.0/fire
 import { getFirestore, addDoc, collection, doc, setDoc, getDocFromServer, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
-const page = location.pathname.split('/').pop().toLowerCase();
+const slug = location.pathname.split('/').pop().toLowerCase();
+const page = slug.endsWith('.html') ? slug : slug + '.html';
 const TRACKED_PAGES = new Map([
   ['bai-hoc.html', 'Danh mục bài học'],
+  ['hoc-theo-bai.html', 'Học theo bài'],
   ['so-cap-1.html', 'Giáo trình Sơ cấp 1'],
   ['so-cap-2.html', 'Giáo trình Sơ cấp 2'],
   ['bo-sach.html', 'Bộ sách Tiếng Hàn'],
@@ -55,25 +57,32 @@ function saveFailureMessage(error) {
 const clean = (text, max = 110) => String(text ?? '').trim().slice(0, max);
 const recentlySaved = new Map();
 
-async function recordEvent(kind, title, detail = '') {
+export async function recordEvent(kind, title, detail = '') {
   if (!TRACKED_PAGES.has(page)) return;
   if (!['visit', 'lesson', 'topic', 'practice'].includes(kind)) return;
   title = clean(title, 110);
   detail = clean(detail, 110);
   if (!title) return;
-  const key = `${kind}|${page}|${title}|${detail}`;
-  const last = recentlySaved.get(key) || 0;
-  if (Date.now() - last < 20000) return;
-  recentlySaved.set(key, Date.now());
+  let key, reservedAt;
   try {
     const user = await currentVerifiedUser();
     if (!user) return;
+    // Reserve only after authentication and scope the deduplication to this UID.
+    key = JSON.stringify([user.uid, kind, page, title, detail]);
+    const now = Date.now();
+    const last = recentlySaved.get(key);
+    if (last !== undefined && now - last < 20000) return;
+    for (const [oldKey, timestamp] of recentlySaved) {
+      if (now - timestamp >= 20000) recentlySaved.delete(oldKey);
+    }
+    reservedAt = now;
+    recentlySaved.set(key, reservedAt);
     await addDoc(collection(db, 'users', user.uid, 'learningEvents'), {
       kind, page, title, detail, createdAt: serverTimestamp()
     });
   } catch (error) {
     console.warn('Chưa ghi được lịch sử học tập:', error.code || error.message);
-    recentlySaved.delete(key);
+    if (key !== undefined && recentlySaved.get(key) === reservedAt) recentlySaved.delete(key);
   }
 }
 

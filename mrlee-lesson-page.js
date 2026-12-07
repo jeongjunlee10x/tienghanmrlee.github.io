@@ -270,6 +270,7 @@ function showLesson(){
   document.title=`${levelName} · Bài ${bai}: ${u.title} | Tiếng Hàn Mr Lee`;
   $('lessonTitle').textContent=`${levelName} · Bài ${bai}: ${u.title}`;
   $('lessonIntro').textContent=u.goal;
+  import('./learning-tracker.js').then(({recordEvent}) => recordEvent('lesson', `Cấp ${cap} · Bài ${bai}`, u.title)).catch(error => console.warn('Lịch sử học:', error.code));
   $('lessonContent').classList.remove('mr-new-hidden');$('lessonCards').classList.add('mr-new-hidden');
   $('lessonTip').textContent=LEVEL_TIPS[cap];renderGrammar(d);renderVocab(d);renderSpeaking(d,samples);renderWorkbook(d,units);
   $('lessonContentNote').textContent=cap<=2?'Từ vựng và ngữ pháp dựa trên văn bản giáo trình Mr Lee cung cấp; các mục đang tiếp tục được hiệu đính.':'Nội dung Trung–Cao cấp: từ trọng tâm theo chủ đề và từ mở rộng theo cấp; biên soạn độc lập theo khung 6 cấp. Ví dụ, sắc thái từ và bài tập cần giáo viên thẩm định trước khi sử dụng chính thức.';
