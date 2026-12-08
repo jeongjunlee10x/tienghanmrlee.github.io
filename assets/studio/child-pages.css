@@ -1,0 +1,131 @@
+/* The two home pages have their own art direction. Child pages share the same
+   reading rhythm while their existing templates retain control of interaction. */
+html[data-mrlee-v3-ui]:not([data-mrlee-home-mode]) {
+  --studio-accent: #23715e;
+  --studio-line: #b8d2c7;
+  --studio-paper: #f5faf6;
+  --studio-ink: #153f35;
+  --studio-edge: clamp(14px, 2.4vw, 30px);
+}
+
+html[data-mrlee-v3-ui][data-mrlee-theme="future"] {
+  --studio-accent: #8adcc0;
+  --studio-line: #426658;
+  --studio-paper: #142d31;
+  --studio-ink: #edf8f4;
+}
+
+html[data-mrlee-v3-ui]:not([data-mrlee-home-mode]) {
+  & :is(main, .auth-wrap, .topik-directory, body > header) h1 {
+    border-inline-start: 4px solid var(--studio-accent);
+    padding-inline-start: .48em;
+    letter-spacing: -.025em;
+    line-height: 1.18;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  & :is(main, .topik-directory) :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--studio-accent);
+    outline-offset: 3px;
+  }
+
+  /* Roadmaps, textbook indexes and the five study-abroad checklists */
+  & :is(.seo-lesson-grid, .seo-grid, .check-grid, .books-grid, .test-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(12px, 2vw, 24px);
+  }
+  & :is(.seo-lesson-card, .seo-level-card, .books-section article, .wrap.content .block, .lesson > .lesson-section) {
+    border-inline-start: 4px solid var(--studio-accent);
+    border-radius: 5px 16px 16px 5px;
+    padding: var(--studio-edge);
+  }
+  & :is(.lesson-nav, .stepsbar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+  & :is(.lesson-nav, .stepsbar) a {
+    padding: .55em .8em;
+    border-radius: .65em;
+  }
+  & .seo-hero-copy { padding: clamp(22px, 4vw, 52px); }
+  & .seo-section > h2 { border-block-end: 1px solid var(--studio-line); padding-block-end: .4em; }
+  & .check-grid label { align-items: flex-start; padding: 1em; border-radius: 12px; }
+  & .check-grid input { accent-color: var(--studio-accent); }
+
+  /* Practice, speaking, exams and culture. Leave answer states and timers intact. */
+  & :is(.mr-new-panel, .mp-panel, .tv-panel, .v10-card, .pro-panel, .lessonBlock, .phrase-layout .panel) {
+    border-inline-start: 3px solid var(--studio-line);
+    border-radius: 15px;
+  }
+  & :is(.tv-hero, .v10-hero, .mp-heading, .section-hero, .lessonHero) { padding-inline: var(--studio-edge); }
+  & :is(.filters, .v10-controls, .tv-listen-ctrl, .level-tabs) { gap: .65rem; }
+  & :is(.filters, .v10-controls, .tv-listen-ctrl) :is(select, input:not([type="checkbox"]):not([type="radio"])) {
+    max-width: 100%; min-height: 40px;
+  }
+  & :is(audio, .question-grid img, .mr-lesson-section img) { max-inline-size: 100%; }
+  & .topik-directory .topik-destinations {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 14px; margin-block: 1.5rem;
+  }
+  & .topik-destinations a.card {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: .6rem; margin: 0; padding: var(--studio-edge);
+    border: 1px solid var(--studio-line); border-top: 4px solid var(--studio-accent);
+    color: var(--studio-ink); background: var(--studio-paper);
+  }
+  & .topik-destinations :is(h2, small) { color: inherit; margin: 0; }
+
+  /* Listening collection, culture catalogue and specialist learning hubs */
+  & :is(main:has(> #groups) #results, #topicSection .cards, .lesson-level-grid, .school-grid, .scholar-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    align-items: stretch;
+    gap: 1rem;
+  }
+  & main:has(> #groups) #results article {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 1rem; border: 1px solid var(--studio-line); border-radius: 14px;
+    background: var(--studio-paper); color: var(--studio-ink);
+  }
+  & main:has(> #groups) #results audio { width: 100%; }
+  & :is(#topicSection .tools, .mp-stats, .mr27-shortcuts, .ml-ai-workspace, .v10-toolbar) { gap: .8rem; }
+  & :is(.atlas-layout, .mrlee-map-shell, .scholar-finder, .school-grid > article, #topicSection .cards > article) {
+    border-radius: 16px; border: 1px solid var(--studio-line);
+  }
+  & :is(.layout:has(#auth-form) .intro, .seo-hero):not([hidden]) {
+    background-color: #153f39;
+    background-image: linear-gradient(120deg, #153f39, #20565a);
+    color: white;
+  }
+  & .layout:has(#auth-form) .primary { background: #155c4b; color: white; }
+  & :is(.game-room-title, .hero4, .mr27-copy, .ts-hero-copy) h1 { text-wrap: balance; }
+  & main > .card:only-child, & main > section:only-child:has(> .tag + h1) {
+    padding: clamp(18px, 4vw, 44px); border-inline-start: 4px solid var(--studio-accent);
+    border-radius: 16px;
+  }
+
+  /* Personal study, accounts and administration */
+  & :is(.layout .panel, .ml-ai-workspace, .main-pad .panel, .two-col .panel, .mz-admin-panel, .mrlee-rules .mrlee-rule-note) {
+    border: 1px solid var(--studio-line); border-radius: 16px;
+  }
+  & .field input:focus-visible { border-color: var(--studio-accent); }
+  & .stats > .stat { border-block-start: 3px solid var(--studio-accent); }
+  & :is(.mlb-page-intro, .ml-ai-hero, .mz-admin-intro, .mrlee-rules) { padding-inline: var(--studio-edge); }
+
+  /* Game lobby containers only. Board coordinates and canvases stay game-owned. */
+  & :is(.game-room-lobby, .room-browser-content, .gm-lobby, .arena-room-section, .mz-selectors) {
+    border-inline-start: 3px solid var(--studio-line); border-radius: 16px;
+  }
+  & :is(.room-browser-grid, .gm-player-grid, .mz-verified-grid) { gap: clamp(10px, 1.6vw, 20px); }
+
+  @media (max-width: 640px) {
+    & :is(.seo-grid, .seo-lesson-grid, .check-grid, .topik-destinations) { grid-template-columns: minmax(0, 1fr); }
+    & :is(.wrap.content, .layout-directory, .phrase-layout) { grid-template-columns: minmax(0, 1fr); }
+    & :is(.stepsbar, .lesson-nav) a { min-height: 44px; box-sizing: border-box; }
+    & .wrap.content .sidebar { position: static; }
+  }
+}

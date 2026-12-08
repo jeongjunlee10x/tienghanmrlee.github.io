@@ -1,3 +1,4 @@
+@import url("child-pages.css?v=20261208");
 /* MR LEE learning workspace. Preserve the independent night theme. */
 [data-last-lesson][hidden]{display:none!important}
 html[data-mrlee-home-design][data-mrlee-home-mode="fresh"] #mrleeNewHome#mrleeNewHome .mr27-hero{background:#123a3b!important;color:#fff!important;border-radius:24px!important;overflow:hidden}
