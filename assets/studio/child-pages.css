@@ -16,7 +16,7 @@ html[data-mrlee-v3-ui][data-mrlee-theme="future"] {
 }
 
 html[data-mrlee-v3-ui]:not([data-mrlee-home-mode]) {
-  & :is(main, .auth-wrap, .topik-directory, body > header) h1 {
+  & :is(main, .auth-wrap, .topik-directory, body > header, body > .hero, .books-hero, .mlb-page-intro) h1 {
     border-inline-start: 4px solid var(--studio-accent);
     padding-inline-start: .48em;
     letter-spacing: -.025em;
@@ -127,5 +127,8 @@ html[data-mrlee-v3-ui]:not([data-mrlee-home-mode]) {
     & :is(.wrap.content, .layout-directory, .phrase-layout) { grid-template-columns: minmax(0, 1fr); }
     & :is(.stepsbar, .lesson-nav) a { min-height: 44px; box-sizing: border-box; }
     & .wrap.content .sidebar { position: static; }
+    & .top:has(.topnav) .top-in { flex-wrap: wrap; gap: .4rem; padding-block: .5rem; }
+    & .top:has(.topnav) .topnav { min-width: 0; max-width: 100%; flex-wrap: wrap; gap: .4rem .75rem; }
+    & .top:has(.topnav) .top-logo img { max-width: min(145px, 60vw); }
   }
 }
