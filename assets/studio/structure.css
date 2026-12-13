@@ -21,9 +21,6 @@
   html body:has(.mrlee-to-top) :is(.mr30-top,a.top-button[href="#top"]) {display:none!important}
   html #mrleeContactBand,html #mr4-page-banner {box-sizing:border-box;max-width:100%!important}
   html #mrleeContactNative > summary {box-sizing:border-box}
-  html:root[data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-media>img {
-    object-position:95% 42%!important;
-  }
   @media(min-width:851px) {
     html:root[data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-copy {
       padding:clamp(24px,2.5vw,40px)!important;gap:12px!important;
