@@ -1,0 +1,95 @@
+#advisor{--ink:#143733;--sub:#49665f;--paper:#fffefa;--line:#cbdcd4;--tone:#eef7f0;--accent:#03634f;--warn:#a23123;margin:0;color:var(--ink);line-height:1.55;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+[data-mrlee-theme=future] #advisor{--ink:#f3faf8;--sub:#bed0dc;--paper:#0e2339;--line:#39546c;--tone:#17364d;--accent:#91ebcc;--warn:#ffac98;color-scheme:dark}
+#advisor *{box-sizing:border-box}
+#advisor [hidden]{display:none!important}
+#advisor .skip:not(:focus){position:absolute;left:-200vw}
+#advisor :focus-visible{outline:3px solid #e89732!important;outline-offset:3px}
+#advisor a{color:var(--accent);text-underline-offset:4px}
+#advisor header,#advisor nav,#advisor .brand,#advisor #actions,#advisor .review{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#advisor header{background:var(--paper);padding:10px max(4%,calc((100% - 1160px)/2));border-bottom:1px solid var(--line)}
+#advisor header a{text-decoration:none;color:var(--ink);font-weight:650}
+#advisor .brand{gap:6px;letter-spacing:.08em}
+#advisor img{object-fit:contain}
+#advisor nav{gap:28px;font-size:14px}
+#advisor button{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--accent);padding:11px 18px;min-height:44px;cursor:pointer}
+#advisor button:hover,#advisor .choice:hover{border-color:var(--accent)}
+#advisor .mrlee-theme-switch{display:flex;gap:3px}
+#advisor .mrlee-theme-switch button{padding:6px 12px;font-size:14px}
+#advisor button[aria-pressed=true],#advisor #actions button:last-of-type,#advisor #next{background:var(--accent);color:var(--paper);border-color:transparent}
+#advisor main{display:grid;grid-template-columns:34fr 66fr;align-items:start;gap:24px;width:min(1160px,94%);margin:clamp(18px,4vw,58px) auto}
+#advisor main>*{min-width:0;border-radius:24px;box-shadow:0 10px 34px #112e2910}
+#advisor #guide{background:linear-gradient(155deg,#103b39 10%,#103b39f2 55%,#103b3985),url(maehwa.webp) right bottom/auto 100%;color:#fff;padding:clamp(22px,3vw,38px);position:sticky;top:20px}
+[data-mrlee-theme=future] #advisor #guide{background:linear-gradient(155deg,#0a2039 10%,#0a2039f0 55%,#0a203960),url(moon.webp) right bottom/auto 100%}
+#guide .eyebrow{letter-spacing:.14em;font-weight:750;color:#bdeece;font-size:12px}
+#advisor #guide h1{font-size:clamp(29px,3vw,42px);letter-spacing:-.04em;line-height:1.2;border:0;padding:0;margin:22px 0;text-wrap:initial;color:white}
+#guide .note{border-top:1px solid #ffffff55;margin:26px 0;padding-top:24px}
+#advisor #guide h2{color:#c8f8cf;font-size:19px}
+#advisor #guide a,#advisor #guide small{color:white;font-weight:650}
+#advisor #guide p{line-height:1.7;color:#f0faf6}
+#advisor .sheet,#advisor .faq{background:var(--paper);border:1px solid var(--line);padding:clamp(20px,3vw,38px)}
+#advisor h2{font-size:clamp(22px,2.1vw,28px);letter-spacing:-.025em;line-height:1.35;margin:0;color:var(--ink)}
+#advisor p{margin:10px 0 20px;font-size:15px;color:var(--sub)}
+#steps{scroll-margin-top:22px;display:flex;list-style:none;gap:10px;margin:0 0 26px;padding:0;counter-reset:step}
+#steps li{flex:1;color:var(--sub);font-weight:650;font-size:14px;border-bottom:3px solid var(--line);padding-bottom:12px;counter-increment:step}
+#steps li:before{content:counter(step,decimal-leading-zero) '  ';font-variant-numeric:tabular-nums}
+#steps li[aria-current=step]{color:var(--accent);border-color:currentColor}
+#advisor .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+#advisor label{font-size:15px;font-weight:650;cursor:pointer;min-width:0}
+#advisor .choice,#advisor .mrlee-consult-consent label{display:flex;gap:12px;align-items:flex-start}
+#advisor .choice{padding:16px;border:1px solid var(--line);border-radius:15px}
+#advisor .choice:has(:checked){background:var(--tone);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+#advisor .choice small{display:block;font-weight:450;color:var(--sub);margin-top:3px;font-size:13px}
+#advisor .choice:last-child,#advisor .wide,#advisor .faq{grid-column:1/-1}
+#advisor :is([type=checkbox],[type=radio]){accent-color:#08765c;flex:none;width:18px;height:18px;margin:3px 0}
+#advisor :is(input:not([type=radio],[type=checkbox]),textarea,select){display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);padding:11px;font:400 16px/1.5 system-ui;margin-top:6px}
+#advisor .mrlee-consult-consent label{margin:14px 0;font-weight:450}
+#advisor .review,#advisor .privacy{background:var(--tone);padding:12px 16px;border-radius:12px;margin:18px 0}
+#advisor #actions{justify-content:flex-end;flex-wrap:wrap}
+#advisor #prev{margin-right:auto}
+#advisor #mrleeConsultStatus{color:var(--warn);font-weight:650}
+#advisor #mrleeConsultStatus:empty{margin:0}
+#advisor #mrleeConsultReceiptId{display:block;overflow-wrap:anywhere;color:var(--accent);font-size:19px;margin-bottom:20px}
+#advisor details{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#advisor summary{cursor:pointer;color:var(--accent);font-weight:650;padding:8px 0}
+#advisor footer{text-align:center;padding:20px;background:var(--paper)}
+@media(max-width:920px){
+ #advisor main{grid-template-columns:1fr;max-width:740px;gap:14px}
+ #advisor #guide{position:static}
+ #advisor #guide h1{font-size:26px;margin:10px 0}
+ #guide br{display:none}
+ #advisor #guide h1 br{display:block}
+ #advisor #guide>p,#advisor nav{display:none}
+ #guide .note{margin:12px 0;padding-top:12px}
+ #advisor #guide .note p{margin:6px 0}
+ #advisor #guide small{display:block;margin-top:10px}
+}
+@media(max-width:610px){
+ #advisor .grid{grid-template-columns:1fr;gap:10px}
+ #advisor .choice{padding:12px}
+ #advisor .sheet,#advisor .faq{padding:16px}
+ #advisor #steps li{font-size:12px}
+ #advisor #steps{gap:6px;margin-bottom:18px}
+ #advisor #actions button{padding:10px 12px;font-size:14px}
+ #advisor .brand{font-size:13px}
+ #advisor .brand img{width:60px}
+ #advisor .mrlee-theme-switch button{padding:6px 9px}
+ #advisor #guide:not(.chosen) .note{display:none}
+ #advisor #guide h1 br{display:none}
+}
+/* Intake already supplies its own title and theme controls. */
+#advisor #mr4-page-banner,#advisor #mr4-switcher{display:none!important}
+#advisor #guide h1{font-size:clamp(26px,2.35vw,34px)}
+#advisor #guide{top:14px}
+#advisor #guide p{color:#f5fffc}
+#advisor .choice:has(:focus-visible){outline:3px solid #e89732}
+@media(max-width:920px){
+ #advisor #guide h1{font-size:clamp(20px,6vw,26px);margin:6px 0}
+ #advisor #guide h1 br{display:none}
+ #advisor #guide{padding:16px 20px}
+ #advisor #mrleeContactNative{position:relative!important;inset:auto!important;display:block!important;margin:20px 16px 20px auto!important;width:fit-content!important}
+ #advisor #mrleeContactNative>summary{position:static!important}
+}
+@media(min-width:921px) and (max-width:1460px){
+ #advisor #mrleeContactNative{position:relative!important;inset:auto!important;margin:20px 4% 20px auto;width:fit-content}
+}
+#advisor #guideTitle{scroll-margin-top:18px}

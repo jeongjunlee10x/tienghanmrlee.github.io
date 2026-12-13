@@ -78,6 +78,7 @@ function backtotop(){
  b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
 }
 function boot(){
+ if(d.getElementById("advisor"))return; // Standalone intake has its own navigation and guidance.
  if(page==='hoc-theo-bai.html')return; // 15 lesson links must be first; no marketing banner or extra navigation.
  ensureNav();context();footer();backtotop()
 }
