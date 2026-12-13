@@ -4,7 +4,11 @@
 .mrlee-theme-switch button{font:700 12px/1.3 system-ui,sans-serif;padding:9px 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:#285071;cursor:pointer}
 .mrlee-theme-switch button[aria-pressed="true"]{color:#fff;background:linear-gradient(120deg,#178fff,#3b53d5);box-shadow:0 4px 14px #1b8bf859}
 .mrlee-theme-switch button:focus-visible{outline:3px solid #ffdf73;outline-offset:3px}
-.mrlee-card-visual{display:none;position:absolute;inset:0 0 0 auto;width:53%;background-image:linear-gradient(90deg,#06162de8 0%,#071b35ab 36%,#0a143326 75%),var(--mrlee-card-photo),var(--mrlee-card-art);background-size:cover;background-position:center;opacity:.92;z-index:0;pointer-events:none}
+html[data-mrlee-theme] :is(.mrlee-custom-future-card,.destination):has(> .mrlee-card-visual){
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+}
+html[data-mrlee-theme]:not([data-mrlee-theme="future"]) a > span.mrlee-card-visual{display:none!important}
+.mrlee-card-visual{pointer-events:none;display:none;position:absolute;inset:0 0 0 auto;width:53%;background-image:linear-gradient(90deg,#06162de8 0%,#071b35ab 36%,#0a143326 75%),var(--mrlee-card-photo),var(--mrlee-card-art);background-size:cover;background-position:center;opacity:.92;z-index:0;pointer-events:none}
 .mrlee-future-kicker{display:none}
 html[data-mrlee-theme="future"]{color-scheme:dark;--ink:#e8f6ff;--muted:#aac9e6;--line:#255588;--bg:#040f24;--navy:#132c52;--navy2:#1b3261}
 html[data-mrlee-theme="future"] body{background:radial-gradient(ellipse at 83% -5%,#28256b 0%,transparent 37%),radial-gradient(ellipse at 0% 50%,#052e59 0%,transparent 35%),#030c1e;color:#e8f4ff}

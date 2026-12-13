@@ -1,3 +1,4 @@
+import { displayTitle } from './assets/studio/display-title.js';
 import { createReviewAction } from './mrlee-history-review.js';
 /** Trang lịch sử của CHÍNH học viên; quyền đọc do Firestore Rules kiểm tra theo UID. */
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
@@ -53,7 +54,7 @@ function render() {
     const row = document.createElement('article');
     row.className = 'history-row';
     const info = document.createElement('div');
-    info.append(cell(item.examTitle, 'entry-title'), cell(`${labelLevel(item.level)} · ${humanDate(item.createdAt)}`, 'entry-meta'));
+    info.append(cell(displayTitle(item.examTitle), 'entry-title'), cell(`${labelLevel(item.level)} · ${humanDate(item.createdAt)}`, 'entry-meta'));
     const grade = document.createElement('div');
     grade.className = 'grade';
     grade.append(cell(`${item.score}/${item.total}`, 'grade-big'), cell(`${Math.round(item.score / item.total * 100)}%`, 'grade-small'));
@@ -68,7 +69,7 @@ function render() {
     const row = document.createElement('article');
     row.className = 'history-row';
     const info = document.createElement('div');
-    info.append(cell(item.title, 'entry-title'), cell(`${eventType(item.kind)} · ${humanDate(item.createdAt)}`, 'entry-meta'));
+    info.append(cell(displayTitle(item.title), 'entry-title'), cell(`${eventType(item.kind)} · ${humanDate(item.createdAt)}`, 'entry-meta'));
     if (item.detail) info.append(cell(item.detail, 'entry-sub'));
     const label = cell(eventType(item.kind), 'tag');
     row.append(info, label);

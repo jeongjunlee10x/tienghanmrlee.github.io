@@ -1,3 +1,4 @@
+import { displayTitle } from './assets/studio/display-title.js';
 /** Student dashboard: chỉ truy vấn các subcollection của UID đã đăng nhập. */
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, reload } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
@@ -20,9 +21,17 @@ function make(tag,css='',content=''){const el=document.createElement(tag);if(css
 function resetText(id,text){$(id).textContent=text;}
 function render(){const key=$('levelFilter').value;const view=attempts.filter(x=>key==='all'||x.level===key);const percentages=view.map(x=>x.score/x.total*100);resetText('statAttempts',view.length);resetText('statAverage',view.length?`${Math.round(percentages.reduce((a,b)=>a+b,0)/view.length)}%`:'—');resetText('statUnique',new Set(view.map(x=>x.examId)).size);resetText('statEvents',events.length);
  const aBox=$('attemptRows');aBox.replaceChildren();if(!view.length)aBox.append(make('div','empty',t('emptyAttempts')));
- for(const x of view.slice(0,6)){const row=make('div','row'),info=make('div'),h=make('h3','',x.examTitle||t('unnamed')),desc=make('small','',`${t(x.level)||x.level} · ${fmtDate(x.createdAt)}`),bar=make('div','bar-track'),fill=make('div','bar-fill');fill.style.width=`${Math.max(0,Math.min(100,100*x.score/x.total))}%`;bar.append(fill);info.append(h,desc,bar);const score=make('strong','score',`${x.score}/${x.total}`);row.append(info,score);aBox.append(row);}
+ for(const x of view.slice(0,6)){const row=make('div','row'),info=make('div'),h=make('h3','',displayTitle(x.examTitle)||t('unnamed')),desc=make('small','',`${t(x.level)||x.level} · ${fmtDate(x.createdAt)}`),bar=make('div','bar-track'),fill=make('div','bar-fill');fill.style.width=`${Math.max(0,Math.min(100,100*x.score/x.total))}%`;bar.append(fill);info.append(h,desc,bar);const score=make('strong','score',`${x.score}/${x.total}`);row.append(info,score);aBox.append(row);}
  const eBox=$('eventRows');eBox.replaceChildren();if(!events.length)eBox.append(make('div','empty',t('emptyEvents')));
- for(const x of events.slice(0,8)){const row=make('div','row'),info=make('div'),h=make('h3','',x.title||'—'),kind={visit:'kindVisit',lesson:'kindLesson',practice:'kindPractice',topic:'kindTopic'}[x.kind]||'kindVisit',desc=make('small','',`${t(kind)} · ${fmtDate(x.createdAt)}`);info.append(h,desc);row.append(info);eBox.append(row);}
+ // Collapse repeated visits in the same minute only in this summary.
+ const seen=new Set();
+ const recent=events.filter(x=>{
+  if(x.kind!=='visit'||!x.createdAt?.toDate)return true;
+  const id=JSON.stringify([x.title,x.path,x.url,Math.floor(x.createdAt.toDate().getTime()/60000)]);
+  if(seen.has(id))return false;
+  seen.add(id);return true;
+ });
+ for(const x of recent.slice(0,8)){const row=make('div','row'),info=make('div'),h=make('h3','',displayTitle(x.title)||'—'),kind={visit:'kindVisit',lesson:'kindLesson',practice:'kindPractice',topic:'kindTopic'}[x.kind]||'kindVisit',desc=make('small','',`${t(kind)} · ${fmtDate(x.createdAt)}`);info.append(h,desc);row.append(info);eBox.append(row);}
 }
 async function refresh(){if(!user||inFlight)return;inFlight=true;$('refreshBtn').disabled=true;report(t('loading'));
  try{await user.getIdToken(true);const db=getFirestore(getApps()[0]);const uid=user.uid;
