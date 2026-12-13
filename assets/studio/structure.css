@@ -59,8 +59,6 @@
   @media(max-width:900px){
     html:root[data-mrlee-phase3="student"] main.main>.intro:has(#studentEmail) {grid-template-columns:minmax(0,1fr)!important}
   }
-}
-@media screen {
   #mrlee-page-tools #mrlee-live-bell.mrlee-live-floating {
     position:relative!important;inset:auto!important;width:44px;min-width:44px;height:44px;padding:0;
   }
@@ -69,8 +67,6 @@
     html #mrlee-page-tools :is(.ml-ai-float,#mr4-switcher-toggle){padding-inline:7px;font-size:11px}
     html[data-mrlee-v3-ui] #mrlee-page-tools{width:calc(100% - 20px);gap:4px}
   }
-}
-@media screen {
   html[data-mrlee-theme="future"] :is(.mrlee-v2-site-footer,.mrlee-v2-primary-nav,.mrlee-v2-nav-list,.mrlee-v2-nav-list a) {box-sizing:border-box!important}
   html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > header:is(.top,.topbar,.site-top,.header,:has(.brand)) {
     background:#0a203a!important;color:#edf7ff!important;
@@ -126,19 +122,34 @@
     html :is(#mrlee-page-tools,#mrleeNewHome) #mrleeContactNative .mrlee-native-close-label::after {content:'Đóng';font-size:12px}
     html #mrlee-page-tools #mr4-switcher ~ #mrleeContactNative {margin-left:auto}
   }
-}
-@media screen {
   html[data-mrlee-theme="future"] :is(.seo-crumb,.seo-crumb a,.mr-new-breadcrumb,.mr-new-breadcrumb a) {
     color:#d4e6fa!important
   }
   html[data-mrlee-theme="future"] .mrlee-v2-nav-list {margin:0;min-width:0;padding:0}
-}
-@media screen {
   html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > .site-top .site-logo-text strong,
   html[data-mrlee-theme="future"] #main.shell :is(#page-title,#level-title,#exam-title) {
     color:#edf7ff!important
   }
   html[data-mrlee-theme="future"] #main.shell .level-tab[aria-pressed="false"] {
     color:#143355!important;background:#ebf4fc!important
+  }
+  /* Legacy workspaces without the public utility row. */
+  html body:has(> #mrleeContactNative) > .mrlee-search-fab {bottom:162px!important;right:16px!important}
+  html[data-mrlee-theme="future"] body:has(main > .card :is(#lessonId,#save)) > header {
+    background:#0a203a!important
+  }
+  html[data-mrlee-theme="future"] body:has(main > .card :is(#lessonId,#save)) > header a,
+  html[data-mrlee-theme="future"] main > .card:has(#lessonId,#save) :is(h1,h2,h3,p:not(#error),label,.muted),
+  html[data-mrlee-theme="future"] .shell .panel .panel-title,
+  html[data-mrlee-theme="future"] body:has(.lesson-nav) :is(.lesson-index-title,.page-hero>p) {
+    color:#e8f4ff!important
+  }
+  html[data-mrlee-theme="future"] .lesson-nav .lesson-link,
+  html[data-mrlee-theme="future"] #groups button[aria-pressed="false"] {
+    background:#102e4b!important;color:#f4fbff!important;border-color:#3d698b!important
+  }
+  html[data-mrlee-theme="future"] .lesson-nav .lesson-link span {color:#bfe9ff!important}
+  html[data-mrlee-theme="future"] .lesson-nav .lesson-link:is(:focus-visible,:hover) {
+    background:#19567e!important
   }
 }
