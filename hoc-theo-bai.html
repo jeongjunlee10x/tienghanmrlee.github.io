@@ -32,7 +32,13 @@
 
 <link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1">
 <script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261122-ui-v3" data-mrlee-v3-runtime="1"></script>
-<style>.leeDeck{max-width:620px;margin:18px auto;color:inherit}
+<style>.leeDeck .leeFace .leeWindow{position:relative;display:block;overflow:hidden;flex:none;isolation:isolate}
+.leeDeck .leeFace .leeWindow>img{position:absolute;display:block;max-width:none!important;max-height:none!important;height:auto!important;border:0;border-radius:0;margin:0;padding:0;object-fit:fill;aspect-ratio:1/1;pointer-events:none}
+.leeDeck .leeDate{display:grid;gap:14px;background:white;border:1px solid #cde7df;padding:12px;width:min(100%,320px);border-radius:16px;color:#143647;box-sizing:border-box}
+.leeDeck .date-strip{display:flex;gap:3px;justify-content:center}
+.leeDeck .date-strip>span{flex:1;background:#eff6f5;padding:12px 2px;border-radius:8px;font-size:clamp(13px,3vw,17px)}
+.leeDeck .date-strip>.date-target{background:#086660;color:white;font-weight:800;box-shadow:0 0 0 2px #093f3b}
+.leeDeck{max-width:620px;margin:18px auto;color:inherit}
 .leeDeck .leeRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:650}
 .leeDeck progress{display:block;width:100%;height:9px;accent-color:#007d70;margin:10px 0 18px}
 .leeDeck button,.leeMore button{font:inherit;cursor:pointer;min-height:46px;border:1px solid #aecac6;border-radius:15px;background:#f3faf9;color:#123c40;padding:10px 14px;flex:1}
@@ -94,7 +100,7 @@
  </section>
  <p class="mr-new-note" id="lessonContentNote">Nội dung bổ trợ và lưu ý cho từng bài.</p>
  <div class="mr-new-controls mr-lesson-navigation"><a class="mr-new-btn" id="lessonReturn" href="hoc-theo-bai.html">← Danh sách bài</a><a class="mr-new-btn primary" id="lessonNextLesson" href="hoc-theo-bai.html">Bài tiếp theo →</a></div>
-</div></main><footer class="mrlee-footer">© 2026 Tiếng Hàn Mr Lee · <a href="hoc-tieng-han.html">Học tiếng Hàn</a></footer><script type="module" src="mrlee-lesson-page.js?v=20261213-scenes"></script><script defer src="mrlee-listening-plus.js?v=20261213-scenes"></script><script defer src="assets/branding/lesson-structure-v1.js?v=20261117-1"></script>
+</div></main><footer class="mrlee-footer">© 2026 Tiếng Hàn Mr Lee · <a href="hoc-tieng-han.html">Học tiếng Hàn</a></footer><script type="module" src="mrlee-lesson-page.js?v=20261213-scenes-v108"></script><script defer src="mrlee-listening-plus.js?v=20261213-scenes-v108"></script><script defer src="assets/branding/lesson-structure-v1.js?v=20261117-1"></script>
 <script type="module" src="auth-guard.js"></script>
 <link rel="stylesheet" href="assets/v31/lesson-practice.css?v=31.0"><script type="module" src="assets/v31/lesson-practice.js?v=31.0"></script><link rel="stylesheet" href="assets/v31/premium-gallery.css?v=31.0"><script defer src="assets/v31/premium-gallery.js?v=31.0"></script>
 <!-- MR LEE contact V5: native HTML, visible even if contact JavaScript does not load. -->
