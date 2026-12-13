@@ -1,0 +1,63 @@
+/* The scenery is decorative. Keep lesson, exam and form surfaces opaque. */
+@media screen {
+  html[data-mrlee-v3-ui] {
+    --hanji-scene: url("maehwa.webp");
+    --hanji-paper: 251 249 238;
+    --hanji-edge: .26;
+    --hanji-panel: 250 252 246;
+    --hanji-ink: 17 58 59;
+  }
+  html[data-mrlee-v23="learning"] { --hanji-paper: 236 249 243; }
+  html[data-mrlee-v23="culture"] { --hanji-paper: 255 242 232; --hanji-edge: .14; }
+  html:is([data-mrlee-v23="exam"],[data-mrlee-v3-scope="admin"]) {
+    --hanji-paper: 240 247 253;
+    --hanji-edge: .46;
+  }
+  html[data-mrlee-v3-ui]:is([data-mrlee-theme="future"],[data-mrlee-home-mode="future"],[data-mrlee-v3-scope="game"]) {
+    --hanji-scene: url("moon.webp");
+    --hanji-paper: 6 21 40;
+    --hanji-edge: .32;
+    --hanji-panel: 14 36 58;
+    --hanji-ink: 12 36 57;
+  }
+  /* Older releases use important background shorthands with ID selectors. */
+  html:root[data-mrlee-v3-ui] > body:not(#hanji-plain) {
+    --hanji-wash: linear-gradient(90deg,
+      rgb(var(--hanji-paper) / var(--hanji-edge)),
+      rgb(var(--hanji-paper) / .72) 6%,
+      rgb(var(--hanji-paper) / .88) 18% 82%,
+      rgb(var(--hanji-paper) / .72) 94%,
+      rgb(var(--hanji-paper) / var(--hanji-edge)));
+    background: var(--hanji-wash),
+      var(--hanji-scene) center bottom / 100% 100% no-repeat
+      rgb(var(--hanji-paper)) !important;
+    background-attachment: fixed !important;
+  }
+  html:root[data-mrlee-home-mode][data-mrlee-home-design] #mrleeNewHome#mrleeNewHome {
+    background: transparent !important;
+  }
+  html:root[data-mrlee-home-mode][data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-copy {
+    background: linear-gradient(105deg, rgb(var(--hanji-ink)) 16%, rgb(var(--hanji-ink) / .94) 55%, rgb(var(--hanji-ink) / .46)),
+      var(--hanji-scene) right bottom / auto 100% no-repeat, rgb(var(--hanji-ink)) !important;
+  }
+  html:root[data-mrlee-v3-ui] :is(#mr4-page-banner.mr4-page-banner, #mrleeLessonDirectory .mr-lesson-directory-head) {
+    background:linear-gradient(90deg,rgb(var(--hanji-panel)) 55%,rgb(var(--hanji-panel) / .9) 68%,rgb(var(--hanji-panel) / var(--hanji-fade,.18))),
+      var(--hanji-scene) right bottom / max(46%, 410px) auto no-repeat, rgb(var(--hanji-panel)) !important;
+  }
+  @media (max-width: 850px), (hover: none) {
+    html:root[data-mrlee-v3-ui] > body:not(#hanji-plain) {
+      --hanji-edge: .60;
+      --hanji-tile: 100% clamp(300px,85vw,640px);
+      background:
+        linear-gradient(rgb(var(--hanji-paper)), transparent 6% 94%, rgb(var(--hanji-paper)))
+          center top / var(--hanji-tile) repeat-y,
+        var(--hanji-wash),
+        var(--hanji-scene) center top / var(--hanji-tile) repeat-y rgb(var(--hanji-paper)) !important;
+      background-attachment: scroll !important;
+    }
+    html:root[data-mrlee-v3-ui] :is(#mr4-page-banner.mr4-page-banner, #mrleeLessonDirectory .mr-lesson-directory-head) {
+      --hanji-fade: .70;
+      background-size:100% 100%,auto 140% !important;
+    }
+  }
+}
