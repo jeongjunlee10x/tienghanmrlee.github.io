@@ -153,3 +153,8 @@
     background:#19567e!important
   }
 }
+@media screen and (max-width:1000px) {
+  /* The long studio label can wrap the last item onto its own line. Keep
+     the six-channel menu anchored to the right edge at tablet widths. */
+  html #mrleeNewHome .mr4-release #mrleeContactNative {margin-inline-start:auto!important}
+}

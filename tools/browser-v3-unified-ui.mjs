@@ -69,6 +69,18 @@ try{
     const link=document.querySelector('link[data-mrlee-v3-ui]');
     return !!(link?.sheet&&link.sheet.cssRules.length>60);
    },null,{timeout:30000});
+   if(area==='home'&&size==='mobile'){
+    for(const testWidth of [768,width]){
+     await page.setViewportSize({width:testWidth,height});
+     const contact=page.locator('#mrleeNewHome .mr4-release #mrleeContactNative');
+     await contact.locator('summary').click();
+     const menu=await contact.locator('.mrlee-native-links').boundingBox();
+     assert(menu&&menu.x>=-1&&menu.x+menu.width<=testWidth+1,
+       'Contact menu clipped at '+testWidth+'px in '+theme);
+     await page.keyboard.press('Escape');
+     assert.equal(await contact.getAttribute('open'),null);
+    }
+   }
    if(['speaking','student'].includes(area)){
     await page.waitForSelector('#mrlee-page-tools',{state:'attached'});
     const issues=await page.evaluate(()=>{
