@@ -121,11 +121,11 @@ function entryPicker(){
    <div class="mrlee-entry-options" role="group" aria-label="Hai giao diện website">
      <button type="button" class="mrlee-entry-option mrlee-entry-fresh" data-theme="fresh">
        <span class="mrlee-entry-preview" aria-hidden="true"></span>
-       <span class="mrlee-entry-option-copy"><strong>☀ Giao diện Tươi mới</strong><small>Sáng rõ · trẻ trung · dễ học</small><em>Chọn Tươi mới →</em></span>
+       <span class="mrlee-entry-option-copy"><strong>☀ Giao diện tươi mới</strong><small>Sáng rõ · trẻ trung · dễ học</small><em>Chọn Tươi mới →</em></span>
      </button>
      <button type="button" class="mrlee-entry-option mrlee-entry-future" data-theme="future">
        <span class="mrlee-entry-preview" aria-hidden="true"></span>
-       <span class="mrlee-entry-option-copy"><strong>✦ Giao diện Viễn tưởng</strong><small>Công nghệ · tương lai · hiện đại</small><em>Chọn Viễn tưởng →</em></span>
+       <span class="mrlee-entry-option-copy"><strong>✦ Giao diện viễn tưởng</strong><small>Công nghệ · tương lai · hiện đại</small><em>Chọn Viễn tưởng →</em></span>
      </button>
    </div>
    <p class="mrlee-entry-note">Lựa chọn chỉ áp dụng trong tab hiện tại; mở website ở tab mới sẽ được chọn lại.</p>`;
