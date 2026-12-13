@@ -40,7 +40,9 @@
 .leeDeck button.leeNext{background:#00685d;color:white}
 .leeDeck .leeFace{width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;min-height:310px;padding:26px 14px;margin-bottom:16px;background:radial-gradient(circle at 50% 30%,#fff 10%,#e3f5f0);border-radius:26px;box-shadow:0 8px 22px #123c4010;overflow-wrap:anywhere;white-space:normal}
 .leeDeck .leeFace[aria-pressed=true]{background:linear-gradient(135deg,#fff9ed,#ffedd5);border-color:#edcfa3;color:#653411}
-.leeFace [role=img]{font:76px/1.3 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+.leeDeck .leeFace .leeScene{width:min(100%,238px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 5px 16px #123c4020}
+.leeDeck .leeFace:has(.leeScene){gap:8px;padding:14px}
+@media(max-height:740px){.leeDeck .leeFace .leeScene{width:min(100%,190px)}}
 .leeFace strong{font-size:clamp(28px,5vw,46px);line-height:1.35;color:inherit}
 .leeFace span{font-size:19px;color:inherit}
 .leeDeck [role=status]{text-align:center;margin-top:12px;font-size:14px}
@@ -92,7 +94,7 @@
  </section>
  <p class="mr-new-note" id="lessonContentNote">Nội dung bổ trợ và lưu ý cho từng bài.</p>
  <div class="mr-new-controls mr-lesson-navigation"><a class="mr-new-btn" id="lessonReturn" href="hoc-theo-bai.html">← Danh sách bài</a><a class="mr-new-btn primary" id="lessonNextLesson" href="hoc-theo-bai.html">Bài tiếp theo →</a></div>
-</div></main><footer class="mrlee-footer">© 2026 Tiếng Hàn Mr Lee · <a href="hoc-tieng-han.html">Học tiếng Hàn</a></footer><script type="module" src="mrlee-lesson-page.js?v=20261213-cards"></script><script defer src="mrlee-listening-plus.js?v=20261213-cards"></script><script defer src="assets/branding/lesson-structure-v1.js?v=20261117-1"></script>
+</div></main><footer class="mrlee-footer">© 2026 Tiếng Hàn Mr Lee · <a href="hoc-tieng-han.html">Học tiếng Hàn</a></footer><script type="module" src="mrlee-lesson-page.js?v=20261213-scenes"></script><script defer src="mrlee-listening-plus.js?v=20261213-scenes"></script><script defer src="assets/branding/lesson-structure-v1.js?v=20261117-1"></script>
 <script type="module" src="auth-guard.js"></script>
 <link rel="stylesheet" href="assets/v31/lesson-practice.css?v=31.0"><script type="module" src="assets/v31/lesson-practice.js?v=31.0"></script><link rel="stylesheet" href="assets/v31/premium-gallery.css?v=31.0"><script defer src="assets/v31/premium-gallery.js?v=31.0"></script>
 <!-- MR LEE contact V5: native HTML, visible even if contact JavaScript does not load. -->

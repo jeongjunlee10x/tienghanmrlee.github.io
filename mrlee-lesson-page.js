@@ -5870,21 +5870,126 @@ function renderGrammar(d){
   const core=d.grammar.filter(x=>x.stage!=='Ôn bài trước').length;
   $('lessonGrammar').innerHTML=`<div class="mr-sc-summary">${core} điểm ngữ pháp bài ${d.bai}${d.grammar.length>core?" + "+(d.grammar.length-core)+" cấu trúc ôn từ bài trước":""}. Các ví dụ minh họa cần được ôn với từ trong bài.</div><div class="mr-sc-grammar-list">${d.grammar.map(g=>`<article class="mr-sc-grammar-card"><div class="mr-sc-grammar-head"><strong class="mr-sc-formula" lang="ko">${esc(g.formula)}</strong><span>${esc(g.stage||'Trọng tâm')}</span></div><p><b>Ý nghĩa:</b> ${esc(g.meaning)}</p><p><b>Cách dùng:</b> ${esc(g.usage)}</p><p class="mr-sc-example"><b>Ví dụ:</b> ${lessonExampleMarkup(g.example)}</p><details class="leeMore"><summary>5 ví dụ luyện thêm</summary><ol>${(extraExamples[g.formula]||[]).map(([sentence,translation])=>`<li><span lang="ko">${esc(sentence)}</span><button type="button" data-read-example="${esc(sentence)}" aria-label="Nghe câu ${esc(sentence)}">🔊</button><details><summary>Xem nghĩa</summary><span lang="vi">${esc(translation)}</span></details></li>`).join('')}</ol></details>${g.reviewFrom?`<p class="mr-v6-review">Ôn từ ${esc(g.reviewFrom)}</p>`:''}</article>`).join('')}</div>`;
 }
-const symbols = Object.fromEntries(`한국🇰🇷 베트남🇻🇳 일본🇯🇵 중국🇨🇳 미국🇺🇸 영국🇬🇧 필리핀🇵🇭 독일🇩🇪 프랑스🇫🇷 호주🇦🇺 러시아🇷🇺 인도🇮🇳 인도네시아🇮🇩 말레이시아🇲🇾 태국🇹🇭 몽골🇲🇳 학생🧑‍🎓 대학교🏛️ 대학생🎓 학교🏫 병원🏥 은행🏦 사람👤 보기🔍 이👇 그👉 저👈 이름🏷️ 성함🏷️ 이메일📧 전화☎️ 제🙋 주소📍 회사원🧑‍💼 직업💼 주부🏠 선생님🧑‍🏫 공무원🏢 의사🧑‍⚕️ 약사💊 운전기사🚕 은행원🏦 학번🔢 학생증🪪 국적🌏 아니요🙅 네🙆 책📕 공책📓 연필✏️ 볼펜🖊️ 책상🗄️ 의자🪑 컴퓨터💻 시계🕰️ 사전📖 가방🎒 우산🌂 문🚪 창문🪟 안경👓 도서관📚 교실🏫 기숙사🛏️ 식당🍽️ 집🏠 차🍵 물💧 빵🍞 우유🥛 사과🍎 바나나🍌 커피☕ 밥🍚 김밥🍙 라면🍜 영화🎬 버스🚌 택시🚕 기차🚆 지하철🚇 자전거🚲 비행기✈️ 주방🍳 읽다📖 쓰다✍️ 먹다🥢 마시다🥤 듣다🎧 가다🚶 오다👣 자다😴 보다👀 공부하다📚 운동하다🏃 사다🛍️ 친구🫂 가족👨‍👩‍👧 아버지👨 어머니👩 규칙📋 공용👥 관리자🧑‍💼 조용하다🤫 정리하다🧹 초대하다💌 사용하다🛠️`.split(' ').map(s=>s.match(/^([가-힣]+)(.+)$/).slice(1)));
-const themes = [
- [/안녕|반갑|뵙|chào/i,'👋'],[/국어|학과|영어|말|ngôn ngữ/,'💬'],[/시간|시각|giờ|phút/,'🕒'],[/음식|món ăn|nấu/,'🍲'],[/mua|bán|giá cả|chi phí|tiền/,'💰'],[/ngày|tháng|lịch|tuần/,'📅'],[/학교|học|đào tạo|giáo dục/,'🎓'],[/công việc|làm việc|việc làm/,'💼'],[/quy định|pháp luật|quyền/,'⚖️'],[/đánh giá|thống kê|dữ liệu|phân tích|số liệu/,'📊'],[/thông tin|báo cáo|tài liệu/,'📑'],[/trao đổi|thảo luận|ý kiến|nói/,'💬'],[/môi trường|khí hậu/,'🌱'],[/sức khỏe|bệnh/,'🩺'],[/điện thoại|gọi/,'📱'],[/kế hoạch|dự định|mục tiêu/,'🎯'],[/xe|đường|giao thông/,'🚦'],[/công nghệ|mạng/,'💻'],[/người|nhân viên/,'👥']
-];
-const topics='🌍 🏫 🌅 📆 ⏰ 🎨 🛍️ 🍱 🏡 👪 🌤️ ☎️ 🎂 🎸 🚇 🤝 📅 🛒 🏥 ✉️ 🚌 📱 🎬 🏖️ 🪞 🧳 🏞️ 🌆 🎯 🇰🇷 🛏️ 🗓️ 🩺 🏘️ 📦 🚦 🧾 💌 📷 📚 ⚖️ 🔄 💬 📰 🎤 🎧 👥 🤝 ⭐ 🕊️ 🏢 🧰 🧘 🌱 🌐 📝 🛍️ ⚙️ 📊 🎙️ 💻 🔎 ⚖️ 🚆 🏛️ 🤖 🌡️ 👴 ♻️ 📈 🤝 🎓 🎤 🧐 🌏 🔬 📑 🌐 📊 🤝 🧩 🔬 💬 📢 📖 🎓 🧭 💻 🪜 🎙️'.split(' ');
-function visualCue(ko,vi,icon,topic){
- const cues=[
- [/mặt trời|nắng/,'☀️'],[/tuyết/,'❄️'],[/mưa/,'🌧️'],[/gió/,'🌬️'],[/lạnh/,'🥶'],[/nóng/,'🥵'],[/hoa quả|trái cây/,'🍎'],[/bánh/,'🍰'],[/mì/,'🍜'],[/rau/,'🥬'],[/thịt/,'🥩'],[/cá |con cá/,'🐟'],[/ áo/,'👕'],[/quần/,'👖'],[/giày/,'👟'],[/mũ/,'🧢'],[/tàu/,'🚆'],[/ô tô/,'🚙'],[/máy bay/,'✈️'],[/du lịch/,'🧳'],[/hộ chiếu/,'🛂'],[/sân bay/,'🛫'],[/bưu điện|gửi/,'📮'],[/địa chỉ|vị trí/,'📍'],[/bản đồ/,'🗺️'],[/nhà ở|phòng ở|nhà trọ/,'🏠'],[/phòng/,'🚪'],[/giường/,'🛏️'],[/chợ/,'🛒'],[/cửa hàng/,'🏪'],[/công ty/,'🏢'],[/ngân hàng/,'🏦'],[/bác sĩ/,'🧑‍⚕️'],[/thuốc/,'💊'],[/đau/,'🤕'],[/chạy/,'🏃'],[/bơi/,'🏊'],[/đi bộ/,'🚶'],[/ngủ/,'😴'],[/nghỉ/,'🛋️'],[/nghe nhạc|âm nhạc/,'🎶'],[/hát/,'🎤'],[/chụp ảnh/,'📷'],[/phim/,'🎬'],[/bóng đá/,'⚽'],[/vui|cười/,'😄'],[/buồn/,'😢'],[/lo lắng/,'😟'],[/yêu thích|tình yêu/,'❤️'],[/sinh nhật/,'🎂'],[/quà/,'🎁'],[/bạn bè/,'🫂'],[/gia đình/,'👪'],[/trẻ em/,'🧒'],[/giáo viên/,'🧑‍🏫'],[/sinh viên/,'🧑‍🎓'],[/thi cử|kỳ thi/,'📝'],[/sách /,'📚'],[/đọc/,'📖'],[/viết/,'✍️'],[/nghe/,'🎧'],[/hỏi/,'❓'],[/trả lời/,'💬'],[/tìm|nghiên cứu/,'🔬'],[/tăng/,'📈'],[/giảm/,'📉'],[/so sánh|công bằng/,'⚖️'],[/xung đột|tranh cãi/,'⚡'],[/hợp tác|thỏa thuận|đồng ý/,'🤝'],[/phát triển|tiến bộ/,'🌱'],[/thay đổi/,'🔄'],[/kết nối/,'🔗'],[/bảo vệ|an toàn/,'🛡️'],[/nguy cơ|rủi ro|cảnh báo/,'⚠️'],[/chiến lược/,'♟️'],[/giải pháp|ý tưởng/,'💡'],[/thất bại/,'❌'],[/thành công/,'🏆'],[/văn hóa/,'🏛️'],[/quản lý/,'📋'],[/toàn cầu|thế giới/,'🌍'],[/chính sách|chính phủ/,'🏛️'],[/nhóm/,'👥'],[/kết quả/,'📊'],[/tài liệu|đơn từ/,'📄'],[/kiểm tra|xác nhận/,'✅'],[/cấm/,'🚫'],[/bắt đầu/,'▶️'],[/kết thúc/,'🏁'],[/trước/,'⬅️'],[/sau/,'➡️']
- ];
- const symbol=symbols[ko.split('=')[0].trim()]||cues.find(([r])=>r.test(' '+vi.toLowerCase()+' '))?.[1]||icon;
- const hue=Array.from(ko).reduce((h,x)=>(h*31+x.codePointAt(0))%360,0);
- const code=[...(symbol||topic)].map(c=>c.codePointAt(0));
- const flag=code.length===2&&code.every(x=>x>=127462&&x<=127487);
- const glyph=flag?'<img width="94" height="68" style="object-fit:contain" alt="'+esc(symbol||topic)+'" src="https://flagcdn.com/w160/'+code.map(c=>String.fromCharCode(c-127462+97)).join('')+'.png">':esc(symbol||topic);
- return '<span role="img" aria-label="'+(symbol?'Gợi ý bằng hình':'Chủ đề bài')+'" style="display:grid;place-items:center;width:132px;height:112px;border-radius:41% 59% 51% 49%;background:hsl('+hue+' 82% 90%)">'+glyph+'</span>';
+// One dedicated scene per sense. No keyword matching or topic icons.
+const wordScenes = {
+ "한국|hàn quốc": 0,
+ "대학교|trường đại học": 1,
+ "베트남|việt nam": 2,
+ "대학생|sinh viên": 3,
+ "말레이시아|malaysia": 4,
+ "보기|mẫu, ví dụ": 5,
+ "일본|nhật bản": 6,
+ "사람|người": 7,
+ "미국|mỹ": 8,
+ "~씨|kính ngữ tên riêng": 9,
+ "중국|trung quốc": 10,
+ "네=예|vâng": 11,
+ "태국|thái lan": 12,
+ "아니요|không": 13,
+ "호주|úc": 14,
+ "은행|ngân hàng": 15,
+ "몽골|mông cổ": 16,
+ "이|này": 17,
+ "인도네시아|indonesia": 18,
+ "그|đó": 19,
+ "필리핀|philippines": 20,
+ "저|kia": 21,
+ "인도|ấn độ": 22,
+ "이름|tên": 23,
+ "영국|anh": 24,
+ "성함|quý danh": 25,
+ "독일|đức": 26,
+ "이메일|thư điện tử, email": 27,
+ "프랑스|pháp": 28,
+ "나=저|tôi": 29,
+ "러시아|nga": 30,
+ "전화|điện thoại": 31,
+ "학생|học sinh": 32,
+ "제|của tôi": 33,
+ "회사원|nhân viên công ty": 34,
+ "주소|địa chỉ": 35,
+ "주부|nội trợ": 36,
+ "직업|nghề nghiệp": 37,
+ "선생님|giáo viên": 38,
+ "학과|bộ môn": 39,
+ "공무원|công chức": 40,
+ "학번|mã số sinh viên": 41,
+ "의사|bác sĩ": 42,
+ "학생증|thẻ sinh viên": 43,
+ "약사|dược sĩ": 44,
+ "영문과|khoa ngữ văn anh": 45,
+ "운전기사|tài xế lái xe": 46,
+ "영어|tiếng anh": 47,
+ "은행원|nhân viên ngân hàng": 48,
+ "한국어=한국말|tiếng hàn": 49,
+ "관광 가이드|hướng dẫn viên du lịch": 50,
+ "한국어과|khoa hàn ngữ": 51,
+ "안녕하세요|xin chào": 52,
+ "안녕하십니까?|xin chào (trịnh trọng)?": 53,
+ "안녕히 가세요.|đi bình an nhé": 54,
+ "안녕히 계세요.|ở lại mạnh khoẻ nhé": 55,
+ "처음 뵙겠습니다.|rất hân hạnh gặp lần đầu": 56,
+ "반갑습니다|rất vui được gặp.": 57,
+ "국어국문학과|khoa ngữ văn": 58,
+ "국적|quốc tịch": 59,
+ "학교|trường học": 64,
+ "책|sách": 65,
+ "도서관|thư viện": 60,
+ "공책|vở": 61,
+ "식당|nhà ăn, nhà hàng": 66,
+ "사전|từ điển": 67,
+ "호텔|khách sạn": 68,
+ "지우개|cục tẩy": 69,
+ "극장 =영화관|rạp chiếu phim, nhà hát": 70,
+ "지도|bản đồ": 71,
+ "우체국|bưu điện": 72,
+ "펜|bút, viết": 73,
+ "병원|bệnh viện": 74,
+ "필통|hộp bút": 75,
+ "물건|đồ vật": 76,
+ "백화점|cửa hàngg bách hoá": 77,
+ "약국|hiệu thuốc": 78,
+ "가게|cửa hàng, cửa tiệm": 79,
+ "사무실|văn phòng": 80,
+ "것|cái": 81,
+ "강의실|giảng đường": 82,
+ "이것|cái này": 83,
+ "교실|phòng học": 84,
+ "그것|cái đó": 85,
+ "화장실|nhà vệ sinh": 86,
+ "저것|cái kia": 87,
+ "휴게실|phòng nghỉ": 88,
+ "여기|ở đây": 89,
+ "랩실|phòng thí nghiệm": 90,
+ "거기|ở đó": 91,
+ "동아리방|phòng sinh hoạt câu lạc bộ": 92,
+ "저기|ở kia": 93,
+ "체육관|nhà thi đấu thể thao": 94,
+ "어디|ở đâu": 95,
+ "운동장|sân vận động": 96,
+ "무엇|gì, nào(đi với đt)": 97,
+ "강당|hội trường lớn, giảng đường lớn": 98,
+ "많이|nhiều": 99,
+ "학생 식당|nhà ăn học sinh": 100,
+ "한국어 사전|từ điển tiếng hàn": 101,
+ "세미나실|phòng hội thảo": 102,
+ "가방|cặp sách": 63,
+ "서점|hiệu sách": 103,
+ "명동|khu myeong dong": 104,
+ "창문|cửa sổ": 105,
+ "랩실 = 어학실|phòng lab": 106,
+ "시계|đồng hồ": 107,
+ "텔레비전|ti vi": 108,
+ "칠판|bảng": 109,
+ "휴대전화|điện thoại di động": 110,
+ "문|cửa": 111,
+ "책상|bàn": 112,
+ "의자|cái ghế": 113
+};
+function visualCue(ko,vi){
+ const id=wordScenes[ko+'|'+vi.toLowerCase()];
+ if(id===undefined)return '';
+ return '<img class="leeScene" width="238" height="238" src="assets/word-scenes/'+id+'.webp" alt="" decoding="async">';
 }
 function renderVocab(d){
  const box=$('lessonVocab'), hint=$('lessonVocabHint');
@@ -5918,13 +6023,12 @@ let review=null;
  ask();
  }
  function draw(){
- const [ko,vi]=cards[i], icon=symbols[ko.split('=')[0].trim()]||themes.find(([r])=>r.test(ko+' '+vi))?.[1];
- const picture=icon||topics[(d.cap-1)*15+d.bai-1]||'📚';
+ const [ko,vi]=cards[i];
  hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
  box.innerHTML=`<div class="leeDeck" data-no-tts data-no-audio-plus><div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${n}" aria-label="Số từ đã thuộc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
- ${visualCue(ko,vi,icon,picture)}
+ ${visualCue(ko,vi)}
  <strong class="mr-sc-vocab-word" lang="ko">${esc(ko)}</strong>
  <span>${flipped?esc(vi):'Chạm để xem nghĩa'}</span>
  <small>${flipped?'Lật lại':'↻'}</small></button>
@@ -5933,6 +6037,7 @@ let review=null;
  <button class="leeNext" data-act="next" ${i===done&&!flipped?'disabled':''}>${i<done?(i===n-1?'Ôn từ đầu':'Tiếp →'):(i===n-1?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
  <div role="status">${i===done&&!flipped?'🔒 Lật thẻ trước khi xác nhận đã thuộc.':done===n?'Bạn đã học hết từ vựng bài này.':''}</div></div>`;
  }
+ box.addEventListener('error',e=>{if(e.target.matches?.('.leeScene'))e.target.remove()},true);
  box.onclick=e=>{
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
