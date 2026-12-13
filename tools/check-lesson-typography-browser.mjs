@@ -63,7 +63,7 @@ try{
       panel:panel?getComputedStyle(panel).backgroundColor:'',
       bodyVisible:style('body').visibility!=='hidden',
       korean:koreans,
-      vocabCount:document.querySelectorAll('#lessonVocab .mr-sc-vocab-card').length,
+      vocabCount:Number(document.querySelector('#lessonVocab progress')?.max),
       grammarCount:document.querySelectorAll('#lessonGrammar .mr-sc-grammar-card').length,
       speakingCount:document.querySelectorAll('#lessonSpeak .mr-v5-speaking').length,
       speakingCards:[...document.querySelectorAll('#lessonSpeak .mr-v5-speaking-card')].map(card=>{
@@ -109,6 +109,15 @@ try{
     'Korean grammar, vocab or speaking text too small');
    assert(result.korean.some(x=>/[가-힣]/.test(x.text)),'Korean lesson text absent');
    assert(result.vocabCount>=25,'Vocabulary did not render '+url);
+   const deck=page.locator('#lessonVocab');
+   assert.equal(await deck.locator('.leeFace').count(),1);
+   const next=deck.locator('[data-act="next"]');
+   if(await deck.locator('progress').evaluate(el=>el.value===0)){
+    assert(await next.isDisabled(),'Unseen word must be locked');
+    await deck.locator('.leeFace').click();
+    assert(await next.isEnabled(),'Reveal must allow confirmation');
+    await deck.locator('.leeFace').click();
+   }
    assert(result.grammarCount>=3,'Grammar did not render '+url); // SC2 Bài 1 has three existing approved grammar entries.
    assert.equal(result.speakingCount,10,'Listening/speaking list lost a lesson');
    assert.equal(result.speakingCards.length,10,'Ten cards are required');
