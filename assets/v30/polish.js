@@ -1,7 +1,7 @@
 /* MR LEE V30. Deliberately isolated UI addition. Does NOT read or write user data. */
 (()=>{'use strict';
   if(!document.documentElement.hasAttribute('data-mrlee-v30'))return;
-  if(document.querySelector('.mr30-top'))return;
+  if(document.querySelector('.mr30-top,.mrlee-to-top,script[src*="mrlee-core.js"]'))return;
   const b=document.createElement('button');
   b.className='mr30-top';b.type='button';b.textContent='↑ Đầu trang';
   b.setAttribute('aria-label','Quay lên đầu trang');b.dataset.visible='0';

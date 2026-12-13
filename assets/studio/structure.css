@@ -1,0 +1,144 @@
+/* Shared screen layout. Keep navigation in flow and leave the native contact
+   popover and a single return-to-top control in the bottom corner. */
+@media screen {
+  html[data-mrlee-v3-ui] #mrlee-page-tools {
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+    width:min(1280px,calc(100% - 32px)); margin:10px auto;
+    position:relative; z-index:20;
+  }
+  #mrlee-page-tools #mr4-switcher {position:relative;inset:auto; margin-right:auto}
+  #mrlee-page-tools #mr4-switcher-menu {top:calc(100% + 6px);bottom:auto}
+  html #mrlee-page-tools :is(.ml-ai-float,.mrlee-search-fab,#mr4-switcher-toggle) {
+    position:static!important; inset:auto!important; margin:0!important;
+    display:inline-flex!important;align-items:center;justify-content:center;
+    box-sizing:border-box;min-height:44px;height:auto; padding:9px 12px;
+    background:var(--mr4-paper,#fff)!important;color:var(--mr4-ink,#153451)!important;
+    border:1px solid var(--mr4-outline,#ceded8);border-radius:12px;
+    font:700 12px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:none;
+  }
+  #mrlee-page-tools .mrlee-search-fab{width:44px}
+  html #mrlee-page-tools :is(a,button):focus-visible {outline:3px solid #db771b;outline-offset:2px}
+  html body:has(.mrlee-to-top) :is(.mr30-top,a.top-button[href="#top"]) {display:none!important}
+  html #mrleeContactBand,html #mr4-page-banner {box-sizing:border-box;max-width:100%!important}
+  html #mrleeContactNative > summary {box-sizing:border-box}
+  html:root[data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-media>img {
+    object-position:95% 42%!important;
+  }
+  @media(min-width:851px) {
+    html:root[data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-copy {
+      padding:clamp(24px,2.5vw,40px)!important;gap:12px!important;
+    }
+    html:root[data-mrlee-home-design] #mrleeNewHome #mrlee27MainTitle {
+      max-width:none!important;font-size:clamp(32px,3.15vw,52px)!important;
+      letter-spacing:-.03em!important;text-wrap:balance;
+    }
+  }
+  html:root[data-mrlee-phase3="student"] main.main>.intro:has(#studentEmail) {
+    grid-template-columns:minmax(0,1fr) auto!important;
+    padding:clamp(16px,2vw,30px)!important;min-height:0!important;
+    background:var(--p3-surface)!important;color:var(--p3-ink)!important;
+    gap:16px!important;
+  }
+  html[data-mrlee-phase3="student"] main.main .intro:has(#studentEmail) .mrlee27-student-photo,
+  html[data-mrlee-phase3="student"] .intro:has(#studentEmail)::before,
+  html[data-mrlee-phase3="student"] .intro:has(#studentEmail)::after {display:none!important}
+  html[data-mrlee-phase3="student"] #mrlee-avatar-dashboard {grid-column:1 / -1}
+  html[data-mrlee-phase3="student"] .intro:has(#studentEmail) :is(h1,.eyebrow,#studentEmail,.controls label,#mrlee-avatar-dashboard a) {
+    color:var(--p3-ink)!important; -webkit-text-fill-color:currentColor!important;opacity:1!important;
+    text-shadow:none!important;overflow-wrap:anywhere;
+  }
+  html[data-mrlee-phase3="student"] .intro:has(#studentEmail) .controls {
+    background:var(--p3-wash)!important;min-width:0;flex-wrap:wrap;box-sizing:border-box;
+  }
+  html[data-mrlee-phase3="student"] main .mrlee27-student-links {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important;
+  }
+  html[data-mrlee-phase3="student"] .mrlee27-student-links [hidden]{display:none!important}
+  html[data-mrlee-phase3="student"] .panel .row>div:first-child {flex:1;min-width:0;overflow-wrap:anywhere}
+  html[data-mrlee-phase3="student"] .panel .bar-track {width:100%;max-width:none;height:8px}
+  @media(max-width:900px){
+    html:root[data-mrlee-phase3="student"] main.main>.intro:has(#studentEmail) {grid-template-columns:minmax(0,1fr)!important}
+  }
+}
+@media screen {
+  #mrlee-page-tools #mrlee-live-bell.mrlee-live-floating {
+    position:relative!important;inset:auto!important;width:44px;min-width:44px;height:44px;padding:0;
+  }
+  html[data-mrlee-theme] body:has(.mrlee-to-top,.mr30-top) .mrlee-v2-backtotop {display:none!important}
+  @media(max-width:420px){
+    html #mrlee-page-tools :is(.ml-ai-float,#mr4-switcher-toggle){padding-inline:7px;font-size:11px}
+    html[data-mrlee-v3-ui] #mrlee-page-tools{width:calc(100% - 20px);gap:4px}
+  }
+}
+@media screen {
+  html[data-mrlee-theme="future"] :is(.mrlee-v2-site-footer,.mrlee-v2-primary-nav,.mrlee-v2-nav-list,.mrlee-v2-nav-list a) {box-sizing:border-box!important}
+  html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > header:is(.top,.topbar,.site-top,.header,:has(.brand)) {
+    background:#0a203a!important;color:#edf7ff!important;
+  }
+  html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > header:is(.top,.topbar,.site-top,.header,:has(.brand)) :is(.brand,.brand span,.back,.topnav a,.links a,.site-top-inner a,.site-logo span) {
+    color:#edf7ff!important;
+  }
+  html[data-mrlee-v3-ui] #mrlee-page-tools:empty {display:none}
+  #mrlee-page-tools .ml-ai-float {order:1}
+  #mrlee-page-tools .mrlee-search-fab {order:2}
+  #mrlee-page-tools #mrlee-live-bell {order:3}
+  html :is(#mrlee-page-tools,#mrleeNewHome .mr4-release) #mrleeContactNative {
+    position:relative!important;order:4;inset:auto!important;
+  }
+  html :is(#mrlee-page-tools,#mrleeNewHome .mr4-release) #mrleeContactNative>summary {
+    min-width:0!important;min-height:44px!important;box-sizing:border-box;
+    padding:8px 12px!important;border-radius:12px!important;box-shadow:none!important;
+    font-size:12px!important;white-space:nowrap;
+  }
+  html :is(#mrlee-page-tools,#mrleeNewHome .mr4-release) #mrleeContactNative .mrlee-native-links {
+    inset:calc(100% + 6px) 0 auto auto!important;box-sizing:border-box;
+    width:min(260px,calc(100vw - 32px));max-height:min(55dvh,445px);
+  }
+  #mrleeNewHome .mr4-release .mr4-release-sign {margin-right:auto}
+  #mrlee-page-tools #mrleeContactNative {margin-left:auto}
+  #mrlee-page-tools #mr4-switcher ~ #mrleeContactNative {margin-left:0}
+  html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > header :is(nav,.nav) a:is(.here,.active,.is-current,[aria-current="page"]) {
+    color:#fff!important;background:#19507a!important
+  }
+  html[data-mrlee-theme="future"] body:has(.vocab-table) > nav:not([class]) .container a {
+    color:#143355!important
+  }
+  html[data-mrlee-theme="future"] body:has(.vocab-table) > nav:not([class]) .container a.active {
+    color:#a21434!important
+  }
+  html[data-mrlee-theme="future"] :is(.stat>b,.stat>strong,.hero>p,.intro>p) {
+    color:#e8f4ff!important
+  }
+  html[data-mrlee-theme="future"] .mr-new-grid .mr-new-card > .mrlee-card-visual {
+    display:none!important
+  }
+  html #mrlee-page-tools #mr4-switcher-toggle {white-space:nowrap}
+  @media(max-width:400px){
+    html #mrlee-page-tools #mr4-switcher-toggle {padding-inline:6px!important}
+    html #mrlee-page-tools #mrleeContactNative>summary {padding:6px!important;font-size:11px!important}
+  }
+  @media(max-width:700px){
+    html #mrleeNewHome .mr4-release .mr4-release-sign {display:none!important}
+    html #mrleeNewHome .mr4-release {gap:4px!important}
+    html #mrlee-page-tools .ml-ai-float {max-width:72px;white-space:normal;line-height:1.15;text-align:center}
+    html :is(#mrlee-page-tools,#mrleeNewHome) #mrleeContactNative>summary {padding:7px!important}
+    html :is(#mrlee-page-tools,#mrleeNewHome) #mrleeContactNative .mrlee-native-close-label {font-size:0}
+    html :is(#mrlee-page-tools,#mrleeNewHome) #mrleeContactNative .mrlee-native-close-label::after {content:'Đóng';font-size:12px}
+    html #mrlee-page-tools #mr4-switcher ~ #mrleeContactNative {margin-left:auto}
+  }
+}
+@media screen {
+  html[data-mrlee-theme="future"] :is(.seo-crumb,.seo-crumb a,.mr-new-breadcrumb,.mr-new-breadcrumb a) {
+    color:#d4e6fa!important
+  }
+  html[data-mrlee-theme="future"] .mrlee-v2-nav-list {margin:0;min-width:0;padding:0}
+}
+@media screen {
+  html:root[data-mrlee-theme="future"][data-mrlee-v3-scope="site"] body > .site-top .site-logo-text strong,
+  html[data-mrlee-theme="future"] #main.shell :is(#page-title,#level-title,#exam-title) {
+    color:#edf7ff!important
+  }
+  html[data-mrlee-theme="future"] #main.shell .level-tab[aria-pressed="false"] {
+    color:#143355!important;background:#ebf4fc!important
+  }
+}

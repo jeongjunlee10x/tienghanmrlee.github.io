@@ -37,8 +37,7 @@
     background: transparent !important;
   }
   html:root[data-mrlee-home-mode][data-mrlee-home-design] #mrleeNewHome#mrleeNewHome .mr27-hero-copy {
-    background: linear-gradient(105deg, rgb(var(--hanji-ink)) 16%, rgb(var(--hanji-ink) / .94) 55%, rgb(var(--hanji-ink) / .46)),
-      var(--hanji-scene) right bottom / auto 100% no-repeat, rgb(var(--hanji-ink)) !important;
+    background: linear-gradient(105deg, rgb(var(--hanji-ink)) 16%, rgb(var(--hanji-ink) / .94) 55%, rgb(var(--hanji-ink) / .78)), rgb(var(--hanji-ink)) !important;
   }
   html:root[data-mrlee-v3-ui] :is(#mr4-page-banner.mr4-page-banner, #mrleeLessonDirectory .mr-lesson-directory-head) {
     background:linear-gradient(90deg,rgb(var(--hanji-panel)) 55%,rgb(var(--hanji-panel) / .9) 68%,rgb(var(--hanji-panel) / var(--hanji-fade,.18))),

@@ -1,3 +1,4 @@
+import { displayTitle } from './assets/studio/display-title.js';
 /** Tiếng Hàn Mr Lee — giao diện xem lại đáp án đã lưu theo từng lần làm bài.
  * Chỉ hiển thị dữ liệu Firestore của tài khoản đang đăng nhập do learning-history.js tải.
  * Không truy xuất/chỉnh sửa điểm và không lấy đáp án từ đề mới để giả làm bài cũ.
@@ -75,7 +76,7 @@ function initDialog() {
 }
 function renderReview() {
   const dialog=initDialog();
-  dialog.querySelector('#mrlee-review-title').textContent=activeAttempt.examTitle || 'Chi tiết bài đã làm';
+  dialog.querySelector('#mrlee-review-title').textContent=displayTitle(activeAttempt.examTitle) || 'Chi tiết bài đã làm';
   const total=activeReview.length;
   const right=activeReview.filter(q=>q.selectedIndex===q.correctIndex).length;
   const wrong=activeReview.filter(q=>q.selectedIndex!==q.correctIndex && q.selectedIndex!==-1).length;

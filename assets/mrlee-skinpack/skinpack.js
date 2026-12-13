@@ -25,7 +25,8 @@
   if(page==='index.html'||/^(?:lo-trinh-|so-cap-|hoc-theo-bai|bai-hoc)/.test(page)||secured.test(page)||!meta[page]||doc.getElementById('mr4-page-banner'))return;
   const hdr=doc.querySelector('body > header,header.site-header,header.head');
   const main=doc.querySelector('main,#mainContent');
-  if(!hdr&&!main)return;
+  // A page with its own title already has an introduction.
+  if((!hdr&&!main)||doc.querySelector('h1,.section-hero,.page-hero,.intro'))return;
   const section=doc.createElement('section');section.id='mr4-page-banner';section.className='mr4-page-banner';
   section.setAttribute('aria-label','Hình ảnh chuyên mục');
   section.style.setProperty('--mr4-banner-photo','url("'+meta[page]+'")');
@@ -50,7 +51,21 @@
   btn.addEventListener('click',()=>{menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden))});
   doc.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target)){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
   doc.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;btn.setAttribute('aria-expanded','false')}});
-  wrap.append(btn,menu);doc.body.append(wrap);
+  wrap.append(btn,menu);
+  const anchor=doc.querySelector('body > header, body > main, body > #mainContent');
+  if(!anchor){doc.body.append(wrap);return}
+  const bar=doc.createElement('div');
+  bar.id='mrlee-page-tools';bar.setAttribute('role','group');bar.setAttribute('aria-label','Tiện ích trang');
+  if(!doc.querySelector('header .mrlee27-theme-change'))bar.append(wrap);
+  anchor.insertAdjacentElement(anchor.matches('header')?'afterend':'beforebegin',bar);
+  // Move the original controls so shortcuts and search handlers remain intact.
+  function collect(){
+   for(const el of doc.querySelectorAll('body > .ml-ai-float,body > .mrlee-search-fab,body > #mrlee-live-bell.mrlee-live-floating'))bar.append(el);
+  }
+  collect();
+  doc.dispatchEvent(new Event('mrlee-tools-ready'));
+  if(doc.readyState!=='complete')window.addEventListener('load',collect,{once:true});
+  doc.addEventListener('DOMContentLoaded',collect,{once:true});
  }
  function init(){apply();installBanner();switcher()}
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();

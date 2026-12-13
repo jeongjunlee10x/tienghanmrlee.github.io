@@ -40,15 +40,17 @@ const safeRoute=s=>/^([a-z0-9-]+\.html(?:\?[^<>"']*)?|#[A-Za-z][\w-]*)$/.test(s)
 const create=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const link=(text,url,cls)=>{const a=create('a',cls,text);a.href=safeRoute(url)?url:'index.html';return a};
 function ensureNav(){
- if(d.querySelector('.mrlee-v2-primary-nav'))return;
+ if(d.querySelector('.mrlee-v2-primary-nav,header nav a[href*="hoc-tieng-han"],header .links,.site-top nav,.topnav,body>nav>.container,header nav[aria-label="Menu học tập"]'))return;
  const defs=[['Học tiếng Hàn','hoc-tieng-han.html'],['Giao tiếp','giao-tiep-theo-chu-de.html'],['TOPIK','kiem-tra-topik.html'],['Phỏng vấn','giao-tiep-phong-van.html'],['Văn hóa','van-hoa-han-quoc.html'],['Bản đồ các trường ĐH Hàn Quốc','ban-do-dai-hoc-han-quoc.html']];
  const nav=create('nav','mrlee-v2-primary-nav');nav.setAttribute('aria-label','Sáu chuyên mục TIẾNG HÀN MR LEE');
  nav.append(create('span','mrlee-v2-nav-label','KHÁM PHÁ MR LEE'));
  const ul=create('ul','mrlee-v2-nav-list');defs.forEach(([text,url],i)=>{const li=create('li');const a=link(text,url);a.prepend(create('small','',String(i+1).padStart(2,'0')));if(page===url)a.setAttribute('aria-current','page');li.append(a);ul.append(li)});nav.append(ul);
- const control=d.querySelector('.mrlee-theme-switch');if(control?.parentElement)control.after(nav);else d.querySelector('main')?.before(nav);
+ // Secondary navigation follows the task instead of pushing it below the fold.
+ const main=d.querySelector('main');
+ if(main)main.after(nav);else d.querySelector('footer')?.before(nav);
 }
 function context(){
- if(d.querySelector('.mrlee-v2-context'))return;
+ if(!appPages[page]||d.querySelector('.mrlee-v2-context,main h1,main .intro,.section-hero,.page-hero'))return;
  const data=appPages[page]||['Học và khám phá cùng TIẾNG HÀN MR LEE','Chọn đúng nội dung để tiếp tục hành trình học, luyện tập và định hướng du học.','Quay lại học tiếng Hàn','hoc-tieng-han.html','Khám phá TOPIK','kiem-tra-topik.html',kind(),'Lộ trình rõ ràng · Nội dung thực tế'];
  const [title,desc,cta,url,cta2,url2,scene,tag]=data;
  const block=create('section','mrlee-v2-context');block.dataset.page=scene;block.setAttribute('aria-label','Định hướng nội dung '+page);
@@ -72,7 +74,7 @@ function footer(){
  const native=d.querySelector('footer:not(.mrlee-v2-site-footer)');if(native)native.before(ft);else d.body.append(ft);
 }
 function backtotop(){
- if(d.querySelector('.mrlee-v2-backtotop'))return;
+ if(d.querySelector('.mrlee-v2-backtotop,.mrlee-to-top,.mr30-top'))return;
  const b=create('button','mrlee-v2-backtotop','↑');b.type='button';b.setAttribute('aria-label','Về đầu trang');b.dataset.visible='false';d.body.append(b);
  const show=()=>{b.dataset.visible=String(window.scrollY>600)};window.addEventListener('scroll',show,{passive:true});show();
  b.addEventListener('click',()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));

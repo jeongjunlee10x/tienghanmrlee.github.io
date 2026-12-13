@@ -1,7 +1,7 @@
 /**
  * MR LEE V3 — browser visual smoke across the active learning ecosystem.
  * Local fixture only: blocks external requests and any non-GET operations.
- * 13 representative pages × Fresh/Future × 320px/mobile/desktop = 78 cases.
+ * 14 representative pages × Fresh/Future × 320px/mobile/desktop = 84 cases.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -39,6 +39,7 @@ const pages=[
  ['university-map','ban-do-dai-hoc-han-quoc.html','site'],
  ['workbook','mrlee-bai-tap-pro.html','site'],
  ['student','trung-tam-hoc-vien.html','site'],
+ ['speaking','luyen-noi-nang-cao.html','site'],
  ['admin','admin.html','admin'],['games','mrlee-game-arena.html','game']
 ];
 const sizes=[['compact',320,568],['mobile',390,844],['desktop',1440,900]];
@@ -68,6 +69,30 @@ try{
     const link=document.querySelector('link[data-mrlee-v3-ui]');
     return !!(link?.sheet&&link.sheet.cssRules.length>60);
    },null,{timeout:30000});
+   if(['speaking','student'].includes(area)){
+    await page.waitForSelector('#mrlee-page-tools',{state:'attached'});
+    const issues=await page.evaluate(()=>{
+     const errors=[];
+     const visible=el=>el.offsetWidth>0&&el.offsetHeight>0;
+     for(const layer of document.querySelectorAll('.mrlee-card-visual')){
+      if(visible(layer)&&(layer.offsetWidth>layer.parentElement.clientWidth+1||
+          layer.offsetHeight>layer.parentElement.clientHeight+1))errors.push('decoration escaped its card');
+     }
+     if(document.querySelector('#mr4-page-banner'))errors.push('duplicate title');
+     const intro=document.querySelector('.intro:has(#studentEmail)');
+     if(intro){
+      const brightness=value=>value.match(/[0-9]+/g).slice(0,3).reduce((a,b)=>a+Number(b),0)/3;
+      const bg=brightness(getComputedStyle(intro).backgroundColor);
+      for(const text of intro.querySelectorAll('h1,#studentEmail')){
+       if(Math.abs(bg-brightness(getComputedStyle(text).color))<100)errors.push('unreadable student heading');
+      }
+     }
+     const tops=document.querySelectorAll('.mrlee-to-top,.mr30-top,.mrlee-v2-backtotop');
+     if([...tops].filter(visible).length>1)errors.push('duplicate scroll controls');
+     return errors;
+    });
+    assert.deepEqual(issues,[],[area,size,theme].join('/'));
+   }
    const result=await page.evaluate(()=>{
     const root=document.documentElement;
     const style=getComputedStyle(root);
