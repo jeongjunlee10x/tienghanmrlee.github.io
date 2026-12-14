@@ -248,10 +248,17 @@ const mapHtml = await readFile(join(dist, 'ban-do-dai-hoc-han-quoc.html'), 'utf8
 assert(mapHtml.includes('aria-label="Đổi giao diện Tươi mới hoặc Viễn tưởng"'), 'Map theme shortcut accessible name must include its visible label');
 const mapCss = await readFile(join(dist, 'assets/mrlee-next/premium.css'), 'utf8');
 assert(mapCss.includes('.mrlee-next-footer-links a{font:700 12px system-ui;color:var(--next-ink)}'), 'Map footer links must use a high-contrast theme-aware color');
-const homeHtml = await readFile(join(dist, 'index.html'), 'utf8');
-for (const imageSrc of ['assets/v306/images/feature-5-hoc-tieng-han.webp','assets/v306/images/feature-6-thi-topik.webp']) {
-  const imageTag = [...homeHtml.matchAll(/<img\b[^>]*>/gi)].map(match => match[0]).find(tag => tag.includes('src="' + imageSrc + '"')) || '';
-  assert(imageTag && /loading="lazy"/i.test(imageTag), 'Below-fold homepage card image must lazy-load: ' + imageSrc);
+for (const page of ['index.html', 'future.html']) {
+  const homeHtml = await readFile(join(dist, page), 'utf8');
+  const tiles = [...homeHtml.matchAll(/<a class="mr27-tile" data-key="([^"]+)"[^>]*>\s*(<img\b[^>]*>)/gi)];
+  assert.equal(tiles.length, 8, page + ' must have eight illustrated destinations');
+  for (const key of ['learn','talk','topik','workbook','interview','map','culture','profile']) {
+    const imageTag = tiles.find(tile => tile[1] === key)?.[2] || '';
+    const src = 'assets/v306/images/nav/' + key + '.webp';
+    assert(imageTag.includes('src="' + src + '"'), page + ' missing card photo ' + src);
+    assert(/loading="lazy"/i.test(imageTag), 'Below-fold homepage card image must lazy-load: ' + src);
+    assert((await stat(join(dist, src))).size > 0, 'Empty image: ' + src);
+  }
 }
 const homeRecoveryCss = await readFile(join(dist, 'assets/branding/home-recovery.css'), 'utf8');
 assert(homeRecoveryCss.includes('.hero-copy :is(h1,h2)') && homeRecoveryCss.includes('.mrlee-future-hero-copy :is(h1,h2)'), 'Home visual H2 must retain H1 typography in both themes');
