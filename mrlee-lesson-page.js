@@ -6038,11 +6038,12 @@ let review=null;
  const queue=shuffle([...group]),total=queue.length;
  let tries=0;
  function ask(){
- if(!queue.length){review=null;draw();box.querySelector('[role=status]').textContent='✓ Đã ôn '+total+' từ trong '+tries+' lượt.'+(done===n?' Hoàn thành bài!':'');return}
+ if(!queue.length){review=null;draw();box.querySelector('.leeFace').focus({preventScroll:true});box.querySelector('[role=status]').textContent='✓ Đã ôn '+total+' từ trong '+tries+' lượt.'+(done===n?' Hoàn thành bài!':'');return}
  const [word,answer]=queue[0];
  const others=[...new Set([...group,...cards].map(x=>x[1]).filter(v=>v!==answer))];
  const options=shuffle([answer,...shuffle(others.slice(0,Math.max(3,group.length))).slice(0,3)]);
  box.innerHTML='<div class="leeDeck"><h4>Ôn nhanh · '+(total-queue.length+1)+' / '+total+'</h4><p>Chọn nghĩa đúng của <strong lang="ko">'+esc(word)+'</strong></p>'+options.map((v,k)=>'<button type="button" data-choice="'+k+'" style="display:block;width:100%;margin-bottom:8px;white-space:normal">'+esc(v)+'</button>').join('')+'<p role="status"></p></div>';
+ box.querySelector('[data-choice]').focus({preventScroll:true});
  review=b=>{
  if(!b.hasAttribute('data-choice'))return;
  tries++;
@@ -6058,10 +6059,16 @@ let review=null;
  box.innerHTML=`<div class="leeDeck" data-no-tts data-no-audio-plus><div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${n}" aria-label="Số từ đã thuộc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
+ <span class="studyTurn">
+ <span class="studySide studyFront" aria-hidden="false">
  ${visualCue(ko,vi)}
  <strong class="mr-sc-vocab-word" lang="ko">${esc(ko)}</strong>
- <span>${flipped?esc(vi):'Chạm để xem nghĩa'}</span>
- <small>${flipped?'Lật lại':'↻'}</small></button>
+ <small>Chạm để xem nghĩa</small></span>
+ <span class="studySide studyBack" aria-hidden="true">
+ <small lang="ko">${esc(ko)}</small>
+ <strong>${esc(vi)}</strong>
+ <small>Lật lại để ôn từ</small></span>
+ </span></button>
  <div class="leeRow"><button data-act="prev" ${!i?'disabled':''}>← Ôn lại</button>
  <button data-act="listen">🔊 Nghe 0,85×</button>
  <button class="leeNext" data-act="next" ${i===done&&!flipped?'disabled':''}>${i<done?(i===n-1?'Ôn từ đầu':'Tiếp →'):(i===n-1?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
@@ -6082,8 +6089,15 @@ let review=null;
  speechSynthesis.speak(u);return;
  }
  window.speechSynthesis?.cancel();
- if(a==='flip')flipped=!flipped;
- else{
+ if(a==='flip'){
+ flipped=!flipped;
+ b.setAttribute('aria-pressed',String(flipped));
+ b.querySelector('.studyFront').setAttribute('aria-hidden',String(flipped));
+ b.querySelector('.studyBack').setAttribute('aria-hidden',String(!flipped));
+ box.querySelector('.leeNext').disabled=i===done&&!flipped;
+ box.querySelector('[role=status]').textContent=flipped?'':done===n?'Bạn đã học hết từ vựng bài này.':i===done?'Lật thẻ trước khi xác nhận đã thuộc.':'';
+ return;
+ }
  if(a==='prev'){if(!i)return;i--}
  else if(i<done)i=(i+1)%n;
  else{
@@ -6094,7 +6108,6 @@ let review=null;
  flipped=false;if(done%10===0||done===n){reviewBatch();return}
  }
  flipped=false;
- }
  draw();box.querySelector('.leeFace').focus({preventScroll:true});
  };
  draw();

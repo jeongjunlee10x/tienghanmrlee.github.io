@@ -1,0 +1,89 @@
+/* Interaction feedback shared by Fresh and Future. Keep game pieces and
+   positioning transforms owned by the individual games. */
+html[data-mrlee-v3-ui] {
+ --action-ease:cubic-bezier(.2,.78,.21,1);
+ --action-light:#087864;
+ --action-shadow:0 7px 17px #103f4624;
+}
+html[data-mrlee-theme="future"] {
+ --action-light:#60efcc;
+ --action-shadow:0 6px 18px #020e2770,0 0 0 1px #64fbd255;
+}
+html[data-mrlee-v3-ui] body :is(button,a[href],summary,input,select,textarea,[role=button]):focus-visible {
+ outline:3px solid var(--action-light)!important;outline-offset:3px;
+ box-shadow:0 0 0 3px white!important;
+}
+body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference) {
+ html[data-mrlee-v3-scope]:not([data-mrlee-v3-scope=game]) body :is(button,summary,nav a,a[data-scene],a[class*=btn],a[class*=card],.mr27-actions a,.mr27-tile,.mr-new-btn,[role=button]):not(:disabled,[aria-disabled=true]) {
+  transition:translate .16s var(--action-ease),scale .13s ease-out,box-shadow .18s,border-color .16s,background-color .16s,color .16s,transform .18s var(--action-ease);
+ }
+ :is(a,button) :is(h2,h3,strong,.mr27-tile-arrow,img.nav-art,.nav-lesson-art),.mr27-tile>img {
+  transition:translate .2s var(--action-ease),scale .24s var(--action-ease),text-shadow .2s,transform .24s;
+ }
+ .mr27-tile-copy strong{display:block}
+ @media(hover:hover) and (pointer:fine) {
+  html:is([data-mrlee-v3-scope=site],[data-mrlee-v3-scope=admin]) body :is(button:enabled,summary,nav a,a[data-scene],a[class*=btn],a[class*=card],.mr27-actions a,.mr27-tile,[role=button]):not([aria-disabled=true],#revealFlash,.leeFace):hover {
+   translate:0 -2px; box-shadow:var(--action-shadow);border-color:var(--action-light);
+  }
+  html[data-mrlee-v3-scope=site] body :is(a[href],button:enabled,summary):not([aria-disabled=true]):hover {
+   text-shadow:0 2px 9px color-mix(in srgb,currentColor 23%,transparent)!important;
+  }
+  html[data-mrlee-v3-scope=site] :is(a[href],button:enabled):is(:hover,:focus-visible) :is(h2,h3,strong) {
+   translate:0 -2px;text-shadow:0 4px 10px color-mix(in srgb,currentColor 22%,transparent)!important;
+  }
+  :is(a,button:enabled):is(:hover,:focus-visible) :is(img.nav-art,.nav-lesson-art),.mr27-tile:hover>img {scale:1.035}
+  .mr27-tile:is(:hover,:focus-visible) .mr27-tile-arrow{translate:3px -3px}
+  .studySide:hover{border-color:var(--action-light)}
+ }
+ html[data-mrlee-v3-scope]:not([data-mrlee-v3-scope=game]) body :is(button:enabled,summary,nav a,.mr27-actions a,a[data-scene],a[class*=btn],a[class*=card],[role=button]):not([aria-disabled=true]):active {
+  scale:.975;translate:0 1px;transition-duration:65ms;
+ }
+ html[data-mrlee-v3-scope=site] :is(.mr27-hero-copy,.mr27-hero-media,.leeDeck .leeFace,.leeDeck h4,#flashCards:not([hidden]) .flash-wrap,details[open]>:not(summary),#practice [role=status]:not(:empty)) {
+  animation:studyArrive .28s var(--action-ease);
+ }
+ .mr27-grid>.mr27-tile{animation:studyArrive .32s var(--action-ease) backwards}
+ .mr27-grid>.mr27-tile:nth-child(4n+2){animation-delay:45ms}
+ .mr27-grid>.mr27-tile:nth-child(4n+3){animation-delay:90ms}
+ .mr27-grid>.mr27-tile:nth-child(4n){animation-delay:135ms}
+ #lessonVocab .leeNext:enabled{animation:studyReady .4s ease-out}
+ .studyTurn{transition:transform .4s cubic-bezier(.27,.68,.24,1)}
+}
+@keyframes studyArrive{from{opacity:.28;translate:0 9px}to{opacity:1;translate:0 0}}
+@keyframes studyReady{from{box-shadow:0 0 0 0 #18a98580}to{box-shadow:0 0 0 9px transparent}}
+
+/* Size both sides using the longest content. The stationary button retains
+   focus, pointer hit area and native Space / Enter behavior while rotating. */
+#flashCards #flashPrompt,#lessonVocab .leeDeck button.leeFace,#flashCards button#revealFlash {
+ display:block!important;width:100%;min-width:0;min-height:0;height:auto;
+ padding:0!important;border:0!important;border-radius:24px;background:transparent!important;
+ box-shadow:none!important;overflow:visible;perspective:1250px;white-space:normal;
+}
+#flashCards button#revealFlash{font:inherit;cursor:pointer}
+#flashCards #flashSpeak:not([hidden]){display:block;margin:14px auto}
+#flashCards #flashSpeak[hidden]{display:none!important}
+#lessonVocab .leeFace .studyTurn,#flashCards .studyTurn{
+ display:grid;width:100%;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;pointer-events:none;
+}
+:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn{transform:rotateY(180deg)}
+:is(#lessonVocab,#flashCards) .studyTurn>.studySide {
+ display:flex;grid-area:1/1;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+ box-sizing:border-box;min-height:clamp(262px,39vh,365px);padding:20px 14px;min-width:0;
+ border-radius:23px;border:1px solid #aad4ca;box-shadow:0 10px 25px #092c3514;
+ color:#123d3d;background:radial-gradient(ellipse at top,#fff 12%,#def4ed);
+ backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ text-align:center;overflow-wrap:anywhere;line-height:1.42;
+}
+:is(#lessonVocab,#flashCards) .studyTurn>.studyBack{
+ transform:rotateY(180deg);background:linear-gradient(155deg,#fffaf0,#ffe6c1);color:#673610;border-color:#edc28d;
+}
+html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studySide{background:linear-gradient(150deg,#1b4154,#102338);color:#ecffff;border-color:#387d86}
+html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBack{background:linear-gradient(140deg,#443459,#202845);color:#fff3d5;border-color:#b496cb}
+:is(#lessonVocab,#flashCards) .studySide :is(strong,small,.ko,.vn){color:inherit!important;max-width:100%;margin:0;line-height:1.4}
+:is(#lessonVocab,#flashCards) .studySide small{font-size:14px;font-weight:600}
+#lessonVocab .studyBack small[lang=ko]{font-size:clamp(20px,3vw,26px)}
+#lessonVocab .studyBack strong{font-size:clamp(24px,4vw,38px)}
+#lessonVocab .leeDeck [role=status]{min-height:1.6em}
+@media(prefers-reduced-motion:reduce){
+ html[data-mrlee-v3-ui] :is(.studyTurn,.mr27-tile,.mr27-tile *,.nav-art,.nav-lesson-art,.leeFace,.leeNext){animation:none!important;transition:none!important}
+}

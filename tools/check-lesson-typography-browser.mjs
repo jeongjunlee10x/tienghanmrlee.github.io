@@ -114,9 +114,15 @@ try{
    const next=deck.locator('[data-act="next"]');
    if(await deck.locator('progress').evaluate(el=>el.value===0)){
     assert(await next.isDisabled(),'Unseen word must be locked');
-    await deck.locator('.leeFace').click();
+    const face=deck.locator('.leeFace');
+    const height=(await face.boundingBox()).height;
+    await face.click();
     assert(await next.isEnabled(),'Reveal must allow confirmation');
-    await deck.locator('.leeFace').click();
+    assert.equal(await face.locator('.studyBack').getAttribute('aria-hidden'),'false');
+    assert.equal((await face.boundingBox()).height,height,'Flip must keep controls stationary');
+    await face.press('Space');
+    assert(await next.isDisabled(),'Hiding a new word must restore the lock');
+    assert.equal(await face.locator('.studyFront').getAttribute('aria-hidden'),'false');
    }
    assert(result.grammarCount>=3,'Grammar did not render '+url); // SC2 Bài 1 has three existing approved grammar entries.
    assert.equal(result.speakingCount,10,'Listening/speaking list lost a lesson');
