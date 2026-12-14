@@ -4,7 +4,7 @@
  const page=decodeURIComponent(location.pathname.split('/').pop()||'');
  if(page!=='giao-tiep-theo-chu-de.html'&&page!=='giao-tiep-theo-chu-de')return;
  const d=document,html=d.documentElement;
- const photos=['greetings','speak','listen','interview','topik'].map(key=>'assets/studio/nav/'+key+'.webp');
+ const photos=['greetings','speak','listen','interview','topik'].map(key=>'assets/v306/images/nav/'+key+'.webp');
  function swapWhenReady(img,url){
   if(!img)return;
   const check=new Image();check.decoding='async';

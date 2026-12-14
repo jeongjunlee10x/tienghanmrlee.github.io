@@ -42,7 +42,7 @@ function lesson(el,cap,bai) {
   const tile=document.createElement('i');
   tile.setAttribute('aria-hidden','true');
   tile.className='nav-lesson-art';
-  tile.style.backgroundImage='url(assets/studio/nav/level-'+cap+'.webp)';
+  tile.style.backgroundImage='url(assets/v306/images/nav/level-'+cap+'.webp)';
   tile.style.backgroundPosition=(i%5)*25+'% '+Math.floor(i/5)*50+'%';
   el.dataset.scene='lesson-'+cap+'-'+bai;
   el.prepend(tile);
@@ -75,7 +75,7 @@ function decorate(el) {
   img.alt='';img.loading='lazy';img.decoding='async';
   img.className='nav-art';
   img.onerror=()=>{img.hidden=true;el.removeAttribute('data-scene')};
-  img.src=key==='convenience-checkout'?'images/culture-speaking/convenience-checkout.webp':'assets/studio/nav/'+key+'.webp';
+  img.src=key==='convenience-checkout'?'images/culture-speaking/convenience-checkout.webp':'assets/v306/images/nav/'+key+'.webp';
   el.dataset.scene=key;
   el.prepend(img);
 }

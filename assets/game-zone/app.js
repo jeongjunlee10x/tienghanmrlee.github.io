@@ -59,7 +59,7 @@ function renderModes(){
     }[mode.id];
     const image = new Image();
     image.alt="";
-    image.src="assets/studio/nav/"+cover+".webp";
+    image.src="assets/v306/images/nav/"+cover+".webp";
     art.append(image);
     card.append(art,el("strong","",mode.label),
                 el("small","",mode.ko),el("p","",mode.desc));
