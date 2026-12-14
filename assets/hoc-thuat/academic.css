@@ -1,0 +1,32 @@
+.mr-academic{margin:0;color:#173930;background:#f6f2e8 url("../studio/maehwa.webp") center/cover fixed;font:16px/1.65 system-ui,sans-serif}
+.mr-academic .aca-wrap{width:min(1120px,92%);margin:20px auto}
+.mr-academic :is(nav,.aca-actions){display:flex;flex-wrap:wrap;gap:10px}
+.mr-academic :is(nav a,button){font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid #b8d1c9;border-radius:12px;text-decoration:none;background:#fff;color:#105649}
+.mr-academic :is(nav a:hover,nav a[aria-current],button:hover,button[type=submit]){color:#fff;background:#115d51}
+.mr-academic :focus-visible{outline:3px solid #d48422;outline-offset:3px}
+.mr-academic .aca-intro{padding:clamp(25px,5vw,64px);border-radius:24px;background:linear-gradient(95deg,#0b3535 15%,#0b3535f5 46%,#0b35353d),url("../v306/images/nav/school.webp") center right/cover;color:white}
+.mr-academic .aca-intro p{max-width:54ch;color:white}
+.mr-academic .aca-intro h1{font-size:clamp(32px,4vw,54px);margin:10px 0;color:white;line-height:1.2}
+.mr-academic :is(.aca-panel,fieldset){border:1px solid #d4dfdc;padding:clamp(16px,3vw,30px);margin:14px 0;background:#fff;border-radius:18px;color:#183a36;min-width:0}
+.mr-academic #marks{margin:18px 0;display:grid;grid-template-columns:repeat(5,1fr)}
+.mr-academic #marks a{flex-direction:column;padding:12px 4px}
+.mr-academic #marks small{font-weight:500}
+.mr-academic .aca-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.mr-academic :is(h2,h3){margin:0 0 8px;color:inherit;line-height:1.35}
+.mr-academic h2{font-size:clamp(22px,3vw,30px)}
+.mr-academic legend{background:#def1e7;color:#105246;border-radius:8px;padding:3px 12px;font-weight:700}
+.mr-academic label{display:block;padding:10px;border:1px solid #ccdcd8;margin:6px 0;border-radius:10px;cursor:pointer}
+.mr-academic label:has(:checked){background:#e4f4ec;color:#083d34;border-color:#2f8776}
+.mr-academic input{accent-color:#176d5e;margin-right:9px}
+.mr-academic audio{display:block;max-width:100%;margin-bottom:12px}
+.mr-academic [lang=ko]{word-break:keep-all;font-size:1.12em;line-height:1.85}
+.mr-academic textarea{font:inherit;width:100%;padding:12px;box-sizing:border-box;border:1px solid #90aca5;border-radius:10px}
+.mr-academic summary{cursor:pointer;font-weight:bold;padding:8px}
+.mr-academic .feedback{margin-top:14px;border-left:4px solid #21805d;padding-left:12px}
+.mr-academic .miss{border-color:#cd7629}
+.mr-academic .feedback a{color:inherit;text-decoration:underline}
+.mr-academic #result{scroll-margin-top:95px}
+.mr-academic #result:empty{display:none}
+html[data-mrlee-theme=future] .mr-academic{background-image:url("../studio/moon.webp")}
+html[data-mrlee-theme=future] .mr-academic :is(.aca-panel,fieldset){background:#10283c;color:#f1f6ff;border-color:#48627a}
+@media(max-width:690px){.mr-academic #marks{grid-template-columns:repeat(3,1fr);gap:6px}.mr-academic .aca-grid{grid-template-columns:1fr}.mr-academic nav a{font-size:14px;flex:auto}.mr-academic .aca-intro{background-color:#103c38;background-blend-mode:multiply}}

@@ -1,6 +1,7 @@
 // Only catalogue links and topic pickers. Preserve the original event targets and labels.
 const levels = ['self','shopping','shift','discussion','policy','academic'];
 const routes = {
+  'moc-kiem-tra':'testbank',
   'topik-luyen-de':'testbank','topik-on-cap-toc-v10':'daily','topik-phong-luyen-v10':'mock',
   'topik-bang-diem-v10':'scores','ban-do-han-quoc':'map','mrlee-game-arena':'arena',
   'giao-tiep-phong-van':'talk','tuyen-sinh':'advisor','huong-dan-hoc-tieng-han':'guide',

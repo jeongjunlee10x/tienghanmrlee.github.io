@@ -1,0 +1,702 @@
+[
+ {
+  "title": "Giới thiệu, trường học và sinh hoạt",
+  "ko": "소개 · 학교 · 일상생활",
+  "goal": "Giới thiệu bản thân, xác định vị trí đồ vật và nói về hoạt động ở trường.",
+  "writing": "Giới thiệu một người bạn và kể người đó thường làm gì ở trường.",
+  "hint": "Chủ đề 은/는 • Vị trí 에 • Nơi diễn ra hành động 에서",
+  "read": "저는 민수입니다. 학생입니다. 학교에서 한국어를 공부합니다. 책은 책상에 있습니다.",
+  "translate": [
+   "Tôi là học sinh.",
+   "저는 학생입니다.",
+   "Tôi học tiếng Hàn ở trường.",
+   "학교에서 한국어를 공부합니다."
+  ],
+  "questions": [
+   [
+    "Nghe",
+    1,
+    "Nghe và chọn ý đúng.",
+    [
+     "Là học sinh",
+     "Là giáo viên",
+     "Là bác sĩ"
+    ],
+    "저는 학생입니다. • 학생 nghĩa là học sinh, sinh viên.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_01/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    1,
+    "선생님",
+    [
+     "Giáo viên",
+     "Học sinh",
+     "Bạn"
+    ],
+    "선생님 → Giáo viên"
+   ],
+   [
+    "Ngữ pháp",
+    1,
+    "저(   ) 학생입니다.",
+    [
+     "는",
+     "은",
+     "를"
+    ],
+    "저 kết thúc bằng nguyên âm nên dùng 는 để nêu chủ đề."
+   ],
+   [
+    "Nghe",
+    2,
+    "Nghe và chọn ý đúng.",
+    [
+     "Không có sách",
+     "Có sách",
+     "Có bàn"
+    ],
+    "책이 없습니다. • 없습니다 diễn tả sự không tồn tại.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_02/listen_03.mp3"
+   ],
+   [
+    "Từ vựng",
+    2,
+    "학교",
+    [
+     "Trường học",
+     "Thư viện",
+     "Lớp học"
+    ],
+    "학교 → Trường học"
+   ],
+   [
+    "Ngữ pháp",
+    2,
+    "책(   ) 없습니다.",
+    [
+     "이",
+     "가",
+     "을"
+    ],
+    "책 có phụ âm cuối. Với 없다, dùng 이 sau 책."
+   ],
+   [
+    "Nghe",
+    3,
+    "Nghe và chọn ý đúng.",
+    [
+     "Học tiếng Hàn tại trường",
+     "Ăn cơm ở trường",
+     "Đọc sách tại nhà"
+    ],
+    "학교에서 한국어를 공부합니다. • 학교에서 cho biết nơi học, 한국어를 là đối tượng của 공부합니다.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_03/listen_04.mp3"
+   ],
+   [
+    "Từ vựng",
+    3,
+    "먹다",
+    [
+     "Ăn",
+     "Ngủ",
+     "Đi"
+    ],
+    "먹다 → Ăn"
+   ],
+   [
+    "Ngữ pháp",
+    3,
+    "학교(   ) 한국어를 공부합니다.",
+    [
+     "에서",
+     "를",
+     "가"
+    ],
+    "에서 chỉ nơi diễn ra hoạt động học."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "민수 씨는 무엇을 공부합니까?",
+    [
+     "한국어",
+     "영어",
+     "베트남어"
+    ],
+    "Tìm danh từ đứng trước 를 공부합니다."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "책은 어디에 있습니까?",
+    [
+     "책상에 있습니다.",
+     "가방에 있습니다.",
+     "집에 있습니다."
+    ],
+    "Câu cuối cho biết sách ở trên bàn."
+   ]
+  ]
+ },
+ {
+  "title": "Ngày tháng, lịch sinh hoạt và cuối tuần",
+  "ko": "날짜 · 하루 일과 · 주말",
+  "goal": "Nghe giờ, nói về lịch trình và phân biệt việc đã làm với lời rủ.",
+  "writing": "Kể về cuối tuần vừa qua và rủ một người bạn cùng làm một việc vào tuần tới.",
+  "hint": "Thời gian 에 • Quá khứ 았/었어요 • Lời rủ ㅂ/읍시다",
+  "read": "토요일에 친구하고 영화를 봤어요. 일요일에는 집에서 쉬었어요. 월요일 아침 아홉 시에 학교에 가요.",
+  "translate": [
+   "Hôm qua tôi đã xem phim.",
+   "어제 영화를 봤어요.",
+   "Chúng ta cùng học nhé.",
+   "같이 공부합시다."
+  ],
+  "questions": [
+   [
+    "Nghe",
+    4,
+    "Nghe và chọn ý đúng.",
+    [
+     "Học lúc 7 giờ",
+     "Học lúc 9 giờ",
+     "Đi học lúc 5 giờ"
+    ],
+    "7시에 공부합니다. • 일곱 시 là 7 giờ. 에 đánh dấu thời điểm.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_04/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    4,
+    "이번 주",
+    [
+     "Tuần này",
+     "Tuần sau",
+     "Tuần trước"
+    ],
+    "이번 주 → Tuần này"
+   ],
+   [
+    "Ngữ pháp",
+    4,
+    "일곱 시(   ) 공부합니다.",
+    [
+     "에",
+     "를",
+     "에서"
+    ],
+    "Thêm 에 sau mốc giờ."
+   ],
+   [
+    "Nghe",
+    5,
+    "Nghe và chọn ý đúng.",
+    [
+     "Không đi",
+     "Đã đi",
+     "Đi học"
+    ],
+    "안 가요. • 안 đứng trước động từ để phủ định.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_05/listen_03.mp3"
+   ],
+   [
+    "Từ vựng",
+    5,
+    "부모님",
+    [
+     "Bố mẹ",
+     "Bạn bè",
+     "Anh em"
+    ],
+    "부모님 → Bố mẹ"
+   ],
+   [
+    "Ngữ pháp",
+    5,
+    "저는 학생(   ).",
+    [
+     "이에요",
+     "예요",
+     "에요"
+    ],
+    "학생 có phụ âm cuối nên dùng 이에요."
+   ],
+   [
+    "Nghe",
+    6,
+    "Nghe và chọn ý đúng.",
+    [
+     "Hôm qua đã đến trường",
+     "Hôm nay đến trường",
+     "Hôm qua đã xem phim"
+    ],
+    "어제 학교에 갔어요. • 어제 chỉ hôm qua. 갔어요 là quá khứ của 가다.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_06/listen_01.mp3"
+   ],
+   [
+    "Từ vựng",
+    6,
+    "등산하다",
+    [
+     "Leo núi",
+     "Bơi",
+     "Câu cá"
+    ],
+    "등산하다 → Leo núi"
+   ],
+   [
+    "Ngữ pháp",
+    6,
+    "어제 학교에 (   ).",
+    [
+     "갔어요",
+     "갑시다",
+     "갈까요"
+    ],
+    "어제 và ngữ cảnh kể chuyện cần dạng quá khứ."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "토요일에 누구하고 영화를 봤어요?",
+    [
+     "친구",
+     "선생님",
+     "부모님"
+    ],
+    "친구하고 nghĩa là cùng bạn."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "월요일에 몇 시에 학교에 가요?",
+    [
+     "오전 아홉 시",
+     "오후 아홉 시",
+     "오전 일곱 시"
+    ],
+    "아침 아홉 시 là 9 giờ sáng."
+   ]
+  ]
+ },
+ {
+  "title": "Mua sắm, món ăn và nhà ở",
+  "ko": "물건 사기 · 음식 · 집",
+  "goal": "Diễn đạt mong muốn, yêu cầu lịch sự và xác định vị trí.",
+  "writing": "Mô tả một bữa ăn ở nhà, món muốn mua và vị trí các đồ vật trong bếp.",
+  "hint": "Mong muốn 고 싶다 • Yêu cầu (으)세요 • Bổ sung 도",
+  "read": "저는 시장에서 사과를 샀어요. 집에 와서 사과를 식탁 위에 놓았어요. 저녁에는 국수를 먹고 싶어요.",
+  "translate": [
+   "Tôi muốn mua táo.",
+   "사과를 사고 싶어요.",
+   "Tôi cũng muốn ăn mì.",
+   "저도 국수를 먹고 싶어요."
+  ],
+  "questions": [
+   [
+    "Nghe",
+    7,
+    "Nghe và chọn ý đúng.",
+    [
+     "Muốn đến Hàn Quốc",
+     "Đang ở Hàn Quốc",
+     "Đã rời Hàn Quốc"
+    ],
+    "한국에 가고 싶어요. • 가고 싶어요 diễn đạt mong muốn đi.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_07/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    7,
+    "과일",
+    [
+     "Trái cây",
+     "Quần áo",
+     "Đồ uống"
+    ],
+    "과일 → Trái cây"
+   ],
+   [
+    "Ngữ pháp",
+    7,
+    "과일을 (   ) 싶어요.",
+    [
+     "사고",
+     "사서",
+     "사면"
+    ],
+    "Ghép thân 사 với 고 싶다."
+   ],
+   [
+    "Nghe",
+    8,
+    "Nghe và chọn ý đúng.",
+    [
+     "Mời ngồi",
+     "Mời ăn",
+     "Mời đi"
+    ],
+    "앉으세요. • 앉다 kết hợp với 으세요 thành 앉으세요.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_08/listen_03.mp3"
+   ],
+   [
+    "Từ vựng",
+    8,
+    "국수",
+    [
+     "Mì sợi",
+     "Canh",
+     "Cơm"
+    ],
+    "국수 → Mì sợi"
+   ],
+   [
+    "Ngữ pháp",
+    8,
+    "김치를 먹(   ) 않아요.",
+    [
+     "지",
+     "고",
+     "을"
+    ],
+    "Phủ định với thân động từ và 지 않다."
+   ],
+   [
+    "Nghe",
+    9,
+    "Nghe và chọn ý đúng.",
+    [
+     "Tôi cũng là học sinh",
+     "Tôi là giáo viên",
+     "Tôi không phải học sinh"
+    ],
+    "저도 학생이에요. • 도 bổ sung một đối tượng có cùng đặc điểm.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_09/listen_03.mp3"
+   ],
+   [
+    "Từ vựng",
+    9,
+    "왼쪽",
+    [
+     "Bên trái",
+     "Bên phải",
+     "Phía sau"
+    ],
+    "왼쪽 → Bên trái"
+   ],
+   [
+    "Ngữ pháp",
+    9,
+    "저(   ) 학생이에요. 친구와 같아요.",
+    [
+     "도",
+     "를",
+     "에서"
+    ],
+    "도 mang nghĩa cũng."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "무엇을 샀어요?",
+    [
+     "사과",
+     "국수",
+     "책"
+    ],
+    "샀어요 cho biết đồ đã mua, khác với món muốn ăn."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "사과는 어디에 있어요?",
+    [
+     "식탁 위",
+     "의자 밑",
+     "가방 안"
+    ],
+    "위 chỉ vị trí phía trên."
+   ]
+  ]
+ },
+ {
+  "title": "Gia đình, thời tiết và điện thoại",
+  "ko": "가족 · 날씨 · 전화",
+  "goal": "Dùng kính ngữ, hiểu khoảng thời gian và truyền đạt dự định.",
+  "writing": "Viết về một người thân và dự định gọi điện cho người đó.",
+  "hint": "Kính ngữ 께서 • Khoảng thời gian 부터 và 까지 • Dự định (으)려고 하다",
+  "read": "오늘은 비가 오지만 따뜻해요. 어머니께서는 집에서 책을 읽으세요. 저는 저녁에 할머니께 전화하려고 해요.",
+  "translate": [
+   "Trời mưa nhưng ấm.",
+   "비가 오지만 따뜻해요.",
+   "Tôi định gọi điện cho bà.",
+   "할머니께 전화하려고 해요."
+  ],
+  "questions": [
+   [
+    "Nghe",
+    10,
+    "Nghe và chọn ý đúng.",
+    [
+     "Thầy hoặc cô đang đọc sách",
+     "Thầy hoặc cô viết thư",
+     "Học sinh mua sách"
+    ],
+    "선생님께서 책을 읽으세요. • 께서 và 읽으세요 cùng thể hiện sự kính trọng chủ thể.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_10/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    10,
+    "외할머니",
+    [
+     "Bà ngoại",
+     "Ông ngoại",
+     "Bà nội"
+    ],
+    "외할머니 → Bà ngoại"
+   ],
+   [
+    "Ngữ pháp",
+    10,
+    "할아버지(   ) 오세요.",
+    [
+     "께서",
+     "께",
+     "한테"
+    ],
+    "께서 đánh dấu chủ ngữ được kính trọng."
+   ],
+   [
+    "Nghe",
+    11,
+    "Nghe và chọn ý đúng.",
+    [
+     "Làm việc từ 9 giờ đến 5 giờ",
+     "Học từ 5 giờ đến 9 giờ",
+     "Nghỉ lúc 9 giờ"
+    ],
+    "9시부터 5시까지 일해요. • 부터 mở đầu và 까지 kết thúc khoảng thời gian.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_11/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    11,
+    "봄",
+    [
+     "Mùa xuân",
+     "Mùa thu",
+     "Mùa hè"
+    ],
+    "봄 → Mùa xuân"
+   ],
+   [
+    "Ngữ pháp",
+    11,
+    "아홉 시부터 다섯 시(   ) 일해요.",
+    [
+     "까지",
+     "한테",
+     "에서"
+    ],
+    "까지 đánh dấu thời điểm kết thúc."
+   ],
+   [
+    "Nghe",
+    12,
+    "Nghe và chọn ý đúng.",
+    [
+     "Tiếng Hàn khó nhưng thú vị",
+     "Tiếng Hàn dễ và thú vị",
+     "Tiếng Hàn không thú vị"
+    ],
+    "한국어가 어렵지만 재미있어요. • 지만 nối hai ý tương phản.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_12/listen_02.mp3"
+   ],
+   [
+    "Từ vựng",
+    12,
+    "답장을 보내다",
+    [
+     "Gửi lời hồi đáp",
+     "Gọi lại",
+     "Nhận quà"
+    ],
+    "답장을 보내다 → Gửi lời hồi đáp"
+   ],
+   [
+    "Ngữ pháp",
+    12,
+    "친구(   ) 전화를 해요.",
+    [
+     "에게",
+     "께서",
+     "에서"
+    ],
+    "에게 chỉ người nhận cuộc gọi."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "어머니께서는 무엇을 하세요?",
+    [
+     "책을 읽으세요.",
+     "운동하세요.",
+     "요리하세요."
+    ],
+    "Chủ thể ở câu thứ hai là mẹ."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "누구에게 전화하려고 해요?",
+    [
+     "할머니",
+     "어머니",
+     "친구"
+    ],
+    "께 chỉ người nhận cuộc gọi một cách kính trọng."
+   ]
+  ]
+ },
+ {
+  "title": "Sinh nhật, sở thích và giao thông",
+  "ko": "생일 · 취미 · 교통",
+  "goal": "Nêu lý do, nói về khả năng và giải thích mục đích chuyến đi.",
+  "writing": "Kể kế hoạch đi sinh nhật bạn, cách di chuyển và một hoạt động hai người có thể làm cùng nhau.",
+  "hint": "Lý do 아/어서 • Khả năng (으)ㄹ 수 있다 • Mục đích (으)러 가다",
+  "read": "토요일은 친구 생일이에요. 저는 선물을 사러 백화점에 가요. 집에서 백화점까지 지하철로 이십 분 걸려요. 친구는 수영을 잘해요.",
+  "translate": [
+   "Tôi có thể bơi.",
+   "수영할 수 있어요.",
+   "Tôi đi mua quà.",
+   "선물을 사러 가요."
+  ],
+  "questions": [
+   [
+    "Nghe",
+    13,
+    "Nghe và chọn ý đúng.",
+    [
+     "Ở nhà vì trời mưa",
+     "Đi học vì trời nắng",
+     "Mua quà ở cửa hàng"
+    ],
+    "비가 와서 집에 있어요. • 비가 와서 nêu lý do cho việc ở nhà.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_13/listen_01.mp3"
+   ],
+   [
+    "Từ vựng",
+    13,
+    "꽃다발",
+    [
+     "Bó hoa",
+     "Thiệp",
+     "Bánh sinh nhật"
+    ],
+    "꽃다발 → Bó hoa"
+   ],
+   [
+    "Ngữ pháp",
+    13,
+    "어제는 친구의 생일이라서 선물을 (   ).",
+    [
+     "샀어요",
+     "사세요",
+     "삽시다"
+    ],
+    "어제 chỉ hôm qua. 샀어요 là dạng quá khứ của 사다."
+   ],
+   [
+    "Nghe",
+    14,
+    "Nghe và chọn ý đúng.",
+    [
+     "Biết đọc tiếng Hàn",
+     "Không biết đọc tiếng Hàn",
+     "Biết bơi"
+    ],
+    "한국어를 읽을 수 있어요. • 읽을 수 있어요 diễn đạt khả năng đọc.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_14/listen_01.mp3"
+   ],
+   [
+    "Từ vựng",
+    14,
+    "사진 찍기",
+    [
+     "Chụp ảnh",
+     "Vẽ tranh",
+     "Đọc sách"
+    ],
+    "사진 찍기 → Chụp ảnh"
+   ],
+   [
+    "Ngữ pháp",
+    14,
+    "수영을 (   ) 수 있어요.",
+    [
+     "할",
+     "한",
+     "하는"
+    ],
+    "하다 kết hợp với ㄹ 수 있다 thành 할 수 있다."
+   ],
+   [
+    "Nghe",
+    15,
+    "Nghe và chọn ý đúng.",
+    [
+     "Đến Hàn Quốc để học tiếng Hàn",
+     "Đến trường bằng xe buýt",
+     "Đến Hàn Quốc để du lịch"
+    ],
+    "한국어를 배우러 한국에 가요. • 배우러 diễn đạt mục đích của việc đi.",
+    "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_15/listen_03.mp3"
+   ],
+   [
+    "Từ vựng",
+    15,
+    "갈아타다",
+    [
+     "Đổi tuyến hoặc đổi xe",
+     "Xuống xe",
+     "Đi bộ"
+    ],
+    "갈아타다 → Đổi tuyến hoặc đổi xe"
+   ],
+   [
+    "Ngữ pháp",
+    15,
+    "집에서 학교(   ) 걸어가요.",
+    [
+     "까지",
+     "에게",
+     "께서"
+    ],
+    "에서 chỉ điểm đi, 까지 chỉ điểm đến."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "백화점에 왜 가요?",
+    [
+     "선물을 사러 가요.",
+     "수영하러 가요.",
+     "공부하러 가요."
+    ],
+    "사러 가요 nghĩa là đi để mua."
+   ],
+   [
+    "Đọc hiểu",
+    0,
+    "지하철로 얼마나 걸려요?",
+    [
+     "20분",
+     "12분",
+     "30분"
+    ],
+    "이십 분 là 20 phút."
+   ]
+  ]
+ }
+]
