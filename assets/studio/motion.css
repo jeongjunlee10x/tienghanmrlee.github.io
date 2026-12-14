@@ -87,3 +87,27 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
 @media(prefers-reduced-motion:reduce){
  html[data-mrlee-v3-ui] :is(.studyTurn,.mr27-tile,.mr27-tile *,.nav-art,.nav-lesson-art,.leeFace,.leeNext){animation:none!important;transition:none!important}
 }
+
+/* Legacy learning headers share a logo and a link row. Keep the row usable
+   at narrow widths, even when the logo is loading or unavailable. */
+@media screen and (max-width:760px){
+ html[data-mrlee-v3-scope=site] body > header :is(.brand,.site-logo,.logo):has(img[src*="logo-mrlee"]) {
+  min-width:0!important;max-width:100%!important;box-sizing:border-box;
+ }
+ html[data-mrlee-v3-scope=site] body > header :is(.brand,.site-logo,.logo):has(img[src*="logo-mrlee"]) :is(span,strong,small) {
+  min-width:0;white-space:normal!important;overflow-wrap:anywhere;
+ }
+ html[data-mrlee-v3-scope=site] body > header:is(.top,.site):has(> a > img[src*="logo-mrlee"]),
+ html[data-mrlee-v3-scope=site] body > header > :is(.wrap,.topcontent,.top):has(> a > img[src*="logo-mrlee"]) {
+  flex-wrap:wrap!important;gap:8px;height:auto!important;max-height:none!important;
+ }
+ html[data-mrlee-v3-scope=site] body > header :is(.brand,.site-logo,.logo):has(img[src*="logo-mrlee"]) + nav {
+  flex:1 0 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  overflow-x:auto;justify-content:flex-start!important;overscroll-behavior-x:contain;
+ }
+}
+@media screen and (max-width:760px){
+ html[data-mrlee-v3-scope=site] body > header :is(.brand,.site-logo,.logo) > img[src*="logo-mrlee"]{
+  max-width:min(24vw,90px)!important;max-height:60px!important;object-fit:contain;
+ }
+}
