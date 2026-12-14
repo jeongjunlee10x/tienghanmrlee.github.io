@@ -83,14 +83,38 @@ function load(img,id,k){
  img.addEventListener('error',fail,{once:true});
  if(img.getAttribute('src')!==url)img.src=url;
 }
+const coverIndex={
+  "le-hoi": 4,
+  "am-thuc": 4,
+  "truyen-thong": 2,
+  "doi-song": 2,
+  "phe-lich-su": 3,
+  "giao-duc": 2,
+  "du-lich": 4,
+  "kpop": 2,
+  "cong-so": 3,
+  "tro-choi": 2,
+  "lich-su": 2,
+  "hien-dai": 2,
+  "so-cap-cuu": 5,
+  "goi-cuu-ho": 2,
+  "lac-duong": 2,
+  "mat-vi": 3,
+  "tau-dien-ngam": 5,
+  "xe-buyt": 3,
+  "benh-vien": 3,
+  "hoa-hoan": 5,
+  "mat-dien-thoai": 3,
+  "an-toan-giao-thong": 3
+};
 function covers(){
  const grid=$('#topics');if(!grid)return;
  $$('#topics a.topic').forEach((card,position)=>{
   let id=null;try{id=new URL(card.href,location.href).searchParams.get('chu-de')}catch{}
   if(!safe(id))return;
   const img=$('img',card);if(!img)return;
-  if(img.dataset.mrleeCultureHd==='27'&&img.getAttribute('src')===asset(id,id==='le-hoi'?2:1))return;
-  load(img,id,id==='le-hoi'?2:1);
+  if(img.dataset.mrleeCultureHd==='27'&&img.getAttribute('src')===asset(id,coverIndex[id]||2))return;
+  load(img,id,coverIndex[id]||2);
   img.loading=position<3?'eager':'lazy';
   img.fetchPriority=position<3?'high':'low';
   img.width=(NEW_V44.has(id)||NEW_V39.has(id)||NEW_V29.has(id)||NEW_V28.has(id)||NEW_V27.has(id)||NEW_V23.has(id))?1536:2040;img.height=(NEW_V39.has(id)||NEW_V29.has(id)||NEW_V28.has(id)||NEW_V27.has(id)||NEW_V23.has(id))?1024:1360;

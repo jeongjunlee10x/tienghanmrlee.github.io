@@ -52,8 +52,15 @@ function renderModes(){
     card.setAttribute("aria-label","Chơi "+mode.label);
     const art=el("span","mz-cover-art");
     art.setAttribute("aria-hidden","true");
-    art.append(el("span","mz-cover-label","✦ MR LEE GAME ZONE"),
-               el("span","mz-cover-glow",mode.icon));
+    const cover = {
+      "word-match":"match","sentence-builder":"sentence",listening:"listen",memory:"memory",
+      "hangul-bubbles":"bubbles","grammar-detective":"grammar","typing-king":"typing",
+      "korean-mart":"shopping","topik-battle":"topik","korean-travel":"map"
+    }[mode.id];
+    const image = new Image();
+    image.alt="";
+    image.src="assets/v306/images/nav/"+cover+".webp";
+    art.append(image);
     card.append(art,el("strong","",mode.label),
                 el("small","",mode.ko),el("p","",mode.desc));
     card.addEventListener("click",()=>beginGame(mode.id));
