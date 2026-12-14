@@ -10,9 +10,19 @@
  */
 import { readdir, lstat, mkdir, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
 import { join, relative, resolve, dirname, extname, basename, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// Ship both card faces and their 3D styles as one versioned stylesheet.
+// Do not let a cached parent stylesheet omit a newly imported interaction.
+const unifiedPath = 'assets/mrlee-ui2027/v3-unified.css';
+const motion = await readFile(join(root, 'assets/studio/motion.css'), 'utf8');
+const unified = await readFile(join(root, unifiedPath), 'utf8');
+const bundle = unified.replace(/^@import url\("\.\.\/studio\/motion\.css[^"]*"\);\s*/, '');
+if (bundle === unified) throw new Error('Expected the motion import in the unified stylesheet');
+const joinedCSS = bundle + '\n' + motion;
+const styleVersion = createHash('sha256').update(joinedCSS).digest('hex').slice(0, 16);
 const out = join(root, 'dist');
 const excludedDirs = new Set([
   '.git','.github','.vscode','.idea','node_modules','dist','archive',
@@ -259,7 +269,7 @@ const workers=Array.from({length:16},async()=>{
    await copyFile(item.abs,target);
    continue;
   }
-  const original=await readFile(item.abs,'utf8');
+  const original=item.rel===unifiedPath ? joinedCSS : await readFile(item.abs,'utf8');
   let next=original.replaceAll(oldOrigin+'/',origin+'/')
                    .replaceAll(oldOrigin,origin)
                    .replaceAll(oldRoot,'/');
@@ -267,7 +277,9 @@ const workers=Array.from({length:16},async()=>{
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);
   next=addEditorialStructuredData(next,item.rel);
-  if(item.ext==='.html')next=normalizePublicSeoUrls(next);
+  if(item.ext==='.html'){
+   next=normalizePublicSeoUrls(next).replace(/assets\/mrlee-ui2027\/v3-unified\.css\?v=[\w.-]+/g, unifiedPath+'?v='+styleVersion);
+  }
   // Existing GitHub Pages root is unchanged; only Cloudflare output differs.
   await writeFile(target,next,'utf8');
  }
