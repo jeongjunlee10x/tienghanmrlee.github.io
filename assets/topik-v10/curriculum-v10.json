@@ -13751,15 +13751,15 @@
           },
           {
             "ko": "약속을 안 지키다 / ",
-            "vi": "Sửa chữa đồ vật nhỏ như giày dép,"
+            "vi": "Thất hứa, không giữ lời hứa"
           },
           {
-            "ko": "thất hứa, không giữ lời hứa",
-            "vi": "수선 하다:"
+            "ko": "수선하다",
+            "vi": "Sửa chữa, sửa lại quần áo"
           },
           {
             "ko": "약속을 못 지키다",
-            "vi": "quần áo: Sửa chữa đồ vật cấu trúc phức tạp"
+            "vi": "Không thể giữ lời hứa"
           },
           {
             "ko": "약속을 취소하다",
@@ -14098,10 +14098,10 @@
             "kind": "vocabulary",
             "stem": "“외출하다” có nghĩa gần đúng là gì?",
             "choices": [
-              "수선 하다:",
+              "Sửa chữa, sửa lại quần áo",
               "viện bảo tàng",
               "Đi ra ngoài",
-              "Sửa chữa đồ vật nhỏ như giày dép,"
+              "Thất hứa, không giữ lời hứa"
             ],
             "answer": 2,
             "explain": "외출하다 — Đi ra ngoài.",
@@ -14155,7 +14155,7 @@
             "stem": "“약속하다” có nghĩa gần đúng là gì?",
             "choices": [
               "1 cách muộn",
-              "수선 하다:",
+              "Sửa chữa, sửa lại quần áo",
               "Đi ra ngoài",
               "hứa hẹn"
             ],
@@ -16346,7 +16346,7 @@
             "vi": "thiệp"
           },
           {
-            "ko": "계확을 세우다",
+            "ko": "계획을 세우다",
             "vi": "Lập kế hoạch"
           },
           {
@@ -16399,7 +16399,7 @@
           },
           {
             "ko": "올림 / 드림",
-            "vi": "눈싸움:"
+            "vi": "Kính thư (dùng sau tên người viết)"
           },
           {
             "ko": "빠른우편",
@@ -16662,7 +16662,7 @@
             "stem": "“우편번호” có nghĩa gần đúng là gì?",
             "choices": [
               "muối kim chi",
-              "눈싸움:",
+              "Kính thư (dùng sau tên người viết)",
               "Lệ phí",
               "mã bưu chính"
             ],
@@ -17164,7 +17164,7 @@
           },
           {
             "ko": "셔틀버스",
-            "vi": "(모퉁이를) 돌다:"
+            "vi": "Xe buýt đưa đón"
           },
           {
             "ko": "일반택시",
@@ -17360,7 +17360,7 @@
           },
           {
             "ko": "난타",
-            "vi": "가는 방법:"
+            "vi": "NANTA, chương trình biểu diễn nhạc gõ"
           },
           {
             "ko": "담요",
@@ -17565,7 +17565,7 @@
             "kind": "vocabulary",
             "stem": "“전통” có nghĩa gần đúng là gì?",
             "choices": [
-              "가는 방법:",
+              "NANTA, chương trình biểu diễn nhạc gõ",
               "taxi gọi tổng đài",
               "sơ đồ đường tàu",
               "truyền thống"
@@ -18059,8 +18059,8 @@
             "vi": "sản phẩm"
           },
           {
-            "ko": "không có trong văn phòng",
-            "vi": "성함:"
+            "ko": "사무실에 안 계시다",
+            "vi": "Không có mặt ở văn phòng (kính ngữ)"
           },
           {
             "ko": "연결하다",
@@ -22409,7 +22409,7 @@
           },
           {
             "ko": "면회",
-            "vi": "경영:"
+            "vi": "Thăm gặp"
           },
           {
             "ko": "반납",
@@ -23324,8 +23324,8 @@
             "vi": "đảo"
           },
           {
-            "ko": "단오 (음력 5 월 5 일)",
-            "vi": "구름이 끼다:"
+            "ko": "단오 (음력 5월 5일)",
+            "vi": "Tết Đoan Ngọ (mùng 5 tháng 5 âm lịch)"
           },
           {
             "ko": "불꽃축제",
@@ -23985,7 +23985,7 @@
             "vi": "luật sư"
           },
           {
-            "ko": "다려오다",
+            "ko": "다녀오다",
             "vi": "đi rồi về"
           },
           {
@@ -24206,7 +24206,7 @@
           },
           {
             "ko": "일시",
-            "vi": "취직"
+            "vi": "Ngày và giờ"
           },
           {
             "ko": "입학",
@@ -24357,7 +24357,7 @@
             "choices": [
               "công ty đầu tư nước ngoài",
               "trực tiếp",
-              "취직",
+              "Ngày và giờ",
               "công ty xây dựng"
             ],
             "answer": 1,
