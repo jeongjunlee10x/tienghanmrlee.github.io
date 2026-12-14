@@ -20,7 +20,7 @@ function renderUnits(){
  $('rmChosenDesc').textContent=`${lvl.speaking} · ${lvl.source}`;
  const grid=$('rmLessonGrid');grid.replaceChildren();
  for(const unit of ROADMAP_UNITS.filter(x=>x.level===chosen)){
-  const card=e('article','unit');card.append(e('span','unit-index',`BÀI ${String(unit.number).padStart(2,'0')} · ${unit.ko}`),e('strong','',unit.title),e('small','',unit.goal));
+  const card=e('article','unit');card.dataset.cap=unit.level;card.dataset.bai=unit.number;card.append(e('span','unit-index',`BÀI ${String(unit.number).padStart(2,'0')} · ${unit.ko}`),e('strong','',unit.title),e('small','',unit.goal));
   const actions=e('div','unit-actions');const learn=e('a','primary','📖 Vào bài');learn.href=unit.lessonUrl;
   const speaking=e('a','','🎤 Luyện nói');speaking.href=unit.speakingUrl;
   actions.append(learn,speaking);card.append(actions);grid.append(card);

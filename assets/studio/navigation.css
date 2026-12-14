@@ -1,0 +1,45 @@
+body [data-scene] > img.nav-art:not([hidden]){
+  display:block!important; width:64px!important;height:46px!important;object-fit:cover;
+  flex:0 0 auto;border-radius:10px;pointer-events:none;grid-column:1/-1;
+}
+body [data-scene] > :is(.mr4-adv-icon,.ml-ico,.mrlee-quick-icon,.card-icon,.book-icon,.ts-program-icon,.ts-shortcut-icon),
+body .studio-paths a[data-scene]::before{display:none!important}
+body :is(.studio-paths,.mr27-shortcuts,.mrlee27-student-links,.mrlee27-map-quick,.v24-pro-shortcuts) a[data-scene]:not([hidden]),
+body .shortcut[data-scene],body .topic-btn[data-scene]{
+  display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;
+  height:auto!important;min-width:0;white-space:normal!important;line-height:1.35
+}
+body .studio-paths a[data-scene]{padding:6px 13px 6px 6px;border-radius:15px}
+body .mrlee27-student-links a[data-scene] span,.topic-btn[data-scene] .count{margin-left:auto}
+body :is(#advancedGrid,.topik-destinations,.mrlee27-admission-steps) a[data-scene] > img.nav-art:not([hidden]),
+body :is(.ts-program-card,.level-card,.mrlee-six-level,.seo-level-card,.course-card,.book-cover)[data-scene] > img.nav-art:not([hidden]){
+ width:100%!important; height:auto!important; aspect-ratio:1.65; margin:0 0 12px;max-height:210px
+}
+body .book-cover[data-scene]{height:auto!important;padding:12px;display:block;text-align:center}
+body .ts-step[data-scene]>img.nav-art:not([hidden]){margin-bottom:10px}
+body [data-scene] > i.nav-lesson-art{
+ display:block!important;width:96px;height:96px;max-width:100%;flex-shrink:0;pointer-events:none;
+ background-size:500% 300%;border-radius:14px;margin:0 0 12px;grid-column:1/-1
+}
+body .lesson-link[data-scene]>i.nav-lesson-art{width:52px;height:52px;margin:0 auto 6px}
+@media(max-width:680px){
+ body :is(.studio-paths,.mr27-shortcuts,.mrlee27-student-links,.mrlee27-map-quick,.shortcuts,.v24-pro-shortcuts) a[data-scene] > img.nav-art:not([hidden]){
+ width:42px!important;height:39px!important}
+ body .studio-paths a[data-scene]{font-size:13px;gap:6px;padding:5px}
+}
+body :is(.stepsbar,.v10-portal-links,.seo-pager,.tm-banner-links,.mr27-bottom-links) a[data-scene]{
+ display:flex;align-items:center;gap:8px;min-width:0;white-space:normal;line-height:1.35
+}
+body .stepsbar a[data-scene]{flex-wrap:wrap}
+body .stepsbar a[data-scene] > img.nav-art:not([hidden]){width:100%!important;height:94px!important}
+body .seo-pager a[data-scene] > i.nav-lesson-art{width:54px;height:54px;margin:0}
+body #mzCards .mz-cover-art::before,body #mzCards .mz-cover-art::after,
+html[data-room-game] .game-room-tile.tile-more[data-scene] :is(.tile-emoji,.tile-graphic){display:none!important}
+body #mzCards .mz-cover-art img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+html[data-room-game] .game-room-tile.tile-more[data-scene] img.nav-art:not([hidden]){width:90%!important;height:auto!important;margin:0 auto}
+body .mrlee-topik-v10-portal .v10-portal-links{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))!important
+}
+body .mrlee-topik-v10-portal .v10-portal-links a[data-scene]{
+ display:flex!important;align-items:center!important;justify-content:flex-start;gap:10px;width:auto!important;min-height:60px;height:auto!important;white-space:normal!important;overflow-wrap:anywhere
+}

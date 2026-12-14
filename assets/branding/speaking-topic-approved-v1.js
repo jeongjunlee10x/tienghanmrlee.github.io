@@ -2,15 +2,9 @@
    Leaves all native topic buttons, lesson content, auth and scoring intact. */
 (()=>{'use strict';
  const page=decodeURIComponent(location.pathname.split('/').pop()||'');
- if(page!=='giao-tiep-theo-chu-de.html')return;
+ if(page!=='giao-tiep-theo-chu-de.html'&&page!=='giao-tiep-theo-chu-de')return;
  const d=document,html=d.documentElement;
- const photos=[
-  'assets/mrlee-ai/v3/03_giao_tiep/hero-fresh.webp',
-  'assets/v306/images/step-1-tu-van.webp',
-  'assets/v306/images/learning-listening.webp',
-  'assets/mrlee-ai/v3/05_phong_van/hero-fresh.webp',
-  'assets/v306/images/feature-6-thi-topik.webp'
- ];
+ const photos=['greetings','speak','listen','interview','topik'].map(key=>'assets/studio/nav/'+key+'.webp');
  function swapWhenReady(img,url){
   if(!img)return;
   const check=new Image();check.decoding='async';
