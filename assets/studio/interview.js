@@ -160,6 +160,7 @@
     controls(false);
   }
   function clearRecord() {
+    document.dispatchEvent(new CustomEvent('mrlee-record',{detail:null}));
     release();
     player.pause();
     player.hidden = true;
@@ -170,14 +171,14 @@
     el('result').hidden = true;
     el('heardKo').textContent = '';
     el('matchedKo').replaceChildren();
-    el('recordBtn').textContent = mode.value==='free'?'● Ghi âm':'● Nói và chấm điểm';
-    el('stopRecordBtn').textContent = mode.value==='free'?'Dừng ghi âm':'Dừng và chấm';
+    el('recordBtn').textContent = mode.value==='free'||!Recognition?'● Ghi âm':'● Nói và chấm điểm';
+    el('stopRecordBtn').textContent = mode.value==='free'||!Recognition?'Dừng ghi âm':'Dừng và chấm';
   }
   function updateTarget() {
     el('repeatKo').hidden = mode.value!=='answer' || blind;
     el('repeatKo').textContent = el('repeatKo').hidden?'':mode.value==='question'?current.ko:current.answer;
     el('listenTarget').hidden = mode.value==='free';
-    el('scoreNote').hidden = mode.value==='free';
+    el('scoreNote').hidden = mode.value==='free'||!Recognition;
   }
   function complete(s) {
     if (s!==recording || !s.audioDone || !s.speechDone) return;
@@ -185,7 +186,9 @@
     if (s.target && !s.error) showResult(s);
     else label.textContent = s.error || 'Nghe lại và so sánh với mẫu.';
     if (s.chunks.length) {
-      player.src = url = URL.createObjectURL(new Blob(s.chunks,{type:s.recorder.mimeType}));
+      const blob = new Blob(s.chunks,{type:s.recorder.mimeType});
+      player.src = url = URL.createObjectURL(blob);
+      document.dispatchEvent(new CustomEvent('mrlee-record',{detail:{blob,target:s.target|| (mode.value==='answer'?current.answer:mode.value==='question'?current.ko:'')}}));
       player.hidden = false;
     } else label.textContent += ' Không có bản ghi để phát lại.';
   }
@@ -259,7 +262,7 @@
   el('recordBtn').onclick = async () => {
     stop();
     clearRecord();
-    const target = mode.value==='free'?'':mode.value==='question'?current.ko:current.answer;
+    const target = !Recognition || mode.value==='free'?'':mode.value==='question'?current.ko:current.answer;
     const s = recording = {target,text:'',chunks:[],speechDone:!target};
     controls(true);
     label.textContent = 'Đang chờ micro…';
@@ -276,7 +279,7 @@
       };
       recorder.start();
       label.textContent = target?'Đang bật nhận diện…':'Đang ghi âm…';
-      s.limit = setTimeout(()=>finish(s),target?60000:180000);
+      s.limit = setTimeout(()=>finish(s),target?60000:mode.value==='free'?180000:29500);
       if (target) recognize(s);
     } catch {
       if (recording!==s) return;
@@ -416,6 +419,12 @@
     save();
     list();
     el('userNotes').value = '';
+  };
+  for(const id of ['d4','d2']) el(id).onclick=()=>{
+    if(recording){notify('Hãy dừng ghi âm trước khi phỏng vấn thử.');return;}
+    stop();
+    player.pause();
+    document.dispatchEvent(new CustomEvent('mrlee-trial',{detail:id==='d4'?'D-4':'D-2'}));
   };
   track(location.hash==='#phong-van-xin-viec'?'job':'study');
 })();
