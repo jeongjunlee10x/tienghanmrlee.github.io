@@ -169,15 +169,23 @@
     url = null;
     label.textContent = '';
     el('result').hidden = true;
+    el('soloGrade').hidden = true;
+    el('soloGrade').replaceChildren();
     el('heardKo').textContent = '';
     el('matchedKo').replaceChildren();
-    el('recordBtn').textContent = mode.value==='free'||!Recognition?'● Ghi âm':'● Nói và chấm điểm';
-    el('stopRecordBtn').textContent = mode.value==='free'||!Recognition?'Dừng ghi âm':'Dừng và chấm';
+    el('recordBtn').textContent = mode.value==='free'?'● Tự nói và chấm điểm':!Recognition?'● Ghi âm':'● Nói và chấm điểm';
+    el('stopRecordBtn').textContent = !Recognition?'Dừng ghi âm':'Dừng và chấm';
   }
+  const qWriting = () => !!current?.writing;
   function updateTarget() {
     el('repeatKo').hidden = mode.value!=='answer' || blind;
     el('repeatKo').textContent = el('repeatKo').hidden?'':mode.value==='question'?current.ko:current.answer;
     el('listenTarget').hidden = mode.value==='free';
+    const free = mode.value==='free';
+    el('freeNote').hidden = !free || !Recognition || qWriting();
+    el('replayNote').hidden = free;
+    el('recordBtn').disabled = free && (!Recognition || qWriting());
+    if(free && qWriting()) label.textContent='Bài này yêu cầu viết. Hãy dùng ô luyện viết hoặc chọn chế độ đọc mẫu.';
     el('scoreNote').hidden = mode.value==='free'||!Recognition;
   }
   function complete(s) {
@@ -241,9 +249,9 @@
       s.error = ({
         'not-allowed':'Hãy cho phép trình duyệt sử dụng micro để chấm điểm.',
         'no-speech':'Chưa nghe thấy lời đọc. Hãy nói gần micro hơn.',
-        'network':'Dịch vụ nhận giọng nói chưa kết nối được. Hãy thử lại hoặc chọn Tự trả lời.',
-        'audio-capture':'Micro chưa sẵn sàng. Hãy thử lại hoặc chọn Tự trả lời.'
-      })[e.error] || 'Chưa nhận diện được tiếng Hàn. Hãy thử lại hoặc chọn Tự trả lời.';
+        'network':'Dịch vụ nhận giọng nói chưa kết nối được. Hãy kiểm tra kết nối rồi thử lại.',
+        'audio-capture':'Micro chưa sẵn sàng. Hãy kiểm tra kết nối rồi thử lại.'
+      })[e.error] || 'Chưa nhận diện được tiếng Hàn. Hãy kiểm tra kết nối rồi thử lại.';
       s.speechDone = true;
       finish(s);
       complete(s);
@@ -262,6 +270,29 @@
   el('recordBtn').onclick = async () => {
     stop();
     clearRecord();
+    if (mode.value==='free') {
+      if(!Recognition || qWriting())return updateTarget();
+      const session=recording={};
+      controls(true);
+      label.textContent='Đang bật nhận diện…';
+      const end = () => {
+        if(recording!==session)return false;
+        release();
+        return true;
+      };
+      session.recognition=InterviewSpeaking.listen({
+        status:text=>{if(recording===session)label.textContent=text;},
+        done:text=>{
+          if(!end())return;
+          label.textContent='';
+          InterviewSpeaking.display(el('soloGrade'),current,text);
+          el('recordBtn').textContent='● Nói lại';
+          el('soloGrade').scrollIntoView({block:'nearest'});
+        },
+        error:message=>{if(end())label.textContent=message;}
+      });
+      return;
+    }
     const target = !Recognition || mode.value==='free'?'':mode.value==='question'?current.ko:current.answer;
     const s = recording = {target,text:'',chunks:[],speechDone:!target};
     controls(true);
@@ -287,11 +318,12 @@
       label.textContent = 'Không thể bật micro hoặc nhận diện. Kiểm tra quyền micro và thử lại.';
     }
   };
-  el('stopRecordBtn').onclick = () => {if (recording) finish(recording);};
+  el('stopRecordBtn').onclick = () => {if(recording && mode.value==='free')recording.recognition.stop();else if (recording) finish(recording);};
   if (!Recognition) {
     mode.value = 'free';
     for (const option of mode.options) option.disabled = option.value!=='free';
     el('unsupported').hidden = false;
+    mode.querySelector('[value=free]').textContent='Tự nói · Chưa hỗ trợ';
   }
   window.addEventListener('pagehide', () => {stop();clearRecord();});
   const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').normalize('NFC');

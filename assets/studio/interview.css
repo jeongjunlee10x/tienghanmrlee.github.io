@@ -117,3 +117,9 @@ html[data-mrlee-theme="future"] body #practice {
 
 #practice #dsq{scroll-margin-top:96px}
 @media(max-width:600px){#practice #dsqStart{width:100%}}
+#practice .spokenGrade{padding:16px;border:1px solid var(--edge-iv);border-radius:14px;background:var(--paper-iv);margin:10px 0;overflow-wrap:anywhere;line-height:1.55;scroll-margin:100px 0}
+#practice .spokenGrade strong{font-size:28px!important;display:block}
+#practice .spokenGrade [lang=ko]{font-size:19px;padding:10px;background:var(--soft-iv);border-radius:10px}
+#practice .spokenGrade small{font-size:13px;display:block}
+#practice #dictate{background:var(--accent-iv)!important;color:white!important}
+#practice #freeNote{margin-bottom:12px}
