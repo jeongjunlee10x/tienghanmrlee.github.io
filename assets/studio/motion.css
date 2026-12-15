@@ -47,10 +47,30 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
  .mr27-grid>.mr27-tile:nth-child(4n+3){animation-delay:90ms}
  .mr27-grid>.mr27-tile:nth-child(4n){animation-delay:135ms}
  #lessonVocab .leeNext:enabled{animation:studyReady .4s ease-out}
- /* Each surface rotates independently, including when a tap reverses a turn. */
- :is(#lessonVocab,#flashCards) .studyTurn>.studySide{
-  transition:transform 560ms cubic-bezier(.38,.08,.22,1)!important;
+ /* One physical turn. Both faces, including the cropped illustration, ride the same plane. */
+ #lessonVocab .leeFace .studyTurn,#flashCards #revealFlash .studyTurn{
+  transition:transform 1000ms cubic-bezier(.42,0,.58,1)!important;
  }
+ #lessonVocab .leeFace[aria-pressed=true]+.leeRow .leeNext:enabled{
+  animation-delay:.85s;
+ }
+ body[data-room] :is(.mr-sc-grammar-card,.mr-v5-speaking-card,#lessonWorkbook>a,.leeMore li),
+ #workGame :is(.pro-passage,#workChoices,#workFeedback:not([hidden])),
+ #lessonGrid>.mr-new-card,#lessonGrid>.mr-checkpoint,.leeDeck [data-choice]{
+  animation:studyArrive .32s var(--action-ease) backwards;
+ }
+ :is(#lessonGrid,#lessonWorkbook,#lessonSpeak,.leeMore) > :is(a,li,.mr-v5-speaking-card):nth-child(2){animation-delay:55ms}
+ :is(#lessonGrid,#lessonWorkbook,#lessonSpeak,.leeMore) > :is(a,li,.mr-v5-speaking-card):nth-child(3){animation-delay:110ms}
+ body[data-room] :is(.roomNav,#syntax,.leeTopics) :is(a,button:enabled):is(:hover,:focus-visible){
+  box-shadow:var(--action-shadow);border-color:var(--action-light);
+ }
+ body[data-room] .roomNav a[aria-current=page] small{animation:studyArrive .36s var(--action-ease)}
+ .mrlee-v4-card>img,.mr27-item>img,#topics a.topic>img{transition:scale .32s var(--action-ease)}
+ @media(hover:hover) and (pointer:fine){
+  :is(.mrlee-v4-card,.mr27-item,#topics a.topic):is(:hover,:focus-visible)>img{scale:1.025}
+ }
+ #workGame #workChoices button:is(.right,.wrong),#lessonVocab .leeDeck [role=status]:not(:empty){animation:studyArrive .2s var(--action-ease)}
+ #workGame .pro-progress>div{transition:width .32s var(--action-ease)}
  html[data-mrlee-v3-scope=site] body button:is(#revealFlash,.leeFace):active{scale:1;translate:none}
 
 }
@@ -68,11 +88,17 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
 #flashCards #flashSpeak:not([hidden]){display:block;margin:14px auto}
 #flashCards #flashSpeak[hidden]{display:none!important}
 #lessonVocab .leeFace .studyTurn,#flashCards .studyTurn{
- display:grid;width:100%;grid-template-columns:minmax(0,1fr);isolation:isolate;pointer-events:none;perspective:1500px;
+ display:grid;width:100%;grid-template-columns:minmax(0,1fr);pointer-events:none;
+ transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+ transform-origin:center center;transform:rotateY(0deg);
 }
-:is(#lessonVocab,#flashCards) .studyTurn>.studyFront{transform:rotateY(0deg) translateZ(1px)}
-:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn>.studyFront{transform:rotateY(-180deg) translateZ(1px)}
-:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn>.studyBack{transform:rotateY(0deg) translateZ(1px)}
+#mrleeLessonDirectory #lessonVocab .leeDeck button.leeFace,#lessonVocab .leeDeck button.leeFace,#flashCards button#revealFlash{
+ perspective:max(4200px,680vw);perspective-origin:center;
+}
+#lessonVocab .leeFace[aria-pressed=true] .studyTurn,#flashCards #revealFlash[aria-pressed=true] .studyTurn{
+ transform:rotateY(-180deg);
+}
+:is(#lessonVocab,#flashCards) .studyTurn>.studyFront{transform:rotateY(0deg) translateZ(.5px)}
 :is(#lessonVocab,#flashCards) .studyTurn>.studySide {
  display:flex;grid-area:1/1;align-items:center;justify-content:center;flex-direction:column;gap:14px;
  box-sizing:border-box;min-height:clamp(262px,39vh,365px);padding:20px 14px;min-width:0;
@@ -82,7 +108,7 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
  text-align:center;overflow-wrap:anywhere;line-height:1.42;
 }
 :is(#lessonVocab,#flashCards) .studyTurn>.studyBack{
- transform:rotateY(180deg) translateZ(1px);background:linear-gradient(155deg,#fffaf0,#ffe6c1);color:#673610;border-color:#edc28d;
+ transform:rotateY(180deg) translateZ(.5px);background:linear-gradient(155deg,#fffaf0,#ffe6c1);color:#673610;border-color:#edc28d;
 }
 html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studySide{background:linear-gradient(150deg,#1b4154,#102338);color:#ecffff;border-color:#387d86}
 html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBack{background:linear-gradient(140deg,#443459,#202845);color:#fff3d5;border-color:#b496cb}
