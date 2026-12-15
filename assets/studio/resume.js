@@ -10,7 +10,9 @@ function lessonFromRecord(data) {
   const older = /^Sơ cấp ([12]) · Bài ([1-9]|1[0-5])$/.exec(data.title);
   const match = current || older;
   if (!match) return null;
-  return {cap:match[1], bai:match[2]};
+  const page = ["bai-tu-vung.html","bai-ngu-phap.html","bai-nghe-noi.html","bai-workbook.html"].includes(data.page) ? data.page : 'bai-tu-vung.html';
+  const sample = page === 'bai-ngu-phap.html' && /^Mẫu ([1-9]\d?) · /.exec(data.detail);
+  return {cap:match[1], bai:match[2], page, suffix:sample ? '&mau='+sample[1] : ''};
 }
 async function showLastLesson(user, auth, db) {
   link.hidden = true;
@@ -25,7 +27,7 @@ async function showLastLesson(user, auth, db) {
     if (auth.currentUser?.uid !== user.uid) return;
     const lesson = snapshot.docs.map(doc => lessonFromRecord(doc.data())).find(Boolean);
     if (lesson) {
-      link.href = 'hoc-theo-bai.html?cap='+lesson.cap+'&bai='+lesson.bai;
+      link.href = lesson.page+'?cap='+lesson.cap+'&bai='+lesson.bai+lesson.suffix;
       link.textContent = 'Học tiếp · Cấp '+lesson.cap+' · Bài '+lesson.bai;
       link.hidden = false;
       return;

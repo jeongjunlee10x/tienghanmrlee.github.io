@@ -36,7 +36,7 @@ const collections = {
   '.book-cover':levels,'.seo-level-card':levels,'.level-card':levels
 };
 const links = '.game-room-tile.tile-more,.v10-portal-links a,.seo-pager a,.help-side a.panel-link,.mr27-bottom-links a[href*=bang-xep-hang],.studio-paths a,.mr4-advantages a,.mr27-shortcuts a,.mrlee27-student-links a,.ml-home-tool,.shortcuts .shortcut,.mrlee-quick-card,.mrlee-six-level,.course-card,.topik-destinations a,.v24-pro-shortcuts a';
-const cards = [links,...Object.keys(collections),'#advancedGrid a','[data-topic-scene]','.mr-new-card[href*="hoc-theo-bai"]','.seo-lesson-card[id^="bai-"]','.lesson-nav .lesson-link','.unit[data-bai]'].join(',');
+const cards = [links,...Object.keys(collections),'#advancedGrid a','[data-topic-scene]','.mr-new-card[href*="hoc-theo-bai"]','.mr-new-card[href*="bai-tu-vung"]','.seo-lesson-card[id^="bai-"]','.lesson-nav .lesson-link','.unit[data-bai]'].join(',');
 function lesson(el,cap,bai) {
   if(!/^[1-6]$/.test(cap)||!/^([1-9]|1[0-5])$/.test(bai))return;
   const i=bai-1;
@@ -58,7 +58,7 @@ function decorate(el) {
   const q=url.searchParams;
   if(el.matches('.unit'))return lesson(el,el.dataset.cap,el.dataset.bai);
   if(el.matches('.lesson-link'))return lesson(el,path.slice(-1),url.hash.slice(5));
-  if(path==='hoc-theo-bai'&&q.has('bai')&&el.matches('.mr-new-card,.seo-lesson-card'))return lesson(el,q.get('cap'),q.get('bai'));
+  if(['hoc-theo-bai','bai-tu-vung'].includes(path)&&q.has('bai')&&el.matches('.mr-new-card,.seo-lesson-card'))return lesson(el,q.get('cap'),q.get('bai'));
   let key=levels[Number(q.get('level')||q.get('cap'))-1]||routes[path];
   if(el.closest('.mr27-shortcuts')&&path==='hoc-tieng-han')key='grammar';
   if(el.closest('.topik-destinations')&&path==='topik-kiem-tra-am-thanh')key='speak';

@@ -13,7 +13,7 @@ function populate(){const retain=Number(les.value)||1;les.replaceChildren();for(
 function refresh(){const d=current(),history=read();selected=null;progress=0;stats={correct:0,wrong:0,skipped:0};if(!d){$('workSummary').textContent='Chưa tìm thấy dữ liệu cấp và bài này.';return}
  document.title=`Bài ${les.value} – 15 bộ bài tập | MR LEE`;
  $('workHeading').textContent=`Cấp ${lv.value} · Bài ${les.value}: ${d.title}`;
- $('backToLesson').href=`hoc-theo-bai.html?cap=${lv.value}&bai=${les.value}`;
+ $('backToLesson').href=`bai-workbook.html?cap=${lv.value}&bai=${les.value}`;
  const done=d.exercises.filter(e=>history[e.id]).length;
  $('workSummary').textContent=`Đã hoàn thành ${done}/15 bộ · ${d.exercises.reduce((n,e)=>n+e.questions.length,0)} câu · 10 câu nghe ở trang học.`;
  const box=$('workList');box.replaceChildren();
@@ -28,8 +28,8 @@ function show(){const game=$('workGame');if(!selected)return;if(progress>=select
  game.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.answer)));
  $('workSkip').onclick=()=>{if(!answered){const q=selected.questions[progress];attemptReview.push({question:String((q.passage||'')+'\n'+q.prompt).slice(0,500),choices:q.options.slice(0,8),selectedIndex:-1,correctIndex:q.answer,explanation:String(q.explain||'').slice(0,700),lessonNumber:Number(les.value),type:String(q.type||'workbook')});stats.skipped++;progress++;show()}};
  $('workNext').onclick=()=>{progress++;show()};
- if(q.audio){const a=$('unitPlayer');a.src=encodeURI(q.audio);a.onloadedmetadata=()=>{audioReady=true;$('workAudioStatus').textContent='MP3 đã tải. Nhấn ▶ để nghe trước khi trả lời.';game.querySelectorAll('[data-answer]').forEach(b=>b.disabled=false)};
- a.onerror=()=>{audioReady=false;$('workAudioStatus').textContent='MP3 không tải được. Hãy bỏ qua, không bị tính sai.'};}
+ if(q.audio){const a=$('unitPlayer');a.src=encodeURI(q.audio);a.onloadedmetadata=()=>{if(!a.isConnected||answered)return;audioReady=true;$('workAudioStatus').textContent='MP3 đã tải. Nhấn ▶ để nghe trước khi trả lời.';game.querySelectorAll('[data-answer]').forEach(b=>b.disabled=false)};
+ a.onerror=()=>{if(!a.isConnected||answered)return;audioReady=false;$('workAudioStatus').textContent='MP3 không tải được. Hãy bỏ qua, không bị tính sai.'};}
 }
 function answer(choice){if(answered||!selected||!audioReady)return;answered=true;const q=selected.questions[progress],ok=choice===q.answer;
  attemptReview.push({question:String((q.passage||'')+'\n'+q.prompt).slice(0,500),choices:q.options.slice(0,8),selectedIndex:choice,correctIndex:q.answer,explanation:String(q.explain||'').slice(0,700),lessonNumber:Number(les.value),type:String(q.type||'workbook')});
@@ -39,6 +39,13 @@ function answer(choice){if(answered||!selected||!audioReady)return;answered=true
  $('workSkip').hidden=true;$('workNext').hidden=false;
 }
 function finish(){const history=read()[selected.id]||{best:0,attempts:0};const graded=stats.correct+stats.wrong,pct=graded?Math.round(stats.correct/graded*100):0;
+ if(stats.skipped===selected.questions.length){
+   const unit=selected;
+   $('workGame').innerHTML='<h2>Chưa trả lời câu nào</h2><p>Lượt này chưa được tính điểm.</p><button id="workRepeat">Làm lại</button> <button id="workReturn">Chọn bộ khác</button>';
+   $('workRepeat').onclick=()=>start(unit);
+   $('workReturn').onclick=refresh;
+   return;
+ }
  // Preserve ALL six prompts, choices, selections and explanations in Firebase for admin review.
  if(attemptReview.length===selected.questions.length){window.dispatchEvent(new CustomEvent('mrlee:practice-finished',{detail:{examId:'workbook-'+lv.value+'-'+les.value+'-'+selected.number,examTitle:'WORKBOOK · Cấp '+lv.value+' · Bài '+les.value+' · Bộ '+selected.number+' · '+selected.title,level:'sc'+lv.value,score:stats.correct,total:selected.questions.length,durationSeconds:Math.min(7200,Math.max(0,Math.round((Date.now()-attemptStart)/1000))),review:attemptReview.slice()}}));}
  save(selected.id,{best:Math.max(history.best,stats.correct),attempts:history.attempts+1,last:Date.now(),correct:stats.correct,wrong:stats.wrong,skipped:stats.skipped});
@@ -66,9 +73,9 @@ function finish(){const history=read()[selected.id]||{best:0,attempts:0};const g
  const buttons=$('workList').querySelectorAll('button');current().exercises.forEach((e,i)=>{let small=buttons[i]?.querySelector('small');if(small&&h[e.id])small.textContent=`6 câu · Điểm tốt nhất ${h[e.id].best}/6`});
 }
 for(const x of [lv,les,profile])x.addEventListener('change',()=>{if(x===lv)populate();else refresh()});
-profile.addEventListener('blur',refresh);
+
 try{profile.value=localStorage.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{}
-if(/[1-6]/.test(params.get('cap')||''))lv.value=params.get('cap');
-populate();if(params.get('bai')&&Number(params.get('bai'))>=1&&Number(params.get('bai'))<=15)les.value=String(Number(params.get('bai')));
-fetch('mrlee-pro-lessons.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{db=d;refresh();const tap=Number(params.get('tap'));if(tap>=1&&tap<=15)start(current().exercises[tap-1])}).catch(e=>{$('workSummary').textContent='Không tải được dữ liệu: '+e.message});
+if(/^[1-6]$/.test(params.get('cap')||''))lv.value=params.get('cap');
+populate();if(Number.isInteger(Number(params.get('bai')))&&Number(params.get('bai'))>=1&&Number(params.get('bai'))<=15)les.value=String(Number(params.get('bai')));
+fetch('mrlee-pro-lessons.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{db=d;refresh();const tap=Number(params.get('tap'));if(Number.isInteger(tap)&&tap>=1&&tap<=15)start(current().exercises[tap-1])}).catch(e=>{$('workSummary').textContent='Không tải được dữ liệu: '+e.message});
 })();

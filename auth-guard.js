@@ -16,7 +16,8 @@ function requestedPage() {
   const here = new URL(location.href);
   if (here.origin !== rootURL.origin || !here.pathname.startsWith(rootURL.pathname)) return 'index.html';
   // Chỉ đưa về các trang HTML trong thư mục gốc, tránh open redirect.
-  const page = here.pathname.slice(rootURL.pathname.length);
+  const slug = here.pathname.slice(rootURL.pathname.length);
+  const page = /^[a-z\d_-]+$/i.test(slug) ? slug + '.html' : slug;
   if (!/^[a-z\d_-]+\.html$/i.test(page)) return 'index.html';
   return page + here.search + here.hash;
 }

@@ -10,7 +10,12 @@ import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
 const slug = location.pathname.split('/').pop().toLowerCase();
 const page = slug.endsWith('.html') ? slug : slug + '.html';
+const lessonRooms = new Map([
+  ['bai-tu-vung.html','Từ vựng'], ['bai-ngu-phap.html','Ngữ pháp'],
+  ['bai-nghe-noi.html','Nghe nói'], ['bai-workbook.html','Workbook']
+]);
 const TRACKED_PAGES = new Map([
+  ...lessonRooms,
   ['bai-hoc.html', 'Danh mục bài học'],
   ['hoc-theo-bai.html', 'Học theo bài'],
   ['so-cap-1.html', 'Giáo trình Sơ cấp 1'],
@@ -199,7 +204,7 @@ window.addEventListener('mrlee:practice-finished', async event => {
 });
 
 // Ghi nhận mở trang một lần khi truy cập; không ghi nhận thông tin nhận dạng.
-if (TRACKED_PAGES.has(page)) recordEvent('visit', TRACKED_PAGES.get(page));
+if (TRACKED_PAGES.has(page) && !lessonRooms.has(page)) recordEvent('visit', TRACKED_PAGES.get(page));
 
 // Khi xem các bài Sơ cấp 1/2 qua #bai-1 ... #bai-15, ghi nhận từng bài.
 function captureLessonHash() {
