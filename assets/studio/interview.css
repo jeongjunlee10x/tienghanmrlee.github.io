@@ -75,3 +75,12 @@ html[data-mrlee-theme="future"] body #practice {
  #practice .action-footer button{flex:1;min-width:0!important}
  #practice .intro{background-position:center,right 38%,center}
 }
+#practice #recordMode{display:block;width:100%;margin:8px 0 12px;white-space:normal}
+#practice #result{background:var(--paper-iv);padding:16px;border-radius:14px;margin:12px 0}
+#practice #matchScore{font-size:30px;display:inline-block;margin-right:6px}
+#practice .recording-box [lang=ko]{font-size:19px;line-height:1.65;overflow-wrap:anywhere;word-break:keep-all}
+#practice #result mark{color:#542d00;background:#ffe09c;border-radius:4px}
+#practice #recordStatus{font-weight:700;overflow-wrap:anywhere}
+#practice #scoreNote,#practice .recording-box small{display:block;margin-top:10px;line-height:1.55;font-size:13px}
+#practice #stopRecordBtn:enabled{background:#9f3440!important;color:white!important}
+#practice #recordBtn:focus-visible{outline-offset:2px}
