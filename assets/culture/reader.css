@@ -1,0 +1,67 @@
+html body main:has(.cultureIndex),html body main.cultureReader{
+ --paper:#fffefa;--ink:#133939;--soft:#46655f;--line:#cdded7;--accent:#006c58;--wash:#e4f4ec;
+}
+html[data-mrlee-theme=future] body main:has(.cultureIndex),html[data-mrlee-theme=future] body main.cultureReader{
+ --paper:#13273e;--ink:#f3f9ff;--soft:#c1dcf0;--line:#39546c;--accent:#83ebca;--wash:#1a4050;
+}
+html body #topicSection.cultureIndex .sectionHeading,html body .cultureReader #topicHero.lessonHero{
+ display:flex!important;align-items:center;justify-content:space-between;gap:12px!important;min-height:0!important;height:auto!important;
+ padding:16px 22px!important;margin:0 0 12px!important;border-radius:18px!important;
+ background:linear-gradient(110deg,#0f3b39,#18546a)!important;color:white!important;
+}
+html body #topicSection.cultureIndex .sectionHeading>div,html body .cultureReader #topicHero .lessonHeroText{
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;
+}
+html body #topicSection.cultureIndex .sectionHeading h1,html body .cultureReader #topicHero h1{
+ font-size:clamp(22px,3vw,33px)!important;line-height:1.28!important;margin:0 auto 0 0!important;color:white!important;max-width:100%!important;padding:0!important;border:none!important;
+}
+html body .cultureReader #topicHero h1 small{display:inline-block;margin:0 0 0 12px;font-size:16px!important;color:#c6eee1!important}
+html body #topicSection.cultureIndex .sectionHeading p{color:#d8f7ee!important;margin:0!important;font-size:15px!important}
+html body #topicSection.cultureIndex .sectionHeading img,html body .cultureReader #topicHero :is(img,p,.chip,.mcl-hero-meta),
+html body .cultureReader .mcl-lesson-nav,html body .cultureReader .sidePanel[hidden],
+html body #topicSection.cultureIndex #topics .topic :is(.mrleeCultureTag,.mr17TopicBadge,.mcl-card-meta,.openLink,.topicCategory>span:first-child,.done:empty),
+html body .cultureReader #lessonContent #image{display:none!important}
+html body #topicSection.cultureIndex #topics.cards{gap:16px!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))!important}
+html body #topicSection.cultureIndex #topics a.topic{display:flex!important;flex-direction:column!important;padding:0!important;gap:0!important;min-height:0!important;height:auto!important;background:var(--paper)!important;border:1px solid var(--line)!important;overflow:hidden!important;border-radius:18px!important}
+html body #topicSection.cultureIndex #topics a.topic>img{width:100%!important;aspect-ratio:3/2!important;height:auto!important;min-height:0!important;margin:0!important;border-radius:0!important;object-fit:cover!important}
+html body #topicSection.cultureIndex #topics a.topic .topicText{padding:14px 16px!important;min-height:0!important;display:block!important}
+html body #topicSection.cultureIndex #topics a.topic .topicText .topicCategory{margin:0!important;min-height:0!important}
+html body #topicSection.cultureIndex #topics a.topic .topicText h3{color:var(--ink)!important;margin:0 0 6px!important;font-size:19px!important}
+html body #topicSection.cultureIndex #topics a.topic .topicText small{color:var(--accent)!important;display:block!important;margin:4px 0!important;font-size:14px!important}
+html body #topicSection.cultureIndex #topics a.topic .topicText p{
+ display:block!important;color:var(--soft)!important;line-height:1.55!important;font-size:15px!important;max-height:none!important;overflow:visible!important;margin:0!important;
+}
+html body #topicSection.cultureIndex .cat43-slides{padding:8px 12px!important;margin:8px 0!important;min-height:0!important}
+html body main.cultureReader{max-width:1140px!important}
+.cultureReader .photoReader,.cultureReader .cultureFold{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;scroll-margin-top:100px}
+.photoReader{padding:clamp(10px,1.6vw,18px);margin-bottom:16px}
+.photoReader figure{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,44px);margin:0}
+.photoReader figure[hidden]{display:none!important}
+.photoReader figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:13px}
+.photoReader figure>a{cursor:zoom-in}
+.photoReader figcaption{padding:6px 14px 6px 0;overflow-wrap:anywhere}
+html body .photoReader figcaption h2{font-size:clamp(21px,2.15vw,30px)!important;line-height:1.3!important;color:var(--ink)!important;margin:10px 0!important;border:0!important;padding:0!important}
+html body .photoReader figcaption p{color:var(--ink)!important;font-size:clamp(16px,1.4vw,18px)!important;line-height:1.65!important;margin:0!important}
+.photoReader figcaption>small{font-weight:750;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.photoReader details{margin-top:14px;line-height:1.6}
+.photoReader details>*{display:block;color:var(--soft)}
+.photoReader details a{color:var(--accent)}
+.photoReader details summary{display:list-item;cursor:pointer;font-weight:650;font-size:14px}
+.photoReader nav{display:flex;justify-content:center;gap:clamp(2px,1vw,10px);margin-top:14px}
+html body .photoReader nav button{display:grid;place-items:center;flex:0 1 44px;min-width:0!important;min-height:44px;padding:0!important;border:1px solid var(--line)!important;color:var(--ink)!important;background:var(--paper)!important;border-radius:13px!important;font-weight:750;cursor:pointer}
+html body .photoReader nav button[aria-pressed=true]{background:var(--accent)!important;color:var(--paper)!important}
+.cultureReader .cultureFold{min-width:0;overflow-wrap:anywhere}
+.cultureReader .cultureFold>summary{cursor:pointer;color:var(--ink)!important;padding:15px 18px;font-size:17px;font-weight:750;border-radius:16px}
+.cultureReader .cultureFold>summary::marker{color:var(--accent)}
+.cultureReader .cultureFold>summary:hover,.cultureReader .cultureFold[open]>summary{background:var(--wash)}
+.cultureReader .photoNotes{padding:16px;line-height:1.65}
+html body .cultureReader #lessonContent{gap:9px!important;display:flex!important;flex-direction:column;min-width:0}
+@media(max-width:740px){
+ .photoReader figure{grid-template-columns:1fr;gap:8px}
+ .photoReader figcaption{padding:6px}
+ html body #topicSection.cultureIndex .sectionHeading,html body .cultureReader #topicHero.lessonHero{padding:14px!important}
+ html body .cultureReader #topicHero h1 small{display:block;margin:3px 0}
+ html body .cultureReader .lessonLayout{display:block!important}
+ .cultureReader .side{margin-top:14px}
+}
+@media(prefers-reduced-motion:no-preference){.photoReader figure:not([hidden]){animation:studyArrive .24s ease-out}}

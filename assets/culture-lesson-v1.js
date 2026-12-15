@@ -14,26 +14,22 @@
     const section = $('#topicSection');
     const grid = $('#topics');
     if (!section || !grid) return;
-    const description = $('.sectionHeading p', section);
-    if (description) description.textContent = '22 chủ đề để tìm hiểu văn hóa Hàn Quốc và luyện giao tiếp qua tình huống thực tế. Mỗi bài học kéo dài 60 phút.';
+    section.classList.add('cultureIndex');
+    $('.sectionHeading p', section).textContent = 'Chọn một chủ đề để học qua 5 bức ảnh.';
     const decorate = () => {
-      $$('.topic', grid).forEach((card) => {
-        if (!$('.mcl-card-meta', card)) {
-          const meta = document.createElement('div');
-          meta.className = 'mcl-card-meta';
-          meta.innerHTML = '<span>60 phút</span><span>3 hoạt động nói</span>';
-          const open = $('.openLink', card);
-          if (open) open.insertAdjacentElement('beforebegin', meta);
-          else card.append(meta);
-        }
-        const action = $('.openLink span:first-child', card);
-        if (action && action.textContent !== 'Mở bài học') action.textContent = 'Mở bài học';
+      $$('.topic', grid).forEach(card => {
+        const slug = new URL(card.href).searchParams.get('chu-de');
+        const image = $('img',card);
+        const notes = window.cultureNotes?.[slug];
+        const n = Number(image?.src.match(/\/(\d+)\.webp/)?.[1]);
+        const copy = $('.topicText p',card);
+        if (copy && notes?.[n-1] && copy.textContent !== notes[n-1]) copy.textContent = notes[n-1];
       });
     };
     decorate();
     if (window.MutationObserver) {
       const observer = new MutationObserver(decorate);
-      observer.observe(grid, { childList: true, subtree: true });
+      observer.observe(grid, { childList: true, subtree: true, attributes:true, attributeFilter:['src'] });
     }
   }
 
@@ -46,7 +42,7 @@
       return {
         src: img.getAttribute('src') || img.src,
         alt: img.getAttribute('alt') || topic.title,
-        caption: textOnly(cap)
+        caption: window.cultureNotes?.[topic.slug]?.[Number(img.src.match(/\/(\d+)\.webp/)?.[1])-1] || textOnly(cap)
       };
     }).filter((item) => item.src) : [];
     {
@@ -105,7 +101,7 @@
     if (!image || !image.src) return '';
     return '<figure class="mcl-practice-image"><a href="' + esc(image.src) + '" target="_blank" rel="noopener noreferrer" title="Mở ảnh lớn">' +
       '<img loading="' + (prioritize ? "eager" : "lazy") + '" fetchpriority="' + (prioritize ? "high" : "low") + '" decoding="async" width="1536" height="1024" src="' + esc(image.src) + '" alt="' + esc(image.alt) + '"></a>' +
-      '<figcaption>' + esc((image.caption || label || image.alt).slice(0, 170)) + '</figcaption></figure>';
+      '<figcaption>' + esc(image.caption || label || image.alt) + '</figcaption></figure>';
   }
 
   function buildPractice(plan, photos) {
@@ -514,7 +510,7 @@
   function addPresentation(lessonPlan, topic, plan, photos) {
     const video = window.MRLEE_CULTURE_V17_MEDIA?.[topic.slug]?.video;
     const samples = plan.practice;
-    const artwork = Array.from({length: 5}, (_, n) => ({
+    const artwork = photos.length >= 5 ? [] : Array.from({length: 5}, (_, n) => ({
       src: 'images/culture-v20-hd/' + encodeURIComponent(topic.slug) + '/0' + (n + 1) + '.webp',
       alt: topic.title + ' · ' + topic.ko,
       caption: 'Minh họa · ' + topic.title
@@ -749,6 +745,108 @@
     });
   }
 
+  function makeReader(topic, index, photos) {
+    const gallery = document.getElementById('cultureImagesV19'+(index<2?'':'Topic'+(index+1)));
+    const notes = window.cultureNotes?.[topic.slug];
+    const originals = gallery && $$('.mrleeCultureGrid figure',gallery);
+    if (!notes || originals?.length!==5 || photos.length<5) return;
+    const main = $('#topicHero').closest('main');
+    const reader = document.createElement('section');
+    reader.className = 'photoReader';
+    reader.id = 'culturePhotos';
+    reader.setAttribute('aria-label','Học qua ảnh');
+    reader.innerHTML = '<div class="photoPages" aria-live="polite"></div><nav aria-label="Chọn ảnh"><button type="button" aria-label="Ảnh trước">←</button>' +
+      notes.map((_,n)=>'<button type="button" aria-label="Ảnh '+(n+1)+'">'+(n+1)+'</button>').join('') +
+      '<button type="button" aria-label="Ảnh sau">→</button></nav>';
+    const pages = $('.photoPages',reader);
+    const titles = ['Tết Seollal','Múa trong ngày hội','Làm bánh songpyeon','Trò chơi dân gian','Quà ngày lễ'];
+    originals.forEach((source,n)=>{
+      const title = index===0 ? titles[n] : textOnly($('figcaption b',source)).replace(/^Ảnh\s*\d+\s*\/\s*\d+\s*·\s*/,'');
+      const figure = document.createElement('figure');
+      const url = esc(photos[n].src);
+      const ai = index<6 || index===14 || index===15;
+      figure.innerHTML = '<a href="'+url+'" target="_blank" rel="noopener" aria-label="Mở ảnh lớn · '+esc(title)+'"><img src="'+url+'" alt="'+esc(title)+'" width="1536" height="1024" decoding="async"></a>'+
+        '<figcaption><small>'+(ai?'Minh họa AI':'Ảnh tư liệu')+' · 0'+(n+1)+' / 05</small><h2>'+esc(title)+'</h2><p>'+esc(notes[n])+'</p></figcaption>';
+      const phrase = $$('figcaption > span',source)[1];
+      const credit = $('figcaption small',source);
+      if (phrase || credit) {
+        const more = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = phrase ? (credit?'Câu mẫu và nguồn ảnh':'Câu mẫu') : 'Nguồn ảnh';
+        more.append(summary);
+        if (phrase) more.append(phrase.cloneNode(true));
+        if (credit) more.append(credit.cloneNode(true));
+        $('figcaption',figure).append(more);
+      }
+      pages.append(figure);
+    });
+    const buttons = $$('button',reader);
+    let current = 0;
+    function select(n){
+      current = (n+5)%5;
+      Array.from(pages.children).forEach((page,i)=>{
+        page.hidden=i!==current;
+        buttons[i+1].setAttribute('aria-pressed',String(i===current));
+      });
+    }
+    buttons.forEach((btn,i)=>btn.onclick=()=>select(i===0 ? current-1 : i===6 ? current+1 : i-1));
+    reader.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      select(current+(event.key==='ArrowRight'?1:-1));
+      buttons[current+1].focus({preventScroll:true});
+    });
+    select(0);
+    $('#topicHero').after(reader);
+    main.classList.add('cultureReader');
+    // Legacy image loaders may restore display on a gallery after decoding.
+    const original = document.createElement('div');
+    original.hidden = true;
+    original.style.setProperty('display','none','important');
+    original.append(...$$('section.mrleeCulture19',main));
+    main.append(original);
+    function fold(node,title){
+      const details=document.createElement('details');
+      details.className='cultureFold';
+      const summary=document.createElement('summary');
+      summary.textContent=title;
+      details.append(summary);
+      node.before(details);
+      details.append(node);
+      return details;
+    }
+    const groups = {read:'Đọc thêm về chủ đề',how:'Hướng dẫn từng bước',words:'Từ vựng',talk:'Câu mẫu Hàn – Việt',
+      mrleeSpeakingLab:'Luyện nói theo cặp',quiz:'Kiểm tra và hoàn thành bài',cultureVideoV17:'Video',sources:'Nguồn tham khảo',
+      mrleeLessonPlan:'Giáo án 60 phút',mrleeApplication:'Hoạt động cuối bài'};
+    const box = $('#lessonContent');
+    for (const [id,title] of Object.entries(groups)) {
+      const node = document.getElementById(id);
+      if(!node)continue;
+      box.append(fold(node,title));
+      if(id==='mrleeSpeakingLab')$$('.mcl-practice-card',node).forEach(card=>fold(card,textOnly($('h3',card))));
+    }
+    const extras = Array.from(gallery.children).filter(node=>!node.matches('h2,.mrleeCultureLead,.mrleeCultureGrid,[role=status],[class$="Status"]'));
+    if(extras.length){
+      const extra=document.createElement('div');
+      extra.className='photoNotes';
+      extra.append(...extras);
+      box.append(extra);
+      fold(extra,'Lưu ý và tài liệu về ảnh');
+    }
+    $$('.sidePanel',main).filter(p=>p.querySelector('a[href="#read"]')).forEach(p=>p.hidden=true);
+    function followHash(){
+      const id=location.hash.slice(1);
+      if(!id)return;
+      const target=/^(image|cultureImages)/.test(id)?reader:document.getElementById(id);
+      if(!target)return;
+      const group=target.closest('.cultureFold');
+      if(group)group.open=true;
+      (group||target).scrollIntoView({block:'start'});
+    }
+    window.addEventListener('hashchange',followHash);
+    if(location.hash)requestAnimationFrame(followHash);
+  }
+
   function buildLesson() {
     const box = $('#lessonContent');
     if (!box) return;
@@ -800,6 +898,7 @@
     $('#topicHero').after(navigation);
     wirePractice(practice, plan);
     addQuickLinks();
+    makeReader(topic,topicIndex,photos);
   }
 
   function init() {
