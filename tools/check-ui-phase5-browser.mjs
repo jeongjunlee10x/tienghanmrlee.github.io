@@ -63,7 +63,7 @@ try{
       assert(first.firstTop-first.navBottom<(width>=1000?280:450),'Lesson list is not first on screen '+JSON.stringify(first));
       assert.equal(first.columns,width>=1160?5:2,'Unexpected '+size+' grid columns');
       assert.equal(new Set(first.routes).size,15,'Duplicate lesson routes');
-      assert(first.routes.every((u,i)=>u==='hoc-theo-bai.html?cap=1&bai='+(i+1)),
+      assert(first.routes.every((u,i)=>u==='bai-tu-vung.html?cap=1&bai='+(i+1)),
        'Missing ordered native lesson routes '+JSON.stringify(first.routes));
      }
      if(test.kind==='culture'){

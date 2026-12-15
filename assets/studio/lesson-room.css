@@ -77,3 +77,11 @@ body[data-room] .leeDeck .leeFace .studySide strong{max-width:100%}
 body[data-room] .leeDeck .leeFace .studySide small{overflow-wrap:anywhere;max-width:100%}
 body[data-room] .roomBar a:hover{text-decoration:underline}
 @media(max-height:690px) and (max-width:759px){body[data-room] .roomBar{padding:6px}body[data-room] .leeDeck .topicPicker{margin:0}body[data-room] .leeDeck .leeRow button{min-height:42px}}
+html body[data-room] #mr4-switcher{position:relative!important;inset:auto!important;width:max-content!important;margin:14px auto!important}
+html body[data-room] #mr4-switcher-menu{left:50%!important;transform:translateX(-50%)!important}
+html body[data-room] #mrleeLessonDirectory .roomBar h1{border:0!important;padding:0!important}
+body[data-room]{display:flex!important;flex-direction:column;align-items:stretch}
+html body[data-room] #mrlee-page-tools{order:2;display:flex!important;justify-content:center;align-items:center;gap:12px;position:relative!important;inset:auto!important;margin:0 auto!important;padding:0!important}
+html body[data-room] #mrlee-page-tools #mrleeContactNative{position:relative!important;inset:auto!important;margin:0!important}
+html body[data-room] #mrlee-page-tools #mrleeContactNative .mrlee-native-links{right:0!important;transform:none!important;bottom:100%!important;top:auto!important}
+html body[data-room] #mrlee-page-tools #mr4-switcher-menu{left:0!important;transform:none!important;top:auto!important;bottom:100%!important}
