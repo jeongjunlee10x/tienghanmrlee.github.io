@@ -47,7 +47,12 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
  .mr27-grid>.mr27-tile:nth-child(4n+3){animation-delay:90ms}
  .mr27-grid>.mr27-tile:nth-child(4n){animation-delay:135ms}
  #lessonVocab .leeNext:enabled{animation:studyReady .4s ease-out}
- .studyTurn{transition:transform .4s cubic-bezier(.27,.68,.24,1)}
+ /* Each surface rotates independently, including when a tap reverses a turn. */
+ :is(#lessonVocab,#flashCards) .studyTurn>.studySide{
+  transition:transform 560ms cubic-bezier(.38,.08,.22,1)!important;
+ }
+ html[data-mrlee-v3-scope=site] body button:is(#revealFlash,.leeFace):active{scale:1;translate:none}
+
 }
 @keyframes studyArrive{from{opacity:.28;translate:0 9px}to{opacity:1;translate:0 0}}
 @keyframes studyReady{from{box-shadow:0 0 0 0 #18a98580}to{box-shadow:0 0 0 9px transparent}}
@@ -63,9 +68,11 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
 #flashCards #flashSpeak:not([hidden]){display:block;margin:14px auto}
 #flashCards #flashSpeak[hidden]{display:none!important}
 #lessonVocab .leeFace .studyTurn,#flashCards .studyTurn{
- display:grid;width:100%;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;pointer-events:none;
+ display:grid;width:100%;grid-template-columns:minmax(0,1fr);isolation:isolate;pointer-events:none;perspective:1500px;
 }
-:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn{transform:rotateY(180deg)}
+:is(#lessonVocab,#flashCards) .studyTurn>.studyFront{transform:rotateY(0deg) translateZ(1px)}
+:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn>.studyFront{transform:rotateY(-180deg) translateZ(1px)}
+:is(#lessonVocab,#flashCards) button[aria-pressed=true] .studyTurn>.studyBack{transform:rotateY(0deg) translateZ(1px)}
 :is(#lessonVocab,#flashCards) .studyTurn>.studySide {
  display:flex;grid-area:1/1;align-items:center;justify-content:center;flex-direction:column;gap:14px;
  box-sizing:border-box;min-height:clamp(262px,39vh,365px);padding:20px 14px;min-width:0;
@@ -75,7 +82,7 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
  text-align:center;overflow-wrap:anywhere;line-height:1.42;
 }
 :is(#lessonVocab,#flashCards) .studyTurn>.studyBack{
- transform:rotateY(180deg);background:linear-gradient(155deg,#fffaf0,#ffe6c1);color:#673610;border-color:#edc28d;
+ transform:rotateY(180deg) translateZ(1px);background:linear-gradient(155deg,#fffaf0,#ffe6c1);color:#673610;border-color:#edc28d;
 }
 html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studySide{background:linear-gradient(150deg,#1b4154,#102338);color:#ecffff;border-color:#387d86}
 html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBack{background:linear-gradient(140deg,#443459,#202845);color:#fff3d5;border-color:#b496cb}
@@ -85,7 +92,7 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
 #lessonVocab .studyBack strong{font-size:clamp(24px,4vw,38px)}
 #lessonVocab .leeDeck [role=status]{min-height:1.6em}
 @media(prefers-reduced-motion:reduce){
- html[data-mrlee-v3-ui] :is(.studyTurn,.mr27-tile,.mr27-tile *,.nav-art,.nav-lesson-art,.leeFace,.leeNext){animation:none!important;transition:none!important}
+ html[data-mrlee-v3-ui] :is(.studyTurn,.studySide,.mr27-tile,.mr27-tile *,.nav-art,.nav-lesson-art,.leeFace,.leeNext){animation:none!important;transition:none!important}
 }
 
 /* Legacy learning headers share a logo and a link row. Keep the row usable
