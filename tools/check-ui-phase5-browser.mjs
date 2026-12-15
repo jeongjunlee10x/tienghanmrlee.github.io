@@ -61,7 +61,9 @@ try{
       assert.equal(first.redundant,0,'Redundant marketing/nav panels still precede lesson list');
       assert(!first.horizontalOverflow,'Lesson directory overflows horizontally '+size);
       assert(first.firstTop-first.navBottom<(width>=1000?280:450),'Lesson list is not first on screen '+JSON.stringify(first));
-      assert.equal(first.columns,width>=1160?5:2,'Unexpected '+size+' grid columns');
+      assert.equal(first.columns,width>620?3:2,'Unexpected '+size+' grid columns');
+      assert.equal(new Set(first.rows).size,width>620?5:10,'Each checkpoint must follow three lessons');
+      await page.waitForFunction(()=>document.querySelectorAll('#lessonGrid .nav-lesson-art').length===15);
       assert.equal(new Set(first.routes).size,15,'Duplicate lesson routes');
       assert(first.routes.every((u,i)=>u==='bai-tu-vung.html?cap=1&bai='+(i+1)),
        'Missing ordered native lesson routes '+JSON.stringify(first.routes));

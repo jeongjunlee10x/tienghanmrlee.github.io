@@ -52,4 +52,4 @@
  mount();
 })();
 
-import("../studio/navigation.js?v=20261214");
+import("../studio/navigation.js?v=20261215b");
