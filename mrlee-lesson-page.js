@@ -131,7 +131,7 @@ function listLessons(){
     const d=findData(cap,u.number),count=(d?.vocab?.length||0)+(supplements[cap+'.'+u.number]?.length||0);
     const mark=u.number/3;
     const checkpoint=cap===1&&Number.isInteger(mark)?'<a class="mr-checkpoint" href="moc-kiem-tra.html?moc='+mark+'"><strong>Mốc kiểm tra '+mark+' · Bài '+(u.number-2)+'–'+u.number+'</strong><span>Nghe · Đọc · Dịch · Viết</span><b>Vào ôn tập →</b></a>':'';
-    return `<a class="mr-new-card" href="hoc-theo-bai.html?cap=${cap}&bai=${u.number}"><strong>Bài ${u.number}: ${esc(u.title)}</strong><span lang="ko">${esc(u.ko)}</span><span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
+    return `<a class="mr-new-card" href="bai-tu-vung.html?cap=${cap}&bai=${u.number}"><strong>Bài ${u.number}: ${esc(u.title)}</strong><span lang="ko">${esc(u.ko)}</span><span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
   }).join('');
 }
 function lessonExampleMarkup(raw){
@@ -6151,12 +6151,13 @@ function renderVocab(d){
    if(!grouped)return '';
    const active=section(i);
    let offset=0;
-   return '<nav class="leeTopics" aria-label="Chủ đề từ vựng">'+groups.map(g=>{
+   const links='<nav class="leeTopics" aria-label="Chủ đề từ vựng">'+groups.map(g=>{
      const start=offset, num=count(g);
      offset+=g.items.length;
      const locked=start>frontier()&&done<n;
      return `<button type="button" data-act="topic" data-start="${start}" ${locked?'disabled':''} ${g===active?'aria-current="step"':''}><span lang="ko">${esc(g.ko)}</span><span>${esc(g.vi)}</span><small>${locked?'Chưa mở · ':num===g.items.length?'✓ ':''}${num}/${g.items.length}</small></button>`;
    }).join('')+'</nav>';
+   return room?'<details class="topicPicker"><summary>Chủ đề '+(groups.indexOf(active)+1)+' / '+groups.length+' · '+esc(active.vi)+' <span lang="ko">'+esc(active.ko)+'</span> ▾</summary>'+links+'</details>':links;
  }
 let review=null;
  function reviewBatch(last){
@@ -6351,6 +6352,29 @@ function renderWorkbook(d,units){
   }).join('');
 }
 
+const room=document.body?.dataset?.room;
+const pages=[['tu-vung','Từ vựng'],['ngu-phap','Ngữ pháp'],['nghe-noi','Nghe nói'],['workbook','Workbook']];
+function lessonPages(d,u){
+ const link=slug=>'bai-'+slug+'.html?cap='+cap+'&bai='+bai;
+ const nav=document.querySelector(room?'.roomNav':'.mr-lesson-jump');
+ if(nav)nav.innerHTML=pages.map(([slug,label],index)=>`<a href="${link(slug)}" ${room===slug?'aria-current="page"':''}><small>0${index+1}</small> ${label}</a>`).join('');
+ if(!room)return;
+ $('lessonIntro').textContent='';
+ $('lessonReturn').href='hoc-theo-bai.html?cap='+cap;
+ $('fullLesson').href=`hoc-theo-bai.html?cap=${cap}&bai=${u.number}`;
+ document.title=pages.find(([slug])=>slug===room)[1]+' · '+document.title;
+ if(room==='tu-vung')renderVocab(d);
+ if(room==='ngu-phap'){
+   const requested=Number(p.get('mau'));
+   const at=Number.isInteger(requested)&&requested>0&&requested<=d.grammar.length?requested-1:0;
+   $('syntax').innerHTML=d.grammar.map((g,index)=>`<a href="${link(room)}&amp;mau=${index+1}" ${at===index?'aria-current="step"':''}>${index+1}. <span lang="ko">${esc(g.formula)}</span></a>`).join('');
+   renderGrammar({...d,grammar:[d.grammar[at]]});
+   $('lessonGrammar').querySelector('.mr-sc-summary')?.remove();
+   const more=$('lessonGrammar').querySelector('.leeMore');
+   if(more)more.open=true;
+ }
+}
+
 function showLesson(){
   const d=findData(cap,bai),u=findRoadmap(cap,bai);
   if(!d||!u){$('lessonIntro').textContent='Bài học không tồn tại. Vui lòng chọn bài hợp lệ.';return;}
@@ -6362,6 +6386,15 @@ function showLesson(){
   $('lessonTitle').textContent=`${levelName} · Bài ${bai}: ${u.title}`;
   $('lessonIntro').textContent=u.goal;
   import('./learning-tracker.js').then(({recordEvent}) => recordEvent('lesson', `Cấp ${cap} · Bài ${bai}`, u.title)).catch(error => console.warn('Lịch sử học:', error.code));
+  lessonPages(d,u);
+  if(room){
+    if(room==='nghe-noi'){
+      $('lessonOldLink').href=u.lessonUrl||'lo-trinh-1-6.html';
+      renderSpeaking(d,samples);
+    }
+    if(room==='workbook')renderWorkbook(d,units);
+    return;
+  }
   $('lessonContent').classList.remove('mr-new-hidden');$('lessonCards').classList.add('mr-new-hidden');
   $('lessonTip').textContent=LEVEL_TIPS[cap];renderGrammar(d);renderVocab(d);renderSpeaking(d,samples);renderWorkbook(d,units);
   const mark=Math.ceil(bai/3);
@@ -6373,7 +6406,9 @@ function showLesson(){
   const next=bai<15?{cap,bai:bai+1}:cap<6?{cap:cap+1,bai:1}:null;
   if(next){$('lessonNextLesson').href=`hoc-theo-bai.html?cap=${next.cap}&bai=${next.bai}`;}else{$('lessonNextLesson').textContent='Hoàn thành 6 cấp';$('lessonNextLesson').href='hoc-tieng-han.html';}
 }
+if(!room){
 $('levelButtons').innerHTML=LEVELS.map(l=>`<a class="mr-new-btn ${l.level===cap?'primary':''}" href="hoc-theo-bai.html?cap=${l.level}">${esc(l.name)}</a>`).join('');
-listLessons();if(bai)showLesson();
+listLessons();}
+if(bai)showLesson();else if(room)location.replace("hoc-theo-bai.html?cap="+cap);
 // Xuất cho kiểm thử tự động về thứ tự bài và giới hạn dữ liệu.
 export { topicDeck, lessonSentences, lessonVocabulary, buildQuestions, findData };
