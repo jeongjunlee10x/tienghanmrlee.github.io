@@ -128,7 +128,7 @@ function listLessons(){
   $('lessonTitle').textContent=`${levelName} – Danh sách 15 bài`;
   $('lessonIntro').textContent='Chọn bài học; nội dung được khóa theo bài hiện tại và bài đã học trước đó.';
   $('lessonGrid').innerHTML=currentPool.map(u=>{
-    const d=findData(cap,u.number),count=d?.vocab?.length||0;
+    const d=findData(cap,u.number),count=(d?.vocab?.length||0)+(supplements[cap+'.'+u.number]?.length||0);
     const mark=u.number/3;
     const checkpoint=cap===1&&Number.isInteger(mark)?'<a class="mr-checkpoint" href="moc-kiem-tra.html?moc='+mark+'"><strong>Mốc kiểm tra '+mark+' · Bài '+(u.number-2)+'–'+u.number+'</strong><span>Nghe · Đọc · Dịch · Viết</span><b>Vào ôn tập →</b></a>':'';
     return `<a class="mr-new-card" href="hoc-theo-bai.html?cap=${cap}&bai=${u.number}"><strong>Bài ${u.number}: ${esc(u.title)}</strong><span lang="ko">${esc(u.ko)}</span><span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
@@ -6021,19 +6021,149 @@ function visualCue(ko,vi){
  const left=x+(w-side)/2,top=y+(h-side)/2;
  return '<span class="leeScene leeWindow" aria-hidden="true"><img alt="" decoding="async" src="assets/word-scenes/set-'+page+'.webp" style="width:'+125400/side+'%;left:'+(-100*left/side)+'%;top:'+(-100*top/side)+'%"></span>';
 }
+// Sơ cấp 1, 기본 어휘. Each entry consumes one matching original card.
+const topicBook = {
+ "1.1": [
+  ["나라","Quốc gia",["한국","베트남","말레이시아","일본","미국","중국","태국","호주","몽골","인도네시아","필리핀","인도","영국","독일","프랑스","러시아"]],
+  ["직업","Nghề nghiệp",["학생","회사원","은행원","선생님","의사","공무원","관광 가이드","주부","약사","운전기사"]],
+  ["인사말","Lời chào",["안녕하세요","안녕하십니까?","안녕히 가세요.","안녕히 계세요.","처음 뵙겠습니다.","반갑습니다"]]
+ ],
+ "1.2": [
+  ["장소 (1)","Nơi chốn (1)",["학교","도서관","식당","호텔","극장 =영화관","우체국","병원","은행","백화점","약국","가게","사무실"]],
+  ["학교 시설","Trang thiết bị trường học",["강의실","교실","화장실","휴게실","랩실","동아리방","체육관","운동장","강당","학생 식당","세미나실","서점","랩실 = 어학실"]],
+  ["교실 물건","Đồ vật trong phòng học",["책상","의자","칠판","문","창문","시계","가방","컴퓨터","책","공책","사전","지우개","지도","펜","필통"]]
+ ],
+ "1.3": [
+  ["동사 (1)","Động từ (1)",["가다","오다","자다","먹다","마시다","이야기하다","읽다","듣다","보다","일하다","공부하다","운동하다","쉬다","만나다","사다","좋아하다"]],
+  ["형용사 (1)","Tính từ (1)",["크다","작다","많다","적다","좋다","나쁘다","재미있다","재미없다"]],
+  ["일상생활 관련 어휘","Từ thường dùng hằng ngày",["차","커피","빵","우유","영화","음악","신문","친구"]],
+  ["의문대명사","Đại từ để hỏi",["무엇 + V","어디","누구","언제"]]
+ ],
+ "1.4": [
+  ["요일","Thứ",["월요일","화요일","수요일","목요일","금요일","토요일","일요일"]],
+  ["날짜 관련 어휘","Ngày tháng",["년","월","일","시","1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월","그저께","어제","오늘","내일","모레","지난해=작년","올해 =금년","다음 해 =내년","지난달","이번 달","다음 달","지난주","이번 주","다음 주","평일 =주중","주말"]]
+ ],
+ "1.5": [
+  ["시간","Thời gian",["오전","오후","낮","밤","아침","점심","저녁","새벽","시","분","초"]],
+  ["일상 표현 동사","Động từ chỉ sinh hoạt hằng ngày",["일어나다","이를 닦다","세수하다","읽다","보다","다니다","배우다","숙제하다","청소하다","목욕하다","출근하다","퇴근하다","시작하다","끝나다","자다"]]
+ ],
+ "1.6": [
+  ["의문관형사","Từ để hỏi",["무슨","어떤","어느"]],
+  ["주말 활동","Hoạt động cuối tuần",["등산하다","영화를 보다","운동하다","여행하다","쇼핑하다","수영하다","쉬다","외식하다","친구를 만나다","산책하다","소풍가다","책을 읽다"]]
+ ],
+ "1.7": [
+  ["단위명사 (1)","Danh từ đơn vị (1)",["개","명","마리","잔","대","병","켤레","권","장"]],
+  ["물건 사기 관련 어휘","Từ vựng mua sắm",["과일","채소= 야채","음료수","옷","바지","치마","구두","모자"]],
+  ["물건 사기 관련 표현","Biểu hiện khi mua sắm",["손님","주인","어서 오세요","뭘 찾으세요?","(...) 이/가 어때요?","이거 얼마예요?","비싸다","깎아 주세요","싸게 해 주세요","다음에 또 오세요"]]
+ ],
+ "1.8": [
+  ["한국 음식","Thức ăn Hàn Quốc",["밥","국수","김치","불고기","된장찌개","비빔밥","냉면","떡","라면","삼겹살","김치찌개","갈비탕","삼계탕","볶음밥","갈비","국"]],
+  ["맛 (1)","Mùi vị (1)",["맛있다","맛없다"]],
+  ["맛 (2)","Mùi vị (2)",["달다","쓰다","짜다","시다","맵다","싱겁다"]],
+  ["식당 관련 어휘","Từ vựng ở quán ăn",["숟가락","젓가락","메뉴","컵","테이블","종업원","손님","흡연석","금연석","영수증","주문하다","계산하다","계산서"]]
+ ],
+ "1.9": [
+  ["위치와 방향","Vị trí và phương hướng",["위","아래 / 밑","안=속","밖=바깥","옆","사이","가운데","앞","뒤","왼쪽 =좌","오른쪽 =우","양쪽","건너편","맞은편","똑바로","쭉","동","서","남","북"]],
+  ["집","Nhà cửa",["주택","아파트","안방","공부방","거실","부엌","화장실","현관","베란다","오피스텔","세탁실","침실"]],
+  ["가구","Đồ gia dụng",["침대","책장","옷장","소파","탁자","식탁","화장대","신발장"]],
+  ["장소 (2)","Nơi chốn (2)",["경찰서","세탁소","박물관","슈퍼마켓","지하철역","버스 정류장","빵집","꽃집","미용실"]]
+ ],
+ "1.10": [
+  ["가족","Gia đình",["할아버지","할머니","외할아버지","외할머니","아버지","어머니","오빠","언니","나= 저","남동생","누나","형","여동생"]],
+  ["직업 (2)","Nghề nghiệp (2)",["교수","연구원","군인","사업가","변호사","경찰관","통역사","농부"]],
+  ["직업 관련 어휘","Từ vựng về nghề nghiệp",["사업을 하다","장사를 하다","출장을 가다"]]
+ ],
+ "1.11": [
+  ["계절","Mùa",["봄","여름","가을","겨울"]],
+  ["날씨","Thời tiết",["따뜻하다","덥다","쌀쌀하다","춥다","비가 오다/내리다","비가 그치다","눈이 오다/ 내리다","눈이 그치다","맑다","흐리다","바람이 불다","구름이 끼다"]],
+  ["날씨 관련 어휘","Từ vựng về thời tiết",["해=태양","비","눈","구름"]],
+  ["기온","Nhiệt độ không khí",["기온","영상","영하","도"]]
+ ],
+ "1.12": [
+  ["전화 관련 어휘","Từ vựng về điện thoại",["전화","집 전화","공중","공중전화","휴대","휴대전화","전화번호","전화요금","연락처","전화카드","국내전화","국제전화","수신자 부담","인터넷 전화","국가 번호","지역 번호"]],
+  ["전화 관련 표현","Biểu hiện liên quan đến điện thoại",["전화를 걸다/ 하다","전화가 오다","전화를 받다","전화를 바꾸다","전화를 끊다","통화 중이다","문자메시지를 보내다","문자메시지를 받다","답장을 보내다","답장을 받다"]],
+  ["전화 통화","Gọi điện thoại",["여보세요?","그런데요?","거기 (...) 지요?","실례지만 누구세요?","(...) 계세요?","지금 없는데요","바꿔 주세요.","잠깐 외출하셨는데요","메모 좀 전해 주세요.","말씀 좀 전해 주세요.","메모 전해 드리겠습니다.","말씀 전해 드리겠습니다","다시 전화하겠습니다","누구라고 전해 드릴까요?","전화 잘못 거셨습니다"]]
+ ],
+ "1.13": [
+  ["생일 관련 어휘","Từ vựng về sinh nhật",["생일","케이크","축하 노래","잔치","카드","초대","나이","살","생신","연세","세"]],
+  ["선물 관련 어휘","Từ vựng về quà tặng",["지갑","화장품","손수건","넥타이","귀걸이","목걸이","반지","꽃다발","선물을 주다","선물을 드리다","선물을 받다","선물을 고르다"]]
+ ],
+ "1.14": [
+  ["운동","Môn thể thao",["축구하다","농구","배구","야구","탁구","배드민턴","테니스","태권도","골프","스키","요가","마라톤","스케이트","볼링","조깅","수영"]],
+  ["취미","Sở thích",["책 읽기","독서","사진 찍기","그림 그리기","음악 감상(하기)","여행(하기)","운동(하기)","영화 보기","우표 수집","우표 모으기","컴퓨터 게임(하기)"]],
+  ["빈도","Tần suất",["항상","언제나","자주","가끔","거의 안~","전혀"]],
+  ["능력 관련 표현","Biểu hiện khả năng",["잘하다","못하다","보통이다","조금 하다"]]
+ ],
+ "1.15": [
+  ["교통수단 (1)","Phương tiện giao thông (1)",["버스","기차","택시","지하철","오토바이","자동차","배","비행기","자전거","전차","세옴","시클로"]],
+  ["의문부사","Phó từ nghi vấn",["어떻게","얼마나","언제","왜"]],
+  ["택시","Taxi",["모범택시","개인택시","요금"]],
+  ["버스","Xe buýt",["버스 정류장","버스 정거장","고속버스","시내버스","버스 터미널","교통 카드","마을버스"]],
+  ["지하철","Tàu điện ngầm",["매표소","지하철역","지하철 노선도"]],
+  ["기타","Giao thông khác",["기차역","공항","주차장","주유소","횡단보도","육교","지하도","신호등","고속도로","도로","타다","내리다","갈아타다","길이 막히다","시간이 걸리다","교통사고가 나다"]]
+ ]
+};
+const supplements={"1.2":[["컴퓨터","máy tính","교실에 컴퓨터가 있어요."]],"1.3":[["어디","ở đâu","어디에 가요?"]],"1.4":[["1월","tháng 1","일월"],["2월","tháng 2","이월"],["3월","tháng 3","삼월"],["4월","tháng 4","사월"],["5월","tháng 5","오월"],["6월","tháng 6","유월"],["7월","tháng 7","칠월"],["8월","tháng 8","팔월"],["9월","tháng 9","구월"],["10월","tháng 10","시월"],["11월","tháng 11","십일월"],["12월","tháng 12","십이월"],["그저께","hôm kia","그저께 친구를 만났어요."]],"1.5":[["숙제하다","làm bài tập về nhà","저녁에 숙제해요."]],"1.7":[["개","cái, quả","사과 세 개"],["명","người","학생 두 명"],["마리","con","고양이 한 마리"],["잔","ly, chén","커피 두 잔"],["대","chiếc (xe, máy)","자동차 한 대"],["병","chai","물 세 병"],["켤레","đôi","신발 한 켤레"],["권","quyển","책 두 권"],["장","tờ, tấm","사진 세 장"]],"1.8":[["밥","cơm","밥 한 공기 주세요."]],"1.12":[["연락처","thông tin liên lạc","연락처를 알려 주세요."],["바꿔 주세요.","Làm ơn chuyển máy giúp tôi.","선생님 좀 바꿔 주세요."]],"1.15":[["언제","khi nào","언제 출발해요?"],["왜","tại sao","왜 늦었어요?"],["타다","lên, đi (phương tiện)","버스를 타요."]]};
+function topicDeck(d){
+ const id=d.cap+'.'+d.bai;
+ const original=d.vocab.filter(([ko,vi])=>ko&&vi);
+ const source=original.concat(supplements[id]||[]);
+ const raw=source.map(([ko,vi,example],index)=>({index,ko,pair:correctedCards[ko+'|'+vi.toLowerCase()]||[ko,vi],example}));
+ const unused=new Set(raw), groups=[];
+ const add=(ko,vi,items)=>{
+   if(!items.length)return;
+   groups.push({ko,vi,items});
+ };
+ for(const [ko,vi,words] of topicBook[id]||[]){
+   const items=[];
+   for(const word of words){
+     const found=raw.find(x=>unused.has(x)&&x.ko===word);
+     if(found){unused.delete(found);items.push(found)}
+   }
+   add(ko,vi,items);
+ }
+ add('새 단어','Từ mới',[...unused]);
+ return groups;
+}
 function renderVocab(d){
  const box=$('lessonVocab'), hint=$('lessonVocabHint');
- const cards=d.vocab.filter(([ko,vi])=>ko&&vi).map(([ko,vi])=>correctedCards[ko+'|'+vi.toLowerCase()]||[ko,vi]);
+ const groups=topicDeck(d), ordered=groups.flatMap(g=>g.items);
+ const cards=ordered.map(x=>x.pair);
  const n=cards.length,key='mrlee.deck.v1.'+d.cap+'.'+d.bai;
  $('lessonVocabHeading').textContent='Bài '+d.bai+' · '+d.title;
  if(!n){hint.textContent='Chưa có từ vựng.';return}
- let done=0,save=true;
- try{const k=Number(localStorage.getItem(key));if(Number.isInteger(k)&&k>=0&&k<=n)done=k}catch{save=false}
- let i=Math.min(done,n-1), flipped=false;
+ const grouped=groups.length>1;
+ const storedKey='mrlee.deck.topics.v2.'+d.cap+'.'+d.bai;
+ let save=true, known=new Set();
+ try{
+   const data=grouped?JSON.parse(localStorage.getItem(storedKey)):null;
+   const old=Number(localStorage.getItem(key));
+   if(Array.isArray(data))known=new Set(data.filter(k=>Number.isInteger(k)&&k>=0&&k<n));
+   else if(Number.isInteger(old)&&old>0&&old<=d.vocab.length)known=new Set(Array.from({length:old},(_,j)=>j));
+ }catch{save=false}
+ const learned=j=>known.has(ordered[j].index);
+ const count=g=>g.items.filter(x=>known.has(x.index)).length;
+ const frontier=()=>ordered.findIndex((_,j)=>!learned(j));
+ let done=known.size,i=frontier(),flipped=false;
+ if(i<0)i=0;
+ const section=j=>groups.find(g=>g.items.includes(ordered[j]));
+ function menu(){
+   if(!grouped)return '';
+   const active=section(i);
+   let offset=0;
+   return '<nav class="leeTopics" aria-label="Chủ đề từ vựng">'+groups.map(g=>{
+     const start=offset, num=count(g);
+     offset+=g.items.length;
+     const locked=start>frontier()&&done<n;
+     return `<button type="button" data-act="topic" data-start="${start}" ${locked?'disabled':''} ${g===active?'aria-current="step"':''}><span lang="ko">${esc(g.ko)}</span><span>${esc(g.vi)}</span><small>${locked?'Chưa mở · ':num===g.items.length?'✓ ':''}${num}/${g.items.length}</small></button>`;
+   }).join('')+'</nav>';
+ }
 let review=null;
- function reviewBatch(){
- const start=Math.floor((done-1)/10)*10;
- const group=cards.slice(start,done);
+ function reviewBatch(last){
+ const topic=section(last);
+ const start=ordered.indexOf(topic.items[0]);
+ const end=count(topic)===topic.items.length?topic.items.length:last-start+1;
+ const group=cards.slice(start+Math.floor((end-1)/10)*10,start+end).filter((_,j)=>learned(start+Math.floor((end-1)/10)*10+j));
  const shuffle=list=>{for(let j=list.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[list[j],list[k]]=[list[k],list[j]]}return list};
  const queue=shuffle([...group]),total=queue.length;
  let tries=0;
@@ -6042,7 +6172,7 @@ let review=null;
  const [word,answer]=queue[0];
  const others=[...new Set([...group,...cards].map(x=>x[1]).filter(v=>v!==answer))];
  const options=shuffle([answer,...shuffle(others.slice(0,Math.max(3,group.length))).slice(0,3)]);
- box.innerHTML='<div class="leeDeck"><h4>Ôn nhanh · '+(total-queue.length+1)+' / '+total+'</h4><p>Chọn nghĩa đúng của <strong lang="ko">'+esc(word)+'</strong></p>'+options.map((v,k)=>'<button type="button" data-choice="'+k+'" style="display:block;width:100%;margin-bottom:8px;white-space:normal">'+esc(v)+'</button>').join('')+'<p role="status"></p></div>';
+ box.innerHTML='<div class="leeDeck"><h4>'+esc(grouped?topic.vi+' · ':'')+'Ôn nhanh · '+(total-queue.length+1)+' / '+total+'</h4><p>Chọn nghĩa đúng của <strong lang="ko">'+esc(word)+'</strong></p>'+options.map((v,k)=>'<button type="button" data-choice="'+k+'" style="display:block;width:100%;margin-bottom:8px;white-space:normal">'+esc(v)+'</button>').join('')+'<p role="status"></p></div>';
  box.querySelector('[data-choice]').focus({preventScroll:true});
  review=b=>{
  if(!b.hasAttribute('data-choice'))return;
@@ -6056,12 +6186,12 @@ let review=null;
  function draw(){
  const [ko,vi]=cards[i];
  hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
- box.innerHTML=`<div class="leeDeck" data-no-tts data-no-audio-plus><div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
+ box.innerHTML=`<div class="leeDeck" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${n}" aria-label="Số từ đã thuộc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
  <span class="studyTurn">
  <span class="studySide studyFront" aria-hidden="false">
- ${visualCue(ko,vi)}
+ ${ordered[i].example?'<span class="leeCounter" lang="ko">'+esc(ordered[i].example)+'</span>':visualCue(ko,vi)}
  <strong class="mr-sc-vocab-word" lang="ko">${esc(ko)}</strong>
  <small>Chạm để xem nghĩa</small></span>
  <span class="studySide studyBack" aria-hidden="true">
@@ -6071,8 +6201,8 @@ let review=null;
  </span></button>
  <div class="leeRow"><button data-act="prev" ${!i?'disabled':''}>← Ôn lại</button>
  <button data-act="listen">🔊 Nghe 0,85×</button>
- <button class="leeNext" data-act="next" ${i===done&&!flipped?'disabled':''}>${i<done?(i===n-1?'Ôn từ đầu':'Tiếp →'):(i===n-1?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
- <div role="status">${i===done&&!flipped?'🔒 Lật thẻ trước khi xác nhận đã thuộc.':done===n?'Bạn đã học hết từ vựng bài này.':''}</div></div>`;
+ <button class="leeNext" data-act="next" ${!learned(i)&&!flipped?'disabled':''}>${learned(i)?(i===n-1?'Ôn từ đầu':'Tiếp →'):(i===n-1?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
+ <div role="status">${!learned(i)&&!flipped?'🔒 Lật thẻ trước khi xác nhận đã thuộc.':done===n?'Bạn đã học hết từ vựng bài này.':''}</div></div>`;
  }
  box.addEventListener('error',e=>{e.target.closest?.('.leeScene')?.remove()},true);
  box.onclick=e=>{
@@ -6083,7 +6213,7 @@ let review=null;
  const status=box.querySelector('[role=status]');
  if(!window.speechSynthesis){status.textContent='Trình duyệt chưa hỗ trợ đọc tiếng Hàn.';return}
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(cards[i][0].replace(/[=~\/·]+/g,', ').replace(/^, /,''));
+ const u=new SpeechSynthesisUtterance((ordered[i].example&&/^\d+월$/.test(cards[i][0])?ordered[i].example:cards[i][0]).replace(/[=~\/·]+/g,', ').replace(/^, /,''));
  u.lang='ko-KR';u.rate=.85;
  u.onerror=ev=>{if(!['canceled','interrupted'].includes(ev.error))status.textContent='Không phát được. Hãy kiểm tra giọng tiếng Hàn trên thiết bị.'};
  speechSynthesis.speak(u);return;
@@ -6094,18 +6224,30 @@ let review=null;
  b.setAttribute('aria-pressed',String(flipped));
  b.querySelector('.studyFront').setAttribute('aria-hidden',String(flipped));
  b.querySelector('.studyBack').setAttribute('aria-hidden',String(!flipped));
- box.querySelector('.leeNext').disabled=i===done&&!flipped;
- box.querySelector('[role=status]').textContent=flipped?'':done===n?'Bạn đã học hết từ vựng bài này.':i===done?'Lật thẻ trước khi xác nhận đã thuộc.':'';
+ box.querySelector('.leeNext').disabled=!learned(i)&&!flipped;
+ box.querySelector('[role=status]').textContent=flipped?'':done===n?'Bạn đã học hết từ vựng bài này.':!learned(i)?'Lật thẻ trước khi xác nhận đã thuộc.':'';
  return;
  }
- if(a==='prev'){if(!i)return;i--}
- else if(i<done)i=(i+1)%n;
+ if(a==='topic'){
+   const start=Number(b.dataset.start);
+   if(!ordered[start]||(done<n&&start>frontier()))return;
+   i=done<n&&section(start)===section(frontier())?frontier():start;
+ }
+ else if(a==='prev'){if(!i)return;i--}
+ else if(learned(i))i=done<n&&i+1>frontier()?frontier():(i+1)%n;
  else{
  if(!flipped)return;
- done=i+1;
- try{localStorage.setItem(key,String(done))}catch{save=false}
- if(done<n)i++;
- flipped=false;if(done%10===0||done===n){reviewBatch();return}
+ const last=i, topic=section(i);
+ known.add(ordered[i].index);
+ done=known.size;
+ try{
+   if(grouped)localStorage.setItem(storedKey,JSON.stringify([...known]));
+   else localStorage.setItem(key,String(done));
+ }catch{save=false}
+ i=done<n?frontier():n-1;
+ flipped=false;
+ if((topic.items.indexOf(ordered[last])+1)%10===0||count(topic)===topic.items.length){reviewBatch(last);return}
+
  }
  flipped=false;
  draw();box.querySelector('.leeFace').focus({preventScroll:true});
@@ -6234,4 +6376,4 @@ function showLesson(){
 $('levelButtons').innerHTML=LEVELS.map(l=>`<a class="mr-new-btn ${l.level===cap?'primary':''}" href="hoc-theo-bai.html?cap=${l.level}">${esc(l.name)}</a>`).join('');
 listLessons();if(bai)showLesson();
 // Xuất cho kiểm thử tự động về thứ tự bài và giới hạn dữ liệu.
-export { lessonSentences, lessonVocabulary, buildQuestions, findData };
+export { topicDeck, lessonSentences, lessonVocabulary, buildQuestions, findData };
