@@ -36,7 +36,7 @@
     "ko": "손님에게 처음 어떤 인사를 하겠어요?",
     "vi": "Bạn sẽ chào khách như thế nào khi họ bước vào?",
     "answer": "어서 오세요. 몇 분이세요? 편하신 자리를 안내해 드리겠습니다.",
-    "meaning": "Xin chào quý khách. Mấy người ạ? Tôi sẽ hướng dẫn chỗ ngồi phù hợp.",
+    "meaning": "Xin chào quý khách. Nhóm mình có mấy người ạ? Để tôi dẫn quý khách đến chỗ ngồi thoải mái ạ.",
     "tip": "Luyện câu 어서 오세요 và 몇 분이세요."
   },
   {
@@ -165,7 +165,7 @@
     "level": "Trung cấp",
     "ko": "손님이 한국어로 너무 빨리 말하면 어떻게 하겠어요?",
     "vi": "Khách nói tiếng Hàn quá nhanh thì sao?",
-    "answer": "죄송하지만 천천히 다시 말씀해 주시겠어요? 하고 정중하게 여쭙겠습니다.",
+    "answer": "“죄송하지만 천천히 다시 말씀해 주시겠어요?” 하고 정중하게 여쭙겠습니다.",
     "meaning": "Tôi sẽ lịch sự xin khách nói lại chậm hơn.",
     "tip": "Luyện câu xin nhắc lại tự nhiên."
   },
@@ -236,7 +236,7 @@
     "ko": "칼이나 뜨거운 기구를 사용할 수 있나요?",
     "vi": "Bạn có sử dụng dao hoặc thiết bị nóng được không?",
     "answer": "안전 교육을 받은 뒤 지시에 따라 사용하겠습니다. 익숙하지 않은 기구는 먼저 여쭤보겠습니다.",
-    "meaning": "Tôi sẽ chỉ sử dụng sau khi được hướng dẫn an toàn; thiết bị lạ sẽ hỏi trước.",
+    "meaning": "Tôi sẽ chỉ sử dụng sau khi được hướng dẫn an toàn. Thiết bị lạ sẽ hỏi trước.",
     "tip": "Không tự nhận thành thạo thiết bị chưa từng dùng."
   },
   {
@@ -335,7 +335,7 @@
     "level": "Cơ bản",
     "ko": "손님에게 매장 이용 여부를 어떻게 묻나요?",
     "vi": "Bạn hỏi khách dùng tại quán hay mang đi như thế nào?",
-    "answer": "매장에서 드시나요, 가져가시나요? 라고 여쭤보겠습니다.",
+    "answer": "“매장에서 드시나요, 가져가시나요?”라고 여쭤보겠습니다.",
     "meaning": "Tôi sẽ hỏi: Quý khách dùng tại quán hay mang đi ạ?",
     "tip": "Luyện câu 매장에서 드시나요, 가져가시나요?"
   },
@@ -345,7 +345,7 @@
     "level": "Cơ bản",
     "ko": "음료 크기를 어떻게 확인하겠어요?",
     "vi": "Bạn hỏi cỡ đồ uống ra sao?",
-    "answer": "음료 사이즈는 어떤 것으로 하시겠어요? 라고 여쭤보겠습니다.",
+    "answer": "“음료 사이즈는 어떤 것으로 하시겠어요?”라고 여쭤보겠습니다.",
     "meaning": "Tôi sẽ hỏi khách muốn cỡ đồ uống nào.",
     "tip": "Tên size phụ thuộc từng chuỗi/quán."
   },
@@ -355,7 +355,7 @@
     "level": "Cơ bản",
     "ko": "아이스와 핫 주문을 어떻게 확인하나요?",
     "vi": "Bạn xác nhận đồ uống nóng hay đá thế nào?",
-    "answer": "아이스로 드릴까요, 따뜻하게 드릴까요? 라고 확인하겠습니다.",
+    "answer": "“아이스로 드릴까요, 따뜻하게 드릴까요?”라고 확인하겠습니다.",
     "meaning": "Tôi sẽ hỏi: Dùng đá hay nóng ạ?",
     "tip": "Phân biệt 아이스 và 따뜻한 음료."
   },
@@ -425,7 +425,7 @@
     "level": "Cơ bản",
     "ko": "뜨거운 컵을 전달할 때 어떤 말을 하겠어요?",
     "vi": "Khi đưa ly nóng bạn sẽ nói gì?",
-    "answer": "뜨거우니 조심하세요. 라고 말씀드리며 안전하게 전달하겠습니다.",
+    "answer": "“뜨거우니 조심하세요.”라고 말씀드리며 안전하게 전달하겠습니다.",
     "meaning": "Tôi sẽ nói: Đồ uống nóng, quý khách cẩn thận ạ, rồi đưa ly an toàn.",
     "tip": "Luyện câu 조심하세요."
   },
@@ -446,7 +446,7 @@
     "ko": "우유 거품이 잘 나오지 않으면 어떻게 하겠어요?",
     "vi": "Nếu đánh bọt sữa không đạt thì sao?",
     "answer": "방법과 온도를 확인하고 잘 모르겠으면 선배 직원에게 도움을 요청하겠습니다.",
-    "meaning": "Tôi sẽ kiểm tra phương pháp và nhiệt độ; nếu chưa rõ sẽ nhờ nhân viên có kinh nghiệm.",
+    "meaning": "Tôi sẽ kiểm tra phương pháp và nhiệt độ. Nếu chưa rõ sẽ nhờ nhân viên có kinh nghiệm.",
     "tip": "Không phục vụ đồ uống chưa đạt tiêu chuẩn."
   },
   {
@@ -486,7 +486,7 @@
     "ko": "손님이 알레르기를 말하면 어떻게 하겠어요?",
     "vi": "Nếu khách thông báo dị ứng thì sao?",
     "answer": "재료와 알레르기 정보를 확인하고 확실하지 않으면 관리자에게 확인하겠습니다.",
-    "meaning": "Tôi sẽ kiểm tra nguyên liệu và thông tin dị ứng; nếu chưa chắc sẽ hỏi quản lý.",
+    "meaning": "Tôi sẽ kiểm tra nguyên liệu và thông tin dị ứng. Nếu chưa chắc sẽ hỏi quản lý.",
     "tip": "Không bảo đảm không dị ứng nếu có nguy cơ nhiễm chéo."
   },
   {
@@ -535,7 +535,7 @@
     "level": "Trung cấp",
     "ko": "진동벨을 쓰는 손님에게 어떻게 설명하겠어요?",
     "vi": "Bạn hướng dẫn khách dùng chuông rung như thế nào?",
-    "answer": "진동벨이 울리면 픽업대에서 음료를 받아 가시면 됩니다. 라고 안내하겠습니다.",
+    "answer": "“진동벨이 울리면 픽업대에서 음료를 받아 가시면 됩니다.”라고 안내하겠습니다.",
     "meaning": "Tôi sẽ hướng dẫn khi chuông rung thì lấy đồ ở quầy nhận.",
     "tip": "Dùng câu ngắn, dễ hiểu."
   },
@@ -636,7 +636,7 @@
     "ko": "손님이 현금과 카드로 나눠 결제하고 싶다고 하면요?",
     "vi": "Nếu khách muốn chia thanh toán tiền mặt và thẻ thì sao?",
     "answer": "매장 결제 시스템에서 가능한지 확인하고 절차에 따라 도와드리겠습니다.",
-    "meaning": "Tôi sẽ kiểm tra hệ thống có cho thanh toán chia hay không và hỗ trợ theo quy trình.",
+    "meaning": "Tôi sẽ kiểm tra xem hệ thống có hỗ trợ thanh toán kết hợp tiền mặt và thẻ rồi hướng dẫn khách theo quy trình.",
     "tip": "Không hứa chức năng POS chưa biết."
   },
   {
@@ -645,7 +645,7 @@
     "level": "Cơ bản",
     "ko": "영수증을 요청하면 어떻게 응대하겠어요?",
     "vi": "Nếu khách yêu cầu hóa đơn bạn làm gì?",
-    "answer": "네, 영수증 드리겠습니다. 라고 말씀드리고 발급해 드리겠습니다.",
+    "answer": "“네, 영수증 드리겠습니다.”라고 말씀드리고 발급해 드리겠습니다.",
     "meaning": "Tôi sẽ nói: Vâng, tôi gửi hóa đơn ạ, rồi in cho khách.",
     "tip": "Luyện câu 영수증 드리겠습니다."
   },
@@ -655,7 +655,7 @@
     "level": "Cơ bản",
     "ko": "봉투가 필요한지 어떻게 묻나요?",
     "vi": "Bạn hỏi khách có cần túi không như thế nào?",
-    "answer": "봉투 필요하세요? 라고 여쭤보고 유료 여부도 안내하겠습니다.",
+    "answer": "“봉투 필요하세요?”라고 여쭤보고 유료 여부도 안내하겠습니다.",
     "meaning": "Tôi sẽ hỏi khách có cần túi không và thông báo phí nếu có.",
     "tip": "Túi có thể tính phí theo cửa hàng."
   },
@@ -706,7 +706,7 @@
     "ko": "1+1 상품을 손님에게 어떻게 설명하나요?",
     "vi": "Bạn giải thích hàng khuyến mãi 1+1 thế nào?",
     "answer": "행사 대상 상품을 하나 사시면 같은 행사 상품 하나를 더 받는 방식입니다. 조건을 확인해 드리겠습니다.",
-    "meaning": "Đó là chương trình mua một được thêm một sản phẩm thuộc chương trình; tôi sẽ kiểm tra điều kiện.",
+    "meaning": "Đó là chương trình mua một được thêm một sản phẩm thuộc chương trình. Tôi sẽ kiểm tra điều kiện.",
     "tip": "Quy định ghép sản phẩm tùy chương trình."
   },
   {
@@ -915,7 +915,7 @@
     "level": "Cơ bản",
     "ko": "우리 가게에 지원한 이유는 무엇인가요?",
     "vi": "Tại sao bạn ứng tuyển vào cửa hàng của chúng tôi?",
-    "answer": "집과 이동하기 편하고 업무를 배우기 좋은 곳이라고 생각해서 지원했습니다.",
+    "answer": "집에서 오가기 편하고 업무를 배우기 좋은 곳이라고 생각해서 지원했습니다.",
     "meaning": "Tôi ứng tuyển vì đi lại thuận tiện và thấy đây là nơi phù hợp để học công việc.",
     "tip": "Chỉ nêu lý do phù hợp thực tế."
   },
@@ -946,7 +946,7 @@
     "ko": "한국어로 손님을 응대할 수 있나요?",
     "vi": "Bạn có thể phục vụ khách bằng tiếng Hàn không?",
     "answer": "기본적인 인사와 주문 확인은 가능합니다. 모르는 표현은 확인하면서 배우겠습니다.",
-    "meaning": "Tôi có thể chào hỏi và xác nhận đơn cơ bản; mẫu câu chưa biết tôi sẽ hỏi và học thêm.",
+    "meaning": "Tôi có thể chào hỏi và xác nhận đơn cơ bản. Mẫu câu chưa biết tôi sẽ hỏi và học thêm.",
     "tip": "Tự đánh giá năng lực tiếng Hàn trung thực."
   },
   {
@@ -956,7 +956,7 @@
     "ko": "실수했을 때 어떻게 대처하겠어요?",
     "vi": "Nếu mắc lỗi bạn xử lý thế nào?",
     "answer": "실수를 숨기지 않고 바로 말씀드리겠습니다. 원인을 확인하고 같은 일이 생기지 않도록 하겠습니다.",
-    "meaning": "Tôi sẽ không giấu lỗi mà báo ngay; tìm nguyên nhân và tránh tái diễn.",
+    "meaning": "Tôi sẽ báo lỗi ngay, tìm nguyên nhân và tránh lặp lại lỗi đó.",
     "tip": "Nhấn mạnh báo cáo và phòng ngừa."
   },
   {
@@ -965,7 +965,7 @@
     "level": "Cơ bản",
     "ko": "상사가 지시한 내용을 이해하지 못하면 어떻게 하나요?",
     "vi": "Nếu không hiểu chỉ dẫn của quản lý thì làm gì?",
-    "answer": "죄송하지만 다시 설명해 주시겠어요? 라고 말씀드리고 메모하겠습니다.",
+    "answer": "“죄송하지만 다시 설명해 주시겠어요?”라고 말씀드리고 메모하겠습니다.",
     "meaning": "Tôi sẽ xin quản lý giải thích lại và ghi chép.",
     "tip": "Thà hỏi lại hơn làm sai việc."
   },
