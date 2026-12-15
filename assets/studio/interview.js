@@ -18,8 +18,7 @@
     audio = utterance = active = null;
     status('');
   }
-  function play(answer) {
-    const button = el(answer ? 'listenAnswer' : 'listenQuestion');
+  function play(answer, button = el(answer ? 'listenAnswer' : 'listenQuestion')) {
     const toggle = active === button;
     stop();
     if (toggle || !current || recording) return;
@@ -91,65 +90,207 @@
     el('twice').setAttribute('aria-pressed',String(twice));
   };
 
+  // Edit distance on Hangul syllables. Ignore punctuation and spacing introduced by dictation.
+  function compare(target, heard) {
+    const clean = s => s.normalize('NFC').toLowerCase().replace(/[^가-힣a-z0-9]/g,'');
+    const words = target.split(/\s+/).filter(w => clean(w));
+    const owner = words.flatMap((w,i) => Array(clean(w).length).fill(i));
+    const a = clean(target), b = clean(heard);
+    const n = a.length, m = b.length;
+    if (!n || !m || m > 1500) return null;
+    const d = Array.from({length:n+1}, () => new Uint16Array(m+1));
+    for (let i=0;i<=n;i++) d[i][0]=i;
+    for (let j=0;j<=m;j++) d[0][j]=j;
+    for (let i=1;i<=n;i++) for (let j=1;j<=m;j++) {
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]));
+    }
+    const retry = new Set();
+    let extra = 0;
+    for (let i=n,j=m;i||j;) {
+      if (i && j && a[i-1]===b[j-1]) {i--;j--;continue;}
+      if (j && d[i][j]===d[i][j-1]+1) {extra++;j--;continue;}
+      retry.add(owner[i-1]);
+      if (j && d[i][j]===d[i-1][j-1]+1) j--;
+      i--;
+    }
+    const score = Math.round(100*(1-d[n][m]/Math.max(n,m)));
+    return {score,words,retry,extra};
+  }
+
+  const mode = el('recordMode'), label = el('recordStatus'), player = el('recordPlayback');
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recording, url;
+  function showResult(session) {
+    const result = compare(session.target,session.text);
+    if (!result) {
+      label.textContent = session.error || 'Chưa nghe rõ tiếng Hàn. Hãy thử lại.';
+      return;
+    }
+    const {score,words,retry,extra} = result;
+    el('matchScore').textContent = score+'/100';
+    el('heardKo').textContent = session.text;
+    el('matchedKo').replaceChildren(...words.map((word,i) => {
+      const span = document.createElement(retry.has(i)?'mark':'span');
+      span.textContent = word+' ';
+      return span;
+    }));
+    el('feedback').textContent = (retry.size?'Đọc lại phần tô vàng. ':'') +
+      (extra?'Máy nghe thêm '+extra+' ký tự ngoài mẫu.':'') +
+      (score===100?'Khớp toàn bộ câu mẫu. Hãy thử câu tiếp theo.':'');
+    el('result').hidden = false;
+    label.textContent = 'Đã chấm theo lời máy nghe được.';
+    el('recordBtn').textContent = '● Nói lại';
+  }
+  function controls(busy) {
+    el('listenTarget').disabled = el('practiceAnswer').disabled = mode.disabled = el('recordBtn').disabled = el('listenQuestion').disabled =
+      el('listenAnswer').disabled = el('blind').disabled = busy;
+    el('stopRecordBtn').disabled = !busy;
+  }
   function release() {
-    const rec = recording;
+    const s = recording;
     recording = null;
-    if (rec?.recorder?.state === 'recording') rec.recorder.stop();
-    rec?.stream?.getTracks().forEach(t => t.stop());
-    document.querySelectorAll('#sampleBox [data-voice]').forEach(b => b.disabled = !!recording);
-    el('recordBtn').disabled = el('listenQuestion').disabled = el('listenAnswer').disabled = false;
-    el('stopRecordBtn').disabled = true;
+    if (s) {
+      clearTimeout(s.limit);
+      clearTimeout(s.pause);
+      clearTimeout(s.wait);
+      try {s.recognition?.abort();} catch {}
+      if (s.recorder?.state==='recording') s.recorder.stop();
+      s.stream?.getTracks().forEach(t => t.stop());
+    }
+    controls(false);
   }
   function clearRecord() {
     release();
-    const player = el('recordPlayback');
     player.pause();
     player.hidden = true;
     player.removeAttribute('src');
     if (url) URL.revokeObjectURL(url);
     url = null;
-    el('recordStatus').textContent = '';
+    label.textContent = '';
+    el('result').hidden = true;
+    el('heardKo').textContent = '';
+    el('matchedKo').replaceChildren();
+    el('recordBtn').textContent = mode.value==='free'?'● Ghi âm':'● Nói và chấm điểm';
+    el('stopRecordBtn').textContent = mode.value==='free'?'Dừng ghi âm':'Dừng và chấm';
   }
-  el('recordPlayback').onplay = stop;
+  function updateTarget() {
+    el('repeatKo').hidden = mode.value!=='answer' || blind;
+    el('repeatKo').textContent = el('repeatKo').hidden?'':mode.value==='question'?current.ko:current.answer;
+    el('listenTarget').hidden = mode.value==='free';
+    el('scoreNote').hidden = mode.value==='free';
+  }
+  function complete(s) {
+    if (s!==recording || !s.audioDone || !s.speechDone) return;
+    release();
+    if (s.target && !s.error) showResult(s);
+    else label.textContent = s.error || 'Nghe lại và so sánh với mẫu.';
+    if (s.chunks.length) {
+      player.src = url = URL.createObjectURL(new Blob(s.chunks,{type:s.recorder.mimeType}));
+      player.hidden = false;
+    } else label.textContent += ' Không có bản ghi để phát lại.';
+  }
+  function finish(s) {
+    if (s!==recording || s.stopping) return;
+    if (!s.recorder) {clearRecord();return;}
+    s.stopping = true;
+    clearTimeout(s.pause);
+    clearTimeout(s.limit);
+    el('stopRecordBtn').disabled = true;
+    label.textContent = 'Đang xử lý…';
+    if (s.recorder.state==='recording') s.recorder.stop();
+    s.stream.getTracks().forEach(t=>t.stop());
+    if (!s.speechDone) {
+      s.wait = setTimeout(() => {
+        s.speechDone = true;
+        if (!s.text) s.error = 'Chưa nhận được lời đọc. Hãy kiểm tra mạng và thử lại.';
+        complete(s);
+      },5000);
+      try {s.recognition.stop();} catch {}
+    }
+    complete(s);
+  }
+  function recognize(s) {
+    const rec = s.recognition = new Recognition();
+    rec.lang = 'ko-KR';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onstart = () => {
+      if (recording===s && !s.stopping) label.textContent = 'Đang nghe… Hãy đọc câu mẫu.';
+    };
+    rec.onspeechstart = () => clearTimeout(s.pause);
+    rec.onspeechend = () => {
+      if (recording!==s || s.stopping) return;
+      clearTimeout(s.pause);
+      s.pause = setTimeout(() => finish(s),1800);
+    };
+    rec.onresult = event => {
+      if (recording!==s || s.speechDone) return;
+      const results = Array.from(event.results);
+      s.text = results.filter(r=>r.isFinal).map(r=>r[0].transcript).join(' ').trim();
+      if (!s.stopping) {
+        label.textContent = results.map(r=>r[0].transcript).join(' ');
+        clearTimeout(s.pause);
+        if (s.text && results.every(r=>r.isFinal)) s.pause=setTimeout(()=>finish(s),1800);
+      }
+    };
+    rec.onerror = e => {
+      if (recording!==s) return;
+      s.error = ({
+        'not-allowed':'Hãy cho phép trình duyệt sử dụng micro để chấm điểm.',
+        'no-speech':'Chưa nghe thấy lời đọc. Hãy nói gần micro hơn.',
+        'network':'Dịch vụ nhận giọng nói chưa kết nối được. Hãy thử lại hoặc chọn Tự trả lời.',
+        'audio-capture':'Micro chưa sẵn sàng. Hãy thử lại hoặc chọn Tự trả lời.'
+      })[e.error] || 'Chưa nhận diện được tiếng Hàn. Hãy thử lại hoặc chọn Tự trả lời.';
+      s.speechDone = true;
+      finish(s);
+      complete(s);
+    };
+    rec.onend = () => {
+      if (recording!==s) return;
+      s.speechDone = true;
+      finish(s);
+      complete(s);
+    };
+    rec.start();
+  }
+  player.onplay = stop;
+  mode.onchange = () => {stop();clearRecord();updateTarget();};
+  el('listenTarget').onclick = () => play(mode.value==='answer',el('listenTarget'));
   el('recordBtn').onclick = async () => {
     stop();
     clearRecord();
-    const session = recording = {};
-    document.querySelectorAll('#sampleBox [data-voice]').forEach(b => b.disabled = !!recording);
-    el('recordBtn').disabled = el('listenQuestion').disabled = el('listenAnswer').disabled = true;
-    el('stopRecordBtn').disabled = false;
-    const label = el('recordStatus');
+    const target = mode.value==='free'?'':mode.value==='question'?current.ko:current.answer;
+    const s = recording = {target,text:'',chunks:[],speechDone:!target};
+    controls(true);
     label.textContent = 'Đang chờ micro…';
     try {
-      const stream = session.stream = await navigator.mediaDevices.getUserMedia({audio:true});
-      if (session !== recording) return stream.getTracks().forEach(t => t.stop());
-      const recorder = session.recorder = new MediaRecorder(stream);
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      const stream = s.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if (recording!==s) return stream.getTracks().forEach(t=>t.stop());
+      const recorder = s.recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = e => {if (e.data.size) s.chunks.push(e.data);};
       recorder.onstop = () => {
-        if (session !== recording) return;
-        release();
-        if (!chunks.length) {label.textContent = 'Chưa thu được âm thanh.';return;}
-        const player = el('recordPlayback');
-        player.src = url = URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));
-        player.hidden = false;
-        label.textContent = 'Nghe lại và so sánh với mẫu.';
+        if (recording!==s) return;
+        s.audioDone = true;
+        finish(s);
+        complete(s);
       };
       recorder.start();
-      label.textContent = 'Đang ghi âm…';
+      label.textContent = target?'Đang bật nhận diện…':'Đang ghi âm…';
+      s.limit = setTimeout(()=>finish(s),target?60000:180000);
+      if (target) recognize(s);
     } catch {
-      if (session !== recording) return;
+      if (recording!==s) return;
       release();
-      label.textContent = 'Chưa thể ghi âm. Hãy kiểm tra quyền micro và hỗ trợ ghi âm của trình duyệt.';
+      label.textContent = 'Không thể bật micro hoặc nhận diện. Kiểm tra quyền micro và thử lại.';
     }
   };
-  el('stopRecordBtn').onclick = () => {
-    if (recording?.recorder?.state === 'recording') recording.recorder.stop();
-    else if (!recording?.recorder) clearRecord();
-  };
-  window.addEventListener('pagehide', () => {stop(); clearRecord();});
-
+  el('stopRecordBtn').onclick = () => {if (recording) finish(recording);};
+  if (!Recognition) {
+    mode.value = 'free';
+    for (const option of mode.options) option.disabled = option.value!=='free';
+    el('unsupported').hidden = false;
+  }
+  window.addEventListener('pagehide', () => {stop();clearRecord();});
   const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').normalize('NFC');
   function list() {
     const done = visible.filter(q => practiced.has(q.id)).length;
@@ -205,9 +346,8 @@
     el('sampleKo').textContent = q.answer;
     el('sampleVi').textContent = q.meaning;
     el('sampleTip').textContent = q.tip;
-    el('readQuestion').dataset.target = q.ko;
-    el('readQuestion').hidden = blind;
-    el('readAnswer').dataset.target = q.answer;
+    updateTarget();
+    el('practiceAnswer').hidden = !Recognition;
     el('userNotes').value = notes[q.id] || '';
     el('translationBtn').hidden = blind;
     el('blind').setAttribute('aria-pressed',String(blind));
@@ -239,13 +379,17 @@
   document.querySelectorAll('[data-mrlee-job-group]').forEach(b => b.onclick = () => clear(b.dataset.mrleeJobGroup));
   el('clearFilters').onclick = () => clear();
   el('findQuestion').oninput = el('groupSelect').onchange = el('levelSelect').onchange = () => filter();
-  el('blind').onclick = () => { blind = !blind; select(current); };
+  el('blind').onclick = () => { blind = !blind; el('result').hidden = true; select(current); };
   el('translationBtn').onclick = () => reveal(false,el('questionVi').hidden);
   el('sampleBtn').onclick = () => reveal(true,el('sampleBox').hidden);
-  document.querySelectorAll('#sampleBox [data-voice]').forEach(b => b.onclick = () => {
-    stop();
-    el('recordPlayback').pause();
-  });
+  el('practiceAnswer').onclick = () => {
+    if (mode.value!=='answer') {
+      mode.value='answer';
+      mode.onchange();
+    }
+    el('recordBtn').focus();
+    el('recordBtn').scrollIntoView({block:'center'});
+  };
   el('copyAnswer').onclick = () => copyText(current.answer);
   el('markBtn').onclick = () => {
     if (practiced.has(current.id)) practiced.delete(current.id);
