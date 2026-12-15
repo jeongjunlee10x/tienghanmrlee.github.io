@@ -41,7 +41,7 @@ async function jwks() {
   cachedUntil = Date.now() + Math.max(60, age) * 1000;
   return data.keys;
 }
-async function verifyFirebaseUser(request) {
+export async function verifyFirebaseUser(request) {
   const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') || '');
   if (!match || match[1].length > 6000) return null;
   const parts = match[1].split('.');
