@@ -104,3 +104,16 @@ html[data-mrlee-theme="future"] body #practice {
 #practice #mock article p:first-child,#practice #improved{font-weight:700;font-size:18px}
 #practice :is(#d4,#d2,#advanceMock,#reviewAI,#azureSend,#reviewLocal){color:white!important;background:var(--accent-iv)!important}
 @media(max-width:480px){#practice .trial{padding:12px;gap:6px}#practice .trial small{display:none}}
+#practice #dsq,#practice #writePractice{padding:14px 18px;background:var(--paper-iv);border:1px solid var(--edge-iv);border-radius:16px;margin:12px 0}
+#practice #dsq .row{margin:8px 0}
+#practice #dsqSelect{max-width:100%;min-width:0;flex:1 1 240px}
+#practice #dsqStart{background:var(--accent-iv)!important;color:white!important}
+#practice :is(#dsq,#writePractice,#shortModel) small{display:block;font-size:14px;line-height:1.5}
+#practice #writeKo{width:100%;margin:8px 0;box-sizing:border-box}
+#practice #shortKo{font-size:20px;margin:6px 0 12px;overflow-wrap:anywhere}
+#practice #shortModel{margin-top:12px}
+#practice #sampleKo{overflow-wrap:anywhere}
+#practice #historyMock article p:empty{display:none}
+
+#practice #dsq{scroll-margin-top:96px}
+@media(max-width:600px){#practice #dsqStart{width:100%}}
