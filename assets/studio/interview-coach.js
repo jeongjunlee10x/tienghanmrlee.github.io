@@ -4,7 +4,7 @@
   const abilities={coach:false,speech:false};
   let clip, run, speech, voice, pending, spoken, version=0;
   const recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const questions=BANK.filter(q=>q.id.startsWith('study'));
+  const questions=BANK.filter(q=>/^study[0-9]+$/.test(q.id));
   const dialog=$('mock');
   function note(){
     $('mockNote').textContent=(recognition?'Nhận giọng nói có thể gửi âm thanh tới dịch vụ của trình duyệt. ':'Hãy nhập câu trả lời. ')+
@@ -123,7 +123,7 @@
   function turn(q){
     reset();
     run.q=q;
-    $('mockTitle').textContent=run.course+' · Câu '+(run.history.length+1)+' / 5';
+    $('mockTitle').textContent=run.course+' · Câu '+(run.history.length+1)+' / '+run.total;
     $('steps').value=run.history.length+1;
     $('mockKo').textContent=q.ko;
     $('mockVi').textContent=q.vi;
@@ -133,10 +133,18 @@
   }
   function start(course){
     reset();
+    $('historyMock').replaceChildren();
     run={course,history:[],route:course==='D-4'?[1,2,7,8,14,6,4,3,13,16]:[1,5,4,9,10,6,2,16,7,3]};
+    run.paper=BANK.filter(q=>q.exam && q.group===course);
+    run.total=run.paper.length||5;
+    $('steps').max=run.total;
     note();
+    if(run.paper.length){
+      $('reviewAI').hidden=true;
+      $('mockNote').textContent=(recognition?'Trình duyệt có thể gửi âm thanh để nhận giọng nói. ':'')+'Luyện theo đúng thứ tự đề. Dùng thông tin giả định. Đóng phiên sẽ xóa câu trả lời.';
+    }
     if(!dialog.open)dialog.showModal();
-    turn(questions[0]);
+    turn(run.paper[0]||questions[0]);
   }
   $('retryMock').onclick=()=>start(run.course);
   $('exitMock').onclick=()=>dialog.close();
@@ -210,8 +218,8 @@
     if(run.rec){$('mockState').textContent='Hãy dừng nói và kiểm tra phần chữ trước.';return;}
     invalidate();
     const v=version,answer=$('replyKo').value.trim();
-    if(!/[가-힣]{2}/.test(answer)){$('mockState').textContent='Hãy trả lời bằng một câu tiếng Hàn.';return;}
-    const q=run.q,choices=ranked(answer);
+    if(!(run.paper.length ? /[가-힣ㄱ-ㅎ]/ : /[가-힣]{2}/).test(answer)){$('mockState').textContent='Hãy trả lời bằng một câu tiếng Hàn.';return;}
+    const q=run.q,choices=run.paper.length?[run.paper[run.history.length+1]]:ranked(answer);
     let feedback=q.tip,revision=q.answer,next=choices[0];
     if(ai){
       pending=new AbortController();
@@ -231,7 +239,8 @@
     $('reviewType').textContent=ai?'Góp ý AI · Cách diễn đạt đề xuất':'Gợi ý tự luyện · Câu mẫu tham khảo';
     $('reviewText').textContent=feedback;
     $('improved').textContent=revision;
-    $('advanceMock').textContent=run.history.length===4?'Xem tổng kết':'Câu tiếp theo →';
+    $('mockMeaning').textContent=ai?'':q.meaning;
+    $('advanceMock').textContent=run.history.length===run.total-1?'Xem tổng kết':'Câu tiếp theo →';
     $('turnReview').hidden=false;
     $('advanceMock').scrollIntoView({block:'nearest'});
   }
@@ -239,14 +248,15 @@
   $('reviewAI').onclick=()=>review(true);
   $('advanceMock').onclick=()=>{
     run.history.push(run.review);
-    if(run.history.length<5)return turn(run.review.next);
+    if(run.history.length<run.total)return turn(run.review.next);
     reset();
     $('mockTitle').textContent=run.course+' · Tổng kết';
+    $('summaryMock').querySelector('h2').textContent='Hoàn thành '+run.total+' lượt hỏi';
     $('mockTurn').hidden=true;
     $('summaryMock').hidden=false;
     $('historyMock').replaceChildren(...run.history.map((h,i)=>{
       const item=document.createElement('article');
-      for(const text of [(i+1)+'. '+h.q.ko,h.answer,(h.ai?'AI · ':'Gợi ý · ')+h.feedback,h.revision]){
+      for(const text of [(i+1)+'. '+h.q.ko,h.q.vi,h.answer,(h.ai?'AI · ':'Gợi ý · ')+h.feedback,h.revision,h.ai?'':h.q.meaning]){
         const line=document.createElement('p');line.textContent=text;item.append(line);
       }
       return item;

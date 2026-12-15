@@ -331,7 +331,7 @@
   }
   function select(q) {
     stop();
-    if (current !== q) clearRecord();
+    if (current !== q) {clearRecord();el('writeKo').value='';}
     current = q;
     list();
     el('desk').hidden = !q;
@@ -342,7 +342,10 @@
     el('prevBtn').disabled = i===0;
     el('nextBtn').disabled = i===visible.length-1;
     el('questionNumber').textContent = 'Câu '+(i+1)+' / '+visible.length;
-    el('groupBadge').textContent = q.group;
+    el('groupBadge').textContent = q.group+(q.number?' · '+q.number:'');
+    el('shortModel').hidden = !q.short;
+    el('shortKo').textContent = q.short || '';
+    el('writePractice').hidden = !q.writing;
     el('difficulty').textContent = q.level;
     el('questionKo').textContent = blind ? '먼저 들어 보세요.' : q.ko;
     el('questionVi').textContent = q.vi;
@@ -361,6 +364,10 @@
   function filter(reset=false) {
     const term = fold(el('findQuestion').value.trim());
     const group = el('groupSelect').value, level = el('levelSelect').value;
+    const menu = el('dsqSelect');
+    menu.value = group.startsWith('ĐSQ') ? group : 'all';
+    const paper = group.match(/^ĐSQ · Đề ([1-7])$/);
+    el('dsqStart').textContent = 'Thi thử đề '+(paper?.[1] || '1');
     visible = pool.filter(q => (group==='all'||group===q.group) && (level==='all'||level===q.level)
       && fold([q.ko,q.vi,q.group].join(' ')).includes(term));
     select(!reset && visible.includes(current) ? current : visible[0]);
@@ -372,6 +379,7 @@
     filter(true);
   }
   function track(id) {
+    el('dsq').hidden = id!=='study';
     pool = BANK.filter(q => q.id.startsWith(id));
     document.querySelectorAll('[data-track]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.track===id)));
     el('phong-van-xin-viec').hidden = id!=='job';
@@ -425,6 +433,17 @@
     stop();
     player.pause();
     document.dispatchEvent(new CustomEvent('mrlee-trial',{detail:id==='d4'?'D-4':'D-2'}));
+  };
+  el('dsqSelect').onchange = e => {
+    clear(e.target.value);
+    if(current && matchMedia('(max-width:1000px)').matches) el('dsq').scrollIntoView({block:'start'});
+  };
+  el('dsqStart').onclick = () => {
+    if(recording){notify('Hãy dừng ghi âm trước khi thi thử.');return;}
+    stop();
+    player.pause();
+    const paper=el('dsqSelect').value.match(/^ĐSQ · Đề ([1-7])$/);
+    document.dispatchEvent(new CustomEvent('mrlee-trial',{detail:'ĐSQ · Đề '+(paper?.[1] || '1')}));
   };
   track(location.hash==='#phong-van-xin-viec'?'job':'study');
 })();
