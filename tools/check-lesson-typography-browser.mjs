@@ -117,10 +117,17 @@ try{
     const face=deck.locator('.leeFace');
     const height=(await face.boundingBox()).height;
     await face.click();
+    const rotation=await face.locator('.studyTurn').evaluate(el=>{
+     const css=getComputedStyle(el);
+     return [css.transitionDuration,css.transformStyle,css.transitionProperty];
+    });
+    assert.deepEqual(rotation,['1s','preserve-3d','transform'],'Rotate the entire flashcard in one second');
+    await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.studyTurn')).transform).m11<-.999);
     assert(await next.isEnabled(),'Reveal must allow confirmation');
     assert.equal(await face.locator('.studyBack').getAttribute('aria-hidden'),'false');
     assert.equal((await face.boundingBox()).height,height,'Flip must keep controls stationary');
     await face.press('Space');
+    await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.studyTurn')).transform).m11>.999);
     assert(await next.isDisabled(),'Hiding a new word must restore the lock');
     assert.equal(await face.locator('.studyFront').getAttribute('aria-hidden'),'false');
    }
