@@ -179,3 +179,93 @@ html body #lessonVocab .leeDeck .leeRow button.leeMotion[aria-pressed=true]{
  :is(.leeTopics,#workChoices)>button:nth-child(4){animation-delay:120ms}
 }
 @keyframes leeSectionMark{from{transform:scaleX(.1);opacity:.2}to{transform:scaleX(1);opacity:1}}
+
+/* Keep button geometry stable. The named layer takes priority over older
+   per-page !important shadows without replacing semantic background colors. */
+@layer mrleeControls {
+ html:is([data-mrlee-v3-scope=site],[data-mrlee-v3-scope=admin]){
+  --key-edge:rgba(14,79,68,.17);
+  --key-glint:rgba(255,255,255,.58);
+  --key-base:rgba(13,67,62,.12);
+  --key-ambient:rgba(15,54,52,.09);
+  --key-accent:#087960;
+  --key-halo:rgba(7,132,101,.15);
+  --key-focus:#005949;
+ }
+ html[data-mrlee-theme=future],html[data-mrlee-home-mode=future]{
+  --key-edge:rgba(146,202,255,.24);
+  --key-glint:rgba(232,253,255,.20);
+  --key-base:rgba(1,12,37,.39);
+  --key-ambient:rgba(0,6,24,.31);
+  --key-accent:#66e9ce;
+  --key-halo:rgba(69,212,205,.19);
+  --key-focus:#86ffe3;
+ }
+ html:is([data-mrlee-v3-scope=site],[data-mrlee-v3-scope=admin]) body :where(
+  .mr27-actions a,.mr27-shortcuts a,.mr27-tile,.mr27-item,.mrlee-v4-card,
+  .mr-new-card,.mr-new-btn,.mr-checkpoint,.mrlee-next-button,.mrlee-quick-card,
+  .mrlee27-student-links a,.v24-pro-shortcuts a,.ts-v15-shortcuts a,.studio-paths a,
+  .shortcuts .shortcut,.topik-destinations a,.lesson-link,.course-card,.level-card,
+  .mrlee-six-level,.mrlee-auth2-btn,.top-cta,.hero-cta,.hero-map,.book-open,
+  .tv-btn,.v10-btn,.ts-btn,.btn,.btn-primary,.pro-primary,.v21-submit,
+  .roomNav a,#syntax a,.leeRow button,.leeTopics button,[data-choice],
+  #workChoices button,#workList button,#workGame button,.flash-controls button,
+  .mr-v5-actions button,.mr-v5-audio-group button,#topics a.topic,
+  button[type=submit],input[type=submit],a[data-scene],button[data-scene]
+ ):not(.leeFace,#revealFlash,[hidden]){
+  --rim:var(--key-edge);
+  --lift:0 2px 3px var(--key-base),0 5px 12px var(--key-ambient);
+  --finish:inset 0 1px 0 var(--key-glint),inset 0 -2px 0 var(--key-base);
+  --ring:0 0 0 0 var(--key-halo);
+  &:not(.right,.wrong,.correct,.incorrect,[aria-invalid=true]){border-color:var(--rim)!important;}
+  box-shadow:inset 0 0 0 1px var(--rim),var(--finish),var(--lift),var(--ring)!important;
+  text-shadow:none!important;
+  &:where(.primary,.btn-primary,.top-cta,.hero-cta,.leeNext,.v21-submit,button[type=submit],.mr27-actions a:first-child){
+   --rim:rgba(5,100,78,.30);
+   --lift:0 2px 3px var(--key-base),0 6px 14px var(--key-halo);
+  }
+  &:is([aria-current]:not([aria-current=false]),[aria-pressed=true],[aria-selected=true],.active){
+   --rim:var(--key-accent);
+   --ring:0 0 0 2px var(--key-halo);
+   --lift:0 2px 5px var(--key-ambient);
+  }
+  &:is(:disabled,[aria-disabled=true]){
+   --finish:inset 0 1px 0 transparent;
+   --lift:0 0 0 transparent;
+   --rim:var(--key-base);
+   --ring:0 0 0 transparent;
+   cursor:not-allowed!important;
+  }
+  @media(prefers-reduced-motion:no-preference){
+   transition:box-shadow .2s ease,border-color .16s ease,translate .18s var(--action-ease),background-color .16s,color .16s,transform .18s var(--action-ease),scale .12s ease-out!important;
+  }
+  &:is(.mr27-actions a,.mr27-tile,.mr-new-card,.leeRow button,.roomNav a,#syntax a){
+   transform:none!important;
+   translate:0 0!important;
+  }
+  @media(hover:hover) and (pointer:fine){
+   &:not(:disabled,[aria-disabled=true]):hover{
+    @media(prefers-reduced-motion:no-preference){
+     &:is(.mr27-actions a,.mr27-tile,.mr-new-card,.leeRow button,.roomNav a,#syntax a){translate:0 -2px!important}
+    }
+    --rim:var(--key-accent);
+    --lift:0 3px 5px var(--key-base),0 9px 19px var(--key-ambient);
+    --ring:0 0 0 3px var(--key-halo);
+   }
+  }
+  &:not(:disabled,[aria-disabled=true]):active{
+   @media(prefers-reduced-motion:no-preference){
+    &:is(.mr27-actions a,.mr27-tile,.mr-new-card,.leeRow button,.roomNav a,#syntax a){translate:0 1px!important}
+   }
+   --finish:inset 0 2px 4px var(--key-base);
+   --lift:0 1px 2px var(--key-ambient);
+   --ring:0 0 0 1px var(--key-halo);
+   transition-duration:70ms!important;
+  }
+  &:focus-visible{
+   outline:3px solid var(--key-focus)!important;
+   outline-offset:3px!important;
+   --ring:0 0 0 3px #fff;
+  }
+ }
+}
