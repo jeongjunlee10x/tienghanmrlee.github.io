@@ -6184,10 +6184,17 @@ let review=null;
  }
  ask();
  }
+ const motionKey='mrlee.flashcard.motion.v1';
+ let rotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ try{
+   const pref=localStorage.getItem(motionKey);
+   if(pref!==null)rotate=pref==='on';
+ }catch{}
+ const motionLabel=()=>rotate?'Lật 3D · 1 giây':'Bật lật 3D · 1 giây';
  function draw(){
  const [ko,vi]=cards[i];
  hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
- box.innerHTML=`<div class="leeDeck" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
+ box.innerHTML=`<div class="leeDeck" data-turn="${rotate}" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><button type="button" class="leeMotion" data-act="motion" aria-label="Lật thẻ 3D trong một giây" aria-pressed="${rotate}">${motionLabel()}</button><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${n}" aria-label="Số từ đã thuộc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
  <span class="studyTurn">
@@ -6210,6 +6217,14 @@ let review=null;
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act;
+ if(a==='motion'){
+   rotate=!rotate;
+   b.closest('.leeDeck').dataset.turn=String(rotate);
+   b.setAttribute('aria-pressed',String(rotate));
+   b.textContent=motionLabel();
+   try{localStorage.setItem(motionKey,rotate?'on':'off')}catch{}
+   return;
+ }
  if(a==='listen'){
  const status=box.querySelector('[role=status]');
  if(!window.speechSynthesis){status.textContent='Trình duyệt chưa hỗ trợ đọc tiếng Hàn.';return}
