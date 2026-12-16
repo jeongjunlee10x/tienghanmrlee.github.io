@@ -144,3 +144,38 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
   max-width:min(24vw,90px)!important;max-height:60px!important;object-fit:contain;
  }
 }
+
+/* Only a deliberate learner preference overrides the device motion setting. */
+html body #lessonVocab .leeDeck[data-turn=true] button.leeFace .studyTurn{
+ transition:transform 1s cubic-bezier(.42,0,.58,1)!important;
+}
+html body #lessonVocab .leeDeck[data-turn=false] button.leeFace .studyTurn{
+ transition:none!important;
+}
+html body #lessonVocab .leeDeck .leeRow button.leeMotion{
+ display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:0;
+ font:inherit;font-size:clamp(12px,1.1vw,14px);line-height:1.2;padding:6px 10px;
+ border:1px solid #448978;border-radius:20px;background:#f5fffb;color:#135545;
+}
+html body #lessonVocab .leeDeck .leeRow button.leeMotion[aria-pressed=true]{
+ background:#075d4e;color:#fff;border-color:#278873;
+}
+@media(max-width:480px){
+ #lessonVocab .leeDeck .leeRow:has(.leeMotion){gap:4px;font-size:12px}
+ html body #lessonVocab .leeDeck .leeRow button.leeMotion{padding:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .roomNav a,#syntax a{position:relative}
+ :is(.roomNav,#syntax) a[aria-current]::after{
+  content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;
+  background:currentColor;border-radius:3px;animation:leeSectionMark .36s var(--action-ease);
+ }
+ #lessonVocab .topicPicker[open] .leeTopics button:not(:disabled),
+ #lessonVocab .leeDeck [data-choice],#workChoices [data-answer]{
+  animation:studyArrive .22s var(--action-ease) backwards;
+ }
+ :is(.leeTopics,#workChoices)>button:nth-child(2){animation-delay:40ms}
+ :is(.leeTopics,#workChoices)>button:nth-child(3){animation-delay:80ms}
+ :is(.leeTopics,#workChoices)>button:nth-child(4){animation-delay:120ms}
+}
+@keyframes leeSectionMark{from{transform:scaleX(.1);opacity:.2}to{transform:scaleX(1);opacity:1}}

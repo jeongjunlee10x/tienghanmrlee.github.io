@@ -115,6 +115,15 @@ try{
    if(await deck.locator('progress').evaluate(el=>el.value===0)){
     assert(await next.isDisabled(),'Unseen word must be locked');
     const face=deck.locator('.leeFace');
+    if(c.cap===1 && size==='mobile'){
+     const toggle=deck.locator('.leeMotion');
+     await page.emulateMedia({reducedMotion:'reduce'});
+     await toggle.click();
+     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+     assert.equal(await face.locator('.studyTurn').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+     await toggle.click();
+     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+    }
     const height=(await face.boundingBox()).height;
     await face.click();
     const rotation=await face.locator('.studyTurn').evaluate(el=>{
@@ -128,6 +137,7 @@ try{
     assert.equal((await face.boundingBox()).height,height,'Flip must keep controls stationary');
     await face.press('Space');
     await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('.studyTurn')).transform).m11>.999);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     assert(await next.isDisabled(),'Hiding a new word must restore the lock');
     assert.equal(await face.locator('.studyFront').getAttribute('aria-hidden'),'false');
    }

@@ -44,6 +44,13 @@ try{
      await page.locator(test.box).waitFor({state:'visible',timeout:30000});
      if(test.kind==='lessons'){
       await page.waitForFunction(()=>document.querySelectorAll('#lessonGrid .mr-new-card').length===15,null,{timeout:30000});
+      // The first three tiles enter at different times. Measure settled rows.
+      await page.waitForFunction(()=>document.querySelectorAll('#lessonGrid .nav-lesson-art').length===15);
+      await page.locator('#lessonGrid').evaluate(async grid=>{
+       await document.fonts.ready;
+       await Promise.allSettled(grid.getAnimations({subtree:true})
+        .filter(a=>a.animationName==='studyArrive').map(a=>a.finished));
+      });
       const first=await page.evaluate(()=>{
        const node=document.querySelector('#lessonGrid .mr-new-card');
        const nav=document.querySelector('.site-top');
@@ -63,7 +70,6 @@ try{
       assert(first.firstTop-first.navBottom<(width>=1000?280:450),'Lesson list is not first on screen '+JSON.stringify(first));
       assert.equal(first.columns,width>620?3:2,'Unexpected '+size+' grid columns');
       assert.equal(new Set(first.rows).size,width>620?5:10,'Each checkpoint must follow three lessons');
-      await page.waitForFunction(()=>document.querySelectorAll('#lessonGrid .nav-lesson-art').length===15);
       assert.equal(new Set(first.routes).size,15,'Duplicate lesson routes');
       assert(first.routes.every((u,i)=>u==='bai-tu-vung.html?cap=1&bai='+(i+1)),
        'Missing ordered native lesson routes '+JSON.stringify(first.routes));
