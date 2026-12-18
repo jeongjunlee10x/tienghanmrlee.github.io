@@ -1,3 +1,16 @@
+import {PNG} from 'pngjs';
+// Sample horizontal texture above the captions. A flat colour or vertical gradient fails.
+function photoVisible(png,rect,label){
+  let changes=0, samples=0;
+  for(let y=Math.ceil(rect.y+rect.height*.10);y<rect.y+rect.height*.32;y+=2){
+    for(let x=Math.ceil(rect.x+rect.width*.12);x<rect.x+rect.width*.88-6;x+=3){
+      const k=(png.width*y+x)*4;
+      if([0,1,2].some(c=>Math.abs(png.data[k+c]-png.data[k+24+c])>6))changes++;
+      samples++;
+    }
+  }
+  assert(changes/samples>.025,label+' missing image texture: '+changes+'/'+samples);
+}
 import {chromium} from 'playwright-core';
 import {readFileSync,statSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -30,18 +43,21 @@ try{
    await page.waitForSelector('#lessonGrid a.mr-new-card',{timeout:10000});
    for(const width of [1440,390]){
      await page.setViewportSize({width,height:900});
+     await page.locator('#lessonGrid .lesson-crop img').evaluateAll(images=>Promise.all(images.map(im=>im.decode())));
+     await page.evaluate(()=>document.fonts.ready);
+     const png=PNG.sync.read(await page.screenshot({fullPage:true,animations:'disabled'}));
      const cards=await page.locator('#lessonGrid a.mr-new-card').evaluateAll(items=>items.map(a=>{
        const pic=a.querySelector('i.nav-lesson-art');
-       const rect=a.getBoundingClientRect(),p=pic.getBoundingClientRect(),css=getComputedStyle(pic,'::before');
-       return {id:a.dataset.scene,src:css.backgroundImage,xy:css.backgroundPosition,fit:Math.abs(p.x-rect.x)<1&&Math.abs(p.y-rect.y)<1&&Math.abs(p.width-rect.width)<1&&Math.abs(p.height-rect.height)<1&&parseFloat(css.width)>=rect.width-.5&&parseFloat(css.height)>=rect.height-.5&&a.scrollWidth<=a.clientWidth+1};
+       const rect=a.getBoundingClientRect(),p=pic.getBoundingClientRect(),css=getComputedStyle(pic.querySelector('.lesson-crop')),img=pic.querySelector('img');
+       return {id:a.dataset.scene,rect:{x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height},src:img.currentSrc,xy:img.style.left+' '+img.style.top,fit:Math.abs(p.x-rect.x)<1&&Math.abs(p.y-rect.y)<1&&Math.abs(p.width-rect.width)<1&&Math.abs(p.height-rect.height)<1&&parseFloat(css.width)>=rect.width-.5&&parseFloat(css.height)>=rect.height-.5&&a.scrollWidth<=a.clientWidth+1};
      }));
      assert.equal(cards.length,15);
+     for(const card of cards)photoVisible(png,card.rect,card.id+' '+width);
      assert.equal(new Set(cards.map(c=>c.xy)).size,15);
      for(const [index,c] of cards.entries())assert(c.id==='lesson-'+cap+'-'+(index+1)&&c.src.includes('level-'+cap+'.webp')&&c.fit,JSON.stringify(c));
    }
-   await page.evaluate(async level=>{const img=new Image();img.src='assets/v306/images/nav/level-'+level+'.webp';await img.decode()},cap);
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-local2');
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-photo3');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -58,6 +74,10 @@ try{
  console.log('516 vocabulary recordings matched exactly');
  await go('bai-tu-vung.html?cap=1&bai=1');
  await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
+ const face=page.locator('.studyFront').first();
+ await face.locator('img').evaluate(img=>img.decode());
+ const shot=PNG.sync.read(await face.screenshot({animations:'disabled'}));
+ photoVisible(shot,{x:0,y:0,width:shot.width,height:shot.height},'Flashcard');
  await page.locator('[data-act=listen]').click({timeout:7000});
  await page.waitForFunction(()=>document.querySelector('.leeDeck [role=status]')?.textContent.includes('Đang phát MP3'),null,{timeout:7000});
  await go('bai-nghe-noi.html?cap=1&bai=1');

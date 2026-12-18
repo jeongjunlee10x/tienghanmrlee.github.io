@@ -662,7 +662,7 @@ function listLessons(){
     const mark=u.number/3;
     const checkpoint=cap===1&&Number.isInteger(mark)?'<a class="mr-checkpoint" href="moc-kiem-tra.html?moc='+mark+'"><strong>Mốc kiểm tra '+mark+' · Bài '+(u.number-2)+'–'+u.number+'</strong><span>Nghe · Đọc · Dịch · Viết</span><b>Vào ôn tập →</b></a>':'';
     const pos=u.number-1;
-    const cover=`<i class="nav-lesson-art" aria-hidden="true" style="--photo:url('assets/v306/images/nav/level-${cap}.webp');--xy:${pos%5*25}% ${Math.floor(pos/5)*50}%"></i>`;
+    const cover=`<i class="nav-lesson-art" aria-hidden="true"><b class="lesson-crop"><img src="assets/v306/images/nav/level-${cap}.webp" alt="" decoding="async" style="left:-${pos%5*100}%;top:-${Math.floor(pos/5)*100}%"></b></i>`;
     return `<a class="mr-new-card" data-no-tts data-scene="lesson-${cap}-${u.number}" href="bai-tu-vung.html?cap=${cap}&bai=${u.number}">${cover}<strong>Bài ${u.number}: ${esc(u.title)}</strong>${u.ko && u.ko!==u.title?'<span lang="ko">'+esc(u.ko)+'</span>':''}<span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
   }).join('');
 }
