@@ -16,6 +16,7 @@ try{
  await page.route('**/*',route=>{
    const url=route.request().url();
    if(!url.startsWith(origin))return route.abort();
+   if(url===origin+'auth-guard.js')return route.fulfill({contentType:'application/javascript',body:"document.documentElement.dataset.mrleeAuth='verified'"});
    if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
      return route.fulfill({contentType:'application/javascript',body:''});
    return route.continue();
@@ -36,6 +37,7 @@ try{
      assert.equal(new Set(cards.map(c=>c.xy)).size,15);
      for(const [index,c] of cards.entries())assert(c.id==='lesson-'+cap+'-'+(index+1)&&c.src.includes('level-'+cap+'.webp')&&c.fit,JSON.stringify(c));
    }
+   await page.evaluate(async level=>{const img=new Image();img.src='assets/v306/images/nav/level-'+level+'.webp';await img.decode()},cap);
    const files=await page.evaluate(async level=>{
      const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-local1');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)).map(x=>x.audio));
@@ -43,6 +45,10 @@ try{
    for(const row of files){assert.equal(row.length,10);row.forEach(mp3)}
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
+ await go('bai-tu-vung.html?cap=1&bai=1');
+ await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
+ await page.locator('[data-act=listen]').click({timeout:7000});
+ await page.waitForFunction(()=>document.querySelector('.leeDeck [role=status]')?.textContent.includes('Đang phát MP3'),null,{timeout:7000});
  await go('bai-nghe-noi.html?cap=1&bai=1');
  await page.locator('.lee-listen [data-start]').click({timeout:7000});
  await page.waitForFunction(()=>document.querySelector('.mr-v5-audio-main')?.currentTime>0,null,{timeout:8000});
