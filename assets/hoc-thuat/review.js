@@ -28,7 +28,9 @@
    html+='<section class="aca-panel"><h2>Dịch sang tiếng Hàn</h2>';
    for(const i of [0,2])html+='<label>'+safe(unit.translate[i])+'<textarea lang="ko" rows="2"></textarea></label><details><summary>Đối chiếu một cách dịch</summary><p lang="ko">'+safe(unit.translate[i+1])+'</p></details>';
    html+='<h2>Viết 5–7 câu</h2><p>'+safe(unit.writing)+'</p><textarea aria-label="Đoạn viết tiếng Hàn" lang="ko" rows="6"></textarea><p>Tự kiểm tra số câu, trợ từ, đuôi câu và cách nối ý. Dùng ít nhất hai cấu trúc trong mốc. Hãy sao chép bài viết trước khi rời trang để gửi giáo viên nhận xét.</p></section>';
-   host.innerHTML=html;
+   host.innerHTML='<section class="lee-listen"><div><strong>Nghe cả mốc '+mark+'</strong><span>3 câu · nghỉ 3 giây giữa các câu</span></div><audio controls preload="none" aria-label="Nghe cả mốc '+mark+'" src="MRLEE_PRO_AUDIO/review/sc1-'+mark+'.mp3"></audio></section>'+html;
+   for(const a of host.querySelectorAll('audio'))a.defaultPlaybackRate=a.playbackRate=.85;
+
    const form=document.getElementById('practice'),result=document.getElementById('result');
    function clear(){
     result.replaceChildren();

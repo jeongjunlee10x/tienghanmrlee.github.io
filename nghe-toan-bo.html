@@ -43,6 +43,7 @@ audio{width:100%;max-width:560px}
 <!-- MRLEE_DUAL_UI_V1 --><script>try{document.documentElement.dataset.mrleeTheme=localStorage.getItem('MRLEE.THEME.V1')==='future'?'future':'fresh'}catch(e){document.documentElement.dataset.mrleeTheme='fresh'}</script><link rel="stylesheet" href="assets/mrlee-dual-ui/theme.css?v=20261024-1"><script defer src="assets/mrlee-dual-ui/theme.js?v=20261029-entry1"></script>
 <link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1">
 <script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261122-ui-v3" data-mrlee-v3-runtime="1"></script>
+<link rel="stylesheet" href="assets/studio/listen.css?v=1"><script defer src="assets/studio/listen.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -59,14 +60,7 @@ audio{width:100%;max-width:560px}
 <label>Tìm kiếm
 <input id="search" placeholder="Nhập từ hoặc câu tiếng Hàn">
 </label>
-<label>Tốc độ
-<select id="speed">
-<option value="0.75">0,75×</option>
-<option value="1" selected>1×</option>
-<option value="1.25">1,25×</option>
-<option value="1.5">1,5×</option>
-</select>
-</label>
+
 </div>
 <p id="status" role="status">Đang tải danh mục…</p>
 <div id="results"></div>
@@ -116,6 +110,7 @@ function folders(){
  s.value=folder;
 }
 function render(){
+ window.LeeListen.cancel();
  const term=$('search').value.trim().toLowerCase();
  const rows=items.filter(r=>
   r.file.startsWith(group+'/') &&
@@ -133,7 +128,7 @@ function render(){
   const audio=el('audio');
   audio.controls=true;
   audio.preload='none';
-  audio.playbackRate=Number($('speed').value);
+  audio.setAttribute('aria-label','Nghe '+r.text);
   audio.src='MRLEE_AUDIO/'+r.file.split('/').map(encodeURIComponent).join('/');
   audio.addEventListener('play',()=>{
    document.querySelectorAll('audio').forEach(a=>{
@@ -145,6 +140,7 @@ function render(){
   });
   card.append(audio);p.append(card);
  }
+ window.LeeListen.mount(p,'audio');
  const pager=$('pager');pager.replaceChildren();
  for(const [name,d] of [['← Trước',-1],['Tiếp →',1]]){
   const b=el('button',name);
@@ -155,19 +151,14 @@ function render(){
 }
 $('search').oninput=()=>{page=0;render()};
 $('folder').onchange=e=>{folder=e.target.value;page=0;render()};
-$('speed').onchange=()=>{
- document.querySelectorAll('audio').forEach(a=>{
-  a.playbackRate=Number($('speed').value);
- });
-};
 nav();
-fetch('MRLEE_AUDIO/catalog.json')
+window.addEventListener('DOMContentLoaded',()=>fetch('MRLEE_AUDIO/catalog.json')
 .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
 .then(data=>{
  if(!Array.isArray(data))throw Error('Danh mục không hợp lệ');
- items=data;folders();render();
+ items=data.filter(row=>window.LeeListen.safe('MRLEE_AUDIO/'+row.file));window.LeeListen.setCatalog(items);folders();render();
 })
-.catch(e=>$('status').textContent='Lỗi danh mục: '+e.message);
+.catch(e=>$('status').textContent='Lỗi danh mục: '+e.message));
 })();
 </script>
 <script type="module" src="auth-guard.js"></script>

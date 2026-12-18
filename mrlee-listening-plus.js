@@ -1,6 +1,4 @@
-/* Listening Plus 2026: shared playback controls & browser-based Korean pronunciation.
- * Speech synthesis is PRACTICE ONLY. It never counts as playing official MP3 exam audio.
- */
+/* MR LEE local MP3 controls */
 (()=>{'use strict';if(window.MRLEE_AUDIO_PLUS)return;
  let rate=1,speaking=false;
  try{const v=Number(localStorage.getItem('mrlee-audio-rate'));if([.5,.7,.75,.85,1,1.15,1.25,1.5].includes(v))rate=v}catch{}
@@ -8,11 +6,18 @@
  // Speaker markers are control metadata, never words to pronounce.
  // Preserve ordinary occurrences of 남자/여자 unless followed by a role colon.
  const cleanSpokenText=raw=>String(raw||'').replace(/(^|\s)(?:남자|여자|남성|여성)\s*[:：]\s*/gu,'$1').replace(/\s+/g,' ').trim();
- function speak(raw){const text=cleanSpokenText(raw).slice(0,600);if(!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance){alert('Trình duyệt không hỗ trợ đọc giọng Hàn. Hãy dùng Chrome hoặc Edge.');return false}
-  speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(text);utter.lang='ko-KR';utter.rate=rate;utter.pitch=1;
-  const voices=speechSynthesis.getVoices(),korean=voices.find(v=>v.lang?.toLowerCase()==='ko-kr')||voices.find(v=>v.lang?.startsWith('ko'));if(korean)utter.voice=korean;
-  utter.onerror=()=>{speaking=false};utter.onend=()=>{speaking=false};speaking=true;speechSynthesis.speak(utter);return true}
- function stop(){try{speechSynthesis.cancel()}catch{}speaking=false}
+ let loadAudio;
+ function speak(raw){
+  const text=cleanSpokenText(raw);
+  if(!text)return false;
+  speaking=true;
+  if(window.LeeListen)window.LeeListen.say(text,null,rate);
+  else (loadAudio ||= import('./assets/studio/listen.js?v=3')).then(()=>{
+    if(speaking)window.LeeListen.say(text,null,rate);
+  }).catch(()=>{loadAudio=null;alert('Không tải được trình phát MP3.')});
+  return true;
+ }
+ function stop(){window.LeeListen?.cancel();speaking=false}
  window.MRLEE_AUDIO_PLUS={speak,stop,getRate:()=>rate,cleanSpokenText};
  function enhanceAudio(root=document){const audios=root.querySelectorAll?root.querySelectorAll('audio[controls]'):[];
   for(const audio of audios){if(audio.closest('[data-no-audio-plus]')||audio.dataset.mlAudioUpgraded)continue;audio.dataset.mlAudioUpgraded='1';if(!audio.hasAttribute('preload'))audio.preload='none';audio.setAttribute('playsinline','');
@@ -32,7 +37,7 @@
  }
  function enhanceKorean(root=document){if(!root.querySelectorAll)return;let count=0;
   for(const n of root.querySelectorAll('[lang="ko"]')){if(++count>240)break;
-    if(n.dataset.mlSpeakUpgraded||!['P','TD','H2','H3','SPAN','DIV'].includes(n.tagName)||n.querySelector('button,audio,input,textarea')||n.closest('.question,.exam,.tv-question,.quiz-form,.options,.ml-ai-result,.mrlee-word-actions,.mrlee-voice-modal,[data-no-tts]'))continue;
+    if(n.dataset.mlSpeakUpgraded||!['P','TD','H2','H3','SPAN','DIV'].includes(n.tagName)||n.querySelector('button,audio,input,textarea')||n.closest('#mrleeLessonDirectory,.question,.exam,.tv-question,.quiz-form,.options,.ml-ai-result,.mrlee-word-actions,.mrlee-voice-modal,[data-no-tts]'))continue;
     const val=(n.textContent||'').replace(/\s+/g,' ').trim();if(val.length<2||val.length>230||!/[\uac00-\ud7af]/.test(val))continue;
     // Existing page-specific audio/practice controls take priority.
     if(n.nextElementSibling?.matches('.mrlee-word-actions,.mini-actions,.mrlee-interview-mic'))continue;
