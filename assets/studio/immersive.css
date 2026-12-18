@@ -65,3 +65,6 @@ html body #mrleeLessonDirectory #lessonGrid a.mr-new-card[data-scene] > em{color
 html body #mrleeLessonDirectory #lessonGrid .nav-lesson-art .lesson-crop.legacy-photo > img{
  width:500%!important;height:300%!important;object-fit:fill!important;
 }
+
+/* Frame the skyline above the text. */
+html body #mrleeLessonDirectory #lessonGrid [data-scene="lesson-2-13"] .nav-lesson-art .lesson-crop:not(.legacy-photo) > img{object-position:center bottom!important}

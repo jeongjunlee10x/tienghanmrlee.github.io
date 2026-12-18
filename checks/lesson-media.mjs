@@ -1,8 +1,8 @@
 import {PNG} from 'pngjs';
-// Sample horizontal texture above the captions. A flat colour or vertical gradient fails.
+// Sample horizontal texture with captions temporarily hidden, including the horizon under open skies. A flat colour or vertical gradient fails.
 function photoVisible(png,rect,label){
   let changes=0, samples=0;
-  for(let y=Math.ceil(rect.y+rect.height*.10);y<rect.y+rect.height*.32;y+=2){
+  for(let y=Math.ceil(rect.y+rect.height*.10);y<rect.y+rect.height*.68;y+=2){
     for(let x=Math.ceil(rect.x+rect.width*.12);x<rect.x+rect.width*.88-6;x+=3){
       const k=(png.width*y+x)*4;
       if([0,1,2].some(c=>Math.abs(png.data[k+c]-png.data[k+24+c])>6))changes++;
@@ -51,7 +51,7 @@ try{
        window.scrollTo({top:0,behavior:'instant'});
      });
      await page.evaluate(()=>document.fonts.ready);
-     const png=PNG.sync.read(await page.screenshot({fullPage:true,animations:'disabled'}));
+     const png=PNG.sync.read(await page.screenshot({fullPage:true,animations:'disabled',style:'#lessonGrid .mr-new-card > :is(strong,span,em){visibility:hidden!important}'}));
      const cards=await page.locator('#lessonGrid a.mr-new-card').evaluateAll(items=>items.map(a=>{
        const pic=a.querySelector('i.nav-lesson-art');
        const rect=a.getBoundingClientRect(),p=pic.getBoundingClientRect(),css=getComputedStyle(pic.querySelector('.lesson-crop')),img=pic.querySelector('img');
