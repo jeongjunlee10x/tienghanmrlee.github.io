@@ -1,4 +1,4 @@
-/* Each course sheet contains 5 x 3 square photos. Clip one square before zooming. */
+/* Full-resolution lesson photos. Keep the 5 × 3 crop only for fallback. */
 html body #mrleeLessonDirectory #lessonGrid > a.mr-new-card[data-scene]{
  position:relative!important;isolation:isolate;overflow:hidden!important;
  min-height:clamp(265px,19vw,350px)!important;justify-content:flex-end!important;
@@ -14,13 +14,13 @@ html body #mrleeLessonDirectory #lessonGrid a.mr-new-card[data-scene] > i.nav-le
 }
 #mrleeLessonDirectory #lessonGrid .nav-lesson-art > .lesson-crop{
  display:block;position:absolute;left:50%;top:42%;width:100%;height:100%;overflow:hidden;
- width:max(100cqw,100cqh);height:max(100cqw,100cqh);
- transform:translate(-50%,-42%) scale(1.025);transition:transform .5s ease;
+
+ transform:translate(-50%,-42%) scale(1);transition:transform .5s ease;
 }
 html body #mrleeLessonDirectory #lessonGrid .nav-lesson-art .lesson-crop > img{
- display:block!important;position:absolute!important;width:500%!important;height:300%!important;
+ display:block!important;position:absolute!important;width:100%!important;height:100%!important;object-position:50% 34%!important;
  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
- margin:0!important;padding:0!important;object-fit:fill!important;border:0!important;border-radius:0!important;
+ margin:0!important;padding:0!important;object-fit:cover!important;border:0!important;border-radius:0!important;
  transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:none;
 }
 html body #mrleeLessonDirectory #lessonGrid a.mr-new-card[data-scene]::after{
@@ -58,3 +58,10 @@ html body #mrleeLessonDirectory #lessonGrid a.mr-new-card[data-scene] > em{color
  content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#021626d9 88%);z-index:1;
 }
 #mrleeLessonDirectory #lessonVocab .leeDeck .studyFront:has(.leeScene) :is(strong,small){position:relative;z-index:2;align-self:center!important;color:white!important;text-shadow:0 2px 9px #000}
+
+#mrleeLessonDirectory #lessonGrid .nav-lesson-art > .lesson-crop.legacy-photo{
+ width:max(100cqw,100cqh);height:max(100cqw,100cqh);
+}
+html body #mrleeLessonDirectory #lessonGrid .nav-lesson-art .lesson-crop.legacy-photo > img{
+ width:500%!important;height:300%!important;object-fit:fill!important;
+}
