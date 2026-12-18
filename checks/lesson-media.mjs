@@ -1,8 +1,8 @@
 import {PNG} from 'pngjs';
-// Sample horizontal texture above the captions. A flat colour or vertical gradient fails.
+// Sample horizontal texture with captions temporarily hidden, including the horizon under open skies. A flat colour or vertical gradient fails.
 function photoVisible(png,rect,label){
   let changes=0, samples=0;
-  for(let y=Math.ceil(rect.y+rect.height*.10);y<rect.y+rect.height*.32;y+=2){
+  for(let y=Math.ceil(rect.y+rect.height*.10);y<rect.y+rect.height*.68;y+=2){
     for(let x=Math.ceil(rect.x+rect.width*.12);x<rect.x+rect.width*.88-6;x+=3){
       const k=(png.width*y+x)*4;
       if([0,1,2].some(c=>Math.abs(png.data[k+c]-png.data[k+24+c])>6))changes++;
@@ -43,21 +43,36 @@ try{
    await page.waitForSelector('#lessonGrid a.mr-new-card',{timeout:10000});
    for(const width of [1440,390]){
      await page.setViewportSize({width,height:900});
-     await page.locator('#lessonGrid .lesson-crop img').evaluateAll(images=>Promise.all(images.map(im=>im.decode())));
+     await page.locator('#lessonGrid .lesson-crop img').evaluateAll(async images=>{
+       for(const img of images){
+         img.scrollIntoView({block:'center',behavior:'instant'});
+         await img.decode();
+       }
+       window.scrollTo({top:0,behavior:'instant'});
+     });
      await page.evaluate(()=>document.fonts.ready);
-     const png=PNG.sync.read(await page.screenshot({fullPage:true,animations:'disabled'}));
+     const png=PNG.sync.read(await page.screenshot({fullPage:true,animations:'disabled',style:'#lessonGrid .mr-new-card > :is(strong,span,em){visibility:hidden!important}'}));
      const cards=await page.locator('#lessonGrid a.mr-new-card').evaluateAll(items=>items.map(a=>{
        const pic=a.querySelector('i.nav-lesson-art');
        const rect=a.getBoundingClientRect(),p=pic.getBoundingClientRect(),css=getComputedStyle(pic.querySelector('.lesson-crop')),img=pic.querySelector('img');
-       return {id:a.dataset.scene,rect:{x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height},src:img.currentSrc,xy:img.style.left+' '+img.style.top,fit:Math.abs(p.x-rect.x)<1&&Math.abs(p.y-rect.y)<1&&Math.abs(p.width-rect.width)<1&&Math.abs(p.height-rect.height)<1&&parseFloat(css.width)>=rect.width-.5&&parseFloat(css.height)>=rect.height-.5&&a.scrollWidth<=a.clientWidth+1};
+       return {id:a.dataset.scene,rect:{x:rect.x+scrollX,y:rect.y+scrollY,width:rect.width,height:rect.height},src:img.currentSrc,w:img.naturalWidth,h:img.naturalHeight,mode:getComputedStyle(img).objectFit,fit:Math.abs(p.x-rect.x)<1&&Math.abs(p.y-rect.y)<1&&Math.abs(p.width-rect.width)<1&&Math.abs(p.height-rect.height)<1&&parseFloat(css.width)>=rect.width-.5&&parseFloat(css.height)>=rect.height-.5&&a.scrollWidth<=a.clientWidth+1};
      }));
      assert.equal(cards.length,15);
      for(const card of cards)photoVisible(png,card.rect,card.id+' '+width);
-     assert.equal(new Set(cards.map(c=>c.xy)).size,15);
-     for(const [index,c] of cards.entries())assert(c.id==='lesson-'+cap+'-'+(index+1)&&c.src.includes('level-'+cap+'.webp')&&c.fit,JSON.stringify(c));
+     assert.equal(new Set(cards.map(c=>c.src)).size,15);
+     for(const [index,c] of cards.entries())assert(c.id==='lesson-'+cap+'-'+(index+1)&&c.src.endsWith('/studio/covers/lesson-'+String((cap-1)*15+index+1).padStart(2,'0')+'.webp')&&c.w>=580&&c.h>=340&&c.mode==='cover'&&c.fit,JSON.stringify(c));
+   }
+   if(cap===1){
+     await page.route('**/covers/lesson-01.webp',r=>r.abort());
+     await go('hoc-theo-bai.html?cap=1');
+     const backup=page.locator('#lessonGrid .legacy-photo img').first();
+     await backup.waitFor({timeout:5000});
+     await backup.evaluate(img=>img.decode());
+     assert((await backup.getAttribute('src')).endsWith('/level-1.webp'));
+     await page.unroute('**/covers/lesson-01.webp');
    }
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-photo3');
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-hd1');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -76,6 +91,7 @@ try{
  await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
  const face=page.locator('.studyFront').first();
  await face.locator('img').evaluate(img=>img.decode());
+ assert(await face.locator('img').evaluate(img=>img.naturalWidth>=580));
  const shot=PNG.sync.read(await face.screenshot({animations:'disabled'}));
  photoVisible(shot,{x:0,y:0,width:shot.width,height:shot.height},'Flashcard');
  await page.locator('[data-act=listen]').click({timeout:7000});

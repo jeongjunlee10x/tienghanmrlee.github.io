@@ -654,6 +654,9 @@ function buildQuestions(d, run=0){
   }
   return questions.slice(0,10);
 }
+function lessonPhoto(number){
+  return 'assets/studio/covers/lesson-'+String(number).padStart(2,'0')+'.webp';
+}
 function listLessons(){
   $('lessonTitle').textContent=`${levelName} – Danh sách 15 bài`;
   $('lessonIntro').textContent='Chọn bài học; nội dung được khóa theo bài hiện tại và bài đã học trước đó.';
@@ -661,10 +664,18 @@ function listLessons(){
     const d=findData(cap,u.number),count=(d?.vocab?.length||0)+(supplements[cap+'.'+u.number]?.length||0);
     const mark=u.number/3;
     const checkpoint=cap===1&&Number.isInteger(mark)?'<a class="mr-checkpoint" href="moc-kiem-tra.html?moc='+mark+'"><strong>Mốc kiểm tra '+mark+' · Bài '+(u.number-2)+'–'+u.number+'</strong><span>Nghe · Đọc · Dịch · Viết</span><b>Vào ôn tập →</b></a>':'';
-    const pos=u.number-1;
-    const cover=`<i class="nav-lesson-art" aria-hidden="true"><b class="lesson-crop"><img src="assets/v306/images/nav/level-${cap}.webp" alt="" decoding="async" style="left:-${pos%5*100}%;top:-${Math.floor(pos/5)*100}%"></b></i>`;
+    const cover=`<i class="nav-lesson-art" aria-hidden="true"><b class="lesson-crop"><img src="${lessonPhoto((cap-1)*15+u.number)}" alt="" decoding="async" loading="${u.number<=3?"eager":"lazy"}"></b></i>`;
     return `<a class="mr-new-card" data-no-tts data-scene="lesson-${cap}-${u.number}" href="bai-tu-vung.html?cap=${cap}&bai=${u.number}">${cover}<strong>Bài ${u.number}: ${esc(u.title)}</strong>${u.ko && u.ko!==u.title?'<span lang="ko">'+esc(u.ko)+'</span>':''}<span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
   }).join('');
+  // Older course sheets remain available if an individual file cannot be decoded.
+  $('lessonGrid').querySelectorAll('.lesson-crop img').forEach((img,index)=>{
+    img.addEventListener('error',()=>{
+      img.parentElement.classList.add('legacy-photo');
+      img.style.left=-(index%5)*100+'%';
+      img.style.top=-Math.floor(index/5)*100+'%';
+      img.src='assets/v306/images/nav/level-'+cap+'.webp';
+    },{once:true});
+  });
 }
 function lessonExampleMarkup(raw){
   const value=String(raw??'');
@@ -6538,8 +6549,126 @@ function dateCue(index){
  const [list,labels,unit,now]=group;
  return '<span class="leeDate"><b>'+unit+'</b><span class="date-strip">'+labels.map((v,j)=>'<span class="'+(list[j]===index?'date-target':'')+'">'+v+'</span>').join('')+'</span><small>Mốc hiện tại · '+labels[now]+'</small></span>';
 }
+// Match both languages to avoid applying a photo to a different sense of the same word.
+const photoForWord = {
+  "대학생|sinh viên": 1,
+  "신입생|tân sinh viên": 1,
+  "대학교|trường đại học": 2,
+  "학교|trường học": 2,
+  "비빔밥|cơm trộn": 3,
+  "맛있다|ngon": 3,
+  "식당|nhà ăn, nhà hàng": 3,
+  "날짜|ngày tháng": 4,
+  "아침|sáng": 5,
+  "등산하다|leo núi": 6,
+  "등산|leo núi": 6,
+  "산|núi": 6,
+  "시장|chợ": 7,
+  "과일|hoa quả": 7,
+  "포도|quả nho": 7,
+  "귤|quả quýt": 7,
+  "김치|kim chi": 8,
+  "반찬|món ăn phụ": 8,
+  "음식|thức ăn": 8,
+  "아파트|nhà chung cư": 9,
+  "거실|phòng khách": 9,
+  "집|nhà": 9,
+  "우산|ô, dù che mưa": 11,
+  "우산|ô, dù": 11,
+  "비|mưa": 11,
+  "전화|điện thoại": 12,
+  "생일|sinh nhật": 13,
+  "케이크|bánh kem": 13,
+  "그림|bức tranh": 14,
+  "버스|xe buýt": 15,
+  "친구|bạn, bạn bè": 16,
+  "약속|cuộc hẹn": 17,
+  "약속|cuộc hẹn, sự hứa hẹn": 17,
+  "옷|quần áo": 18,
+  "쇼핑하다|mua sắm": 18,
+  "의사|bác sĩ": 19,
+  "병원|bệnh viện": 19,
+  "진료|khám bệnh": 19,
+  "편지|thư": 20,
+  "지하철|tàu điện ngầm": 21,
+  "지하철|tàu điện": 21,
+  "지하철역|ga tàu điện ngầm": 21,
+  "전화하다|gọi điện": 22,
+  "영화|phim": 23,
+  "공원|công viên": 24,
+  "안경|kính": 25,
+  "여행|du lịch": 26,
+  "여행하다|du lịch": 26,
+  "바다|biển": 26,
+  "도서관|thư viện": 27,
+  "한국|hàn quốc": 28,
+  "도시|thành phố, đô thị": 28,
+  "도시|đô thị": 28,
+  "계획을 세우다|lập kế hoạch": 29,
+  "기숙사|ký túc xá": 31,
+  "방|phòng": 31,
+  "아르바이트|việc làm thêm": 32,
+  "환자|bệnh nhân": 33,
+  "상담|tư vấn": 33,
+  "택배|sự vận chuyển": 35,
+  "택배|giao hàng": 35,
+  "소포|bưu kiện": 35,
+  "소포|bưu phẩm": 35,
+  "우체국|bưu điện": 35,
+  "교통사고|tai nạn giao thông": 36,
+  "자동차|ô tô": 36,
+  "교환|đổi hàng": 37,
+  "환불|hoàn tiền": 37,
+  "사진|ảnh": 39,
+  "공부하다|học": 40,
+  "가방|cặp sách": 41,
+  "한옥|hanok nhà truyền thống hq": 42,
+  "상사|cấp trên": 43,
+  "뉴스|tin tức": 44,
+  "발표자|người trình bày": 45,
+  "호텔|khách sạn": 46,
+  "고객|khách hàng": 46,
+  "서비스|dịch vụ": 46,
+  "회의|họp, hội nghị": 47,
+  "회의|cuộc họp": 47,
+  "팀워크|tinh thần đội nhóm": 47,
+  "직장|nơi làm việc": 51,
+  "회사원|nhân viên công ty": 51,
+  "동료|đồng nghiệp": 51,
+  "정신 건강|sức khỏe tinh thần": 53,
+  "환경|môi trường": 54,
+  "협력|hợp tác": 56,
+  "소비|tiêu dùng": 57,
+  "쇼핑몰|khu mua sắm": 57,
+  "보고서|báo cáo": 59,
+  "발표|thuyết trình": 60,
+  "신문|báo": 62,
+  "교통|giao thông": 64,
+  "도로|đường, đại lộ": 64,
+  "문화재|tài sản văn hoá": 65,
+  "문화재|di sản văn hóa vật thể": 65,
+  "인공지능|trí tuệ nhân tạo": 66,
+  "기후|khí hậu": 67,
+  "산책하다|đi dạo": 68,
+  "산책하다|đi dạo, dạo bộ": 68,
+  "통계|thống kê": 70,
+  "협상|đàm phán": 71,
+  "교수|giáo sư": 73,
+  "연구자|nhà nghiên cứu": 82,
+  "연구|nghiên cứu": 82,
+  "언론|cơ quan truyền thông": 84,
+  "언론|báo chí": 84,
+  "책|sách": 85,
+  "독서|việc đọc sách": 85,
+  "읽다|đọc": 85,
+  "문학|văn học": 85,
+  "선생님|giáo viên": 86,
+  "기술|công nghệ": 88,
+  "최종 발표|phần thuyết trình cuối": 90
+};
 function visualCue(ko,vi){
  const k=ko+'|'+vi.toLowerCase();
+ if(photoForWord[k])return '<img class="leeScene" src="'+lessonPhoto(photoForWord[k])+'" alt="" decoding="async">';
  const id=wordScenes[k];
  if(id!==undefined)return '<img class="leeScene" width="238" height="238" src="assets/word-scenes/'+id+'.webp" alt="" decoding="async">';
  const i=sceneIndex.get(k);

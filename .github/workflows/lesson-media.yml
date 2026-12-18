@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'assets/studio/covers/**'
+      - 'hoc-theo-bai.html'
+      - 'bai-tu-vung.html'
       - 'assets/studio/immersive.css'
       - 'assets/studio/listen.*'
       - 'mrlee-lesson-page.js'
