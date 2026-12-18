@@ -558,7 +558,7 @@ service cloud.firestore {
             && d.format == '' && d.answers.size() == 0)
           || ((d.type == 'quiz' || d.type == 'listening')
             && (d.level == 1 || d.level == 2)
-            && d.day >= 1 && d.day <= 60
+            && d.day >= 1 && ((d.level == 1 && d.day <= 30) || (d.level == 2 && d.day <= 60))
             && d.format == '' && d.answers.size() <= 20
             && d.activityKey == d.type + '-' + string(d.level) + '-' + string(d.day))
           || ((d.type == 'mock' || d.type == 'mock-listening' || d.type == 'mock-reading')

@@ -26,6 +26,8 @@
 <!-- MRLEE_DUAL_UI_V1 --><script>try{document.documentElement.dataset.mrleeTheme=localStorage.getItem('MRLEE.THEME.V1')==='future'?'future':'fresh'}catch(e){document.documentElement.dataset.mrleeTheme='fresh'}</script><link rel="stylesheet" href="assets/mrlee-dual-ui/theme.css?v=20261024-1"><script defer src="assets/mrlee-dual-ui/theme.js?v=20261029-entry1"></script>
 <link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1">
 <script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261122-ui-v3" data-mrlee-v3-runtime="1"></script>
+<link rel="stylesheet" href="assets/studio/path.css?v=1">
+<script defer src="assets/studio/path.js?v=1"></script>
 </head>
 <body>
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -55,7 +57,17 @@
     <div class="stat"><small>🎤 Bài nói đã tính điểm</small><strong id="rmSpeakingCount">—</strong><span id="rmStudent">Đăng nhập để xem điểm</span></div>
   </section>
   <div class="notice" id="rmStatus" role="status" aria-live="polite">Đang kiểm tra tài khoản... Bạn có thể xem nội dung lộ trình ngay cả khi chưa đăng nhập.</div>
-  <section class="section" id="levels"><div class="section-head"><div><span class="eyebrow">CHỌN TRÌNH ĐỘ · 학습 단계 선택</span><h2>6 cấp độ, một hành trình rõ ràng</h2></div><p>Mỗi cấp có 15 bài; mở chi tiết từng bài để xem ngữ pháp và câu mẫu.</p></div><div class="level-grid" id="rmLevelGrid"></div></section>
+  <section id="study-path" aria-labelledby="study-title">
+<span class="eyeline">SƠ CẤP 1　 /　 초급 1</span>
+<h2 id="study-title">Cứ 3 bài, ôn một lần</h2>
+<progress max="5" value="0" aria-label="Số mốc đạt"></progress><output>0/5 mốc đạt</output>
+<nav class="stages" aria-label="Chọn mốc ôn tập"><a data-stage="1" href="moc-kiem-tra.html?moc=1"><span>Mốc 01 · Bài 1–3</span><b>Giới thiệu và trường học</b><small>Làm bài →</small></a><a data-stage="2" href="moc-kiem-tra.html?moc=2"><span>Mốc 02 · Bài 4–6</span><b>Ngày tháng và sinh hoạt</b><small>Làm bài →</small></a><a data-stage="3" href="moc-kiem-tra.html?moc=3"><span>Mốc 03 · Bài 7–9</span><b>Mua sắm và nhà ở</b><small>Làm bài →</small></a><a data-stage="4" href="moc-kiem-tra.html?moc=4"><span>Mốc 04 · Bài 10–12</span><b>Gia đình và thời tiết</b><small>Làm bài →</small></a><a data-stage="5" href="moc-kiem-tra.html?moc=5"><span>Mốc 05 · Bài 13–15</span><b>Sở thích và giao thông</b><small>Làm bài →</small></a></nav>
+<p>Làm đủ 11 câu trắc nghiệm mỗi mốc. Từ 9 câu đúng, bạn có thể học tiếp. Hãy tự đối chiếu phần dịch và viết.</p>
+<div class="options"><a data-next href="hoc-theo-bai.html?cap=1&amp;bai=1">Học từ bài 1 →</a>
+<label><input type="checkbox"> Lưu điểm gần nhất trên trình duyệt này</label><button type="button" hidden>Xóa điểm đã lưu</button></div>
+<p>Dùng máy chung? Hãy tắt lưu để xóa điểm. Điểm tự ôn không tính vào Spark.</p><span role="status"></span>
+</section>
+<section class="section" id="levels"><div class="section-head"><div><span class="eyebrow">CHỌN TRÌNH ĐỘ · 학습 단계 선택</span><h2>6 cấp độ, một hành trình rõ ràng</h2></div><p>Mỗi cấp có 15 bài; mở chi tiết từng bài để xem ngữ pháp và câu mẫu.</p></div><div class="level-grid" id="rmLevelGrid"></div></section>
   <section class="section"><div class="section-head"><div><span class="eyebrow">KẾ HOẠCH BÀI HỌC · 수업 로드맵</span><h2 id="rmChosenTitle">Nội dung cấp 1</h2></div><p id="rmChosenDesc"></p></div><div class="lesson-grid" id="rmLessonGrid"></div></section>
   <section class="detail hidden" id="rmDetail" aria-labelledby="rmDetailTitle" tabindex="-1"><div class="detail-head"><div><span class="eyebrow" id="rmDetailTag"></span><h2 id="rmDetailTitle"></h2><p id="rmDetailGoal"></p></div><a href="#levels" class="btn tertiary">← Các cấp độ</a></div><div class="learning-columns"><div><h3>Trọng tâm ngữ pháp</h3><p class="grammar" id="rmGrammar"></p><h3>4 câu luyện nói mẫu</h3><div id="rmSamples"></div></div><aside class="self-practice"><h3>💬 Bài tập tự phản xạ</h3><p class="ko" id="rmPrompt"></p><p class="muted">Hãy tự diễn đạt theo cách của bạn. Phần nhận diện miễn phí chỉ chấm mức khớp khi nói lại câu mẫu; câu trả lời sáng tạo nên được giáo viên góp ý trực tiếp.</p><a class="btn primary" id="rmDoSpeaking" href="luyen-noi-tinh-diem.html">🎤 Luyện nói & tính điểm</a><a class="btn secondary" id="rmOriginalLesson" href="bai-hoc.html">📖 Mở bài học</a><p class="muted small">Các bài cấp 3–6 được biên soạn độc lập, tham chiếu khung Sejong và TOPIK; không phải giáo trình chính thức.</p></aside></div></section>
   <section class="section"><div class="section-head"><div><span class="eyebrow">THÓI QUEN TẠO TIẾN BỘ</span><h2>Thưởng đăng nhập và thành tích</h2></div></div><div class="reward-grid"><div class="reward"><strong>+2 điểm</strong><span>Điểm danh mỗi ngày (UTC)</span></div><div class="reward"><strong>🔥 3 ngày +1</strong><span>Mốc chuỗi ngày 3</span></div><div class="reward"><strong>🔥 7 ngày +3</strong><span>Thưởng mốc + bài nói đạt thêm +1</span></div><div class="reward"><strong>🔥 14 ngày +5</strong><span>Thưởng mốc + bài nói đạt thêm +2</span></div><div class="reward"><strong>🔥 30 ngày +8</strong><span>Thưởng mốc + bài nói đạt thêm +3</span></div></div><p class="muted small">Điểm thưởng mốc được cộng đúng ngày đạt mốc, không cộng lại ở các ngày khác. Bài nói đạt từ 60/100 mới nhận thưởng thành tích. Mỗi ngày nhận thưởng đăng nhập một lần và mỗi bài nói tính điểm tối đa một lần. Hệ thống điểm mang tính động viên học tập, không phải kết quả TOPIK hay chấm phát âm chuyên sâu.</p></section>

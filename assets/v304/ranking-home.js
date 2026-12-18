@@ -88,6 +88,9 @@ if (strip && section && strip.dataset.mrleeRankLive !== '1') {
     status.classList.toggle('mrlee-rank-online', !snapshot.metadata?.fromCache);
   }
 
+  let unsubscribe;
+  function connect(){
+  if (unsubscribe || document.hidden) return;
   if (!isFirebaseConfigured) {
     status.textContent = 'Chưa cấu hình Firebase';
     emptyState('Không tải được BXH trên MAIN.', 'Trang này chưa có cấu hình Firebase hợp lệ.');
@@ -95,7 +98,7 @@ if (strip && section && strip.dataset.mrleeRankLive !== '1') {
     try {
       const app = getApps().find(app => app.name === '[DEFAULT]') || initializeApp(firebaseConfig);
       const db = getFirestore(app);
-      const unsubscribe = onSnapshot(
+      unsubscribe = onSnapshot(
         collection(db, 'mrleePublicLeaderboard'),
         { includeMetadataChanges: true },
         render,
@@ -109,11 +112,25 @@ if (strip && section && strip.dataset.mrleeRankLive !== '1') {
               : 'Vui lòng kiểm tra mạng hoặc mở bảng xếp hạng đầy đủ.');
         }
       );
-      window.addEventListener('pagehide', () => unsubscribe(), { once: true });
+
     } catch (error) {
       console.warn('[MR LEE V30.4] Khởi tạo Firebase:', error);
       status.textContent = 'Chưa kết nối được BXH';
       emptyState('Không tải được BXH học viên.', 'Thử làm mới trang hoặc mở BXH đầy đủ.');
     }
   }
+  }
+  let near = !('IntersectionObserver' in window);
+  function disconnect(){ unsubscribe?.(); unsubscribe=undefined; }
+  function sync(){ if(document.hidden) disconnect(); else if(near) connect(); }
+  if(!near){
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){ near=true; observer.disconnect(); sync(); }
+    },{rootMargin:'360px'});
+    observer.observe(section);
+  }
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',disconnect);
+  window.addEventListener('pageshow',sync);
+  sync();
 }
