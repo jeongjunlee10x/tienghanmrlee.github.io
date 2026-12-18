@@ -87,7 +87,7 @@
     tracks.forEach((audio,i)=>{
       audio.addEventListener('play',()=>{
         if(sequence?.audio===audio && !timer)return;
-        cancel();
+        if(active!==audio)cancel();else {clearTimeout(timer);timer=null}
         active=audio;
         sequence={audio,status,i,round:1,all:false};
         status.textContent='Đoạn '+(i+1)+'/'+tracks.length;
