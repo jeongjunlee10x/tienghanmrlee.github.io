@@ -6666,9 +6666,9 @@ const photoForWord = {
   "기술|công nghệ": 88,
   "최종 발표|phần thuyết trình cuối": 90
 };
-function visualCue(ko,vi){
+function visualCue(ko,vi,legacy=false){
  const k=ko+'|'+vi.toLowerCase();
- if(photoForWord[k])return '<img class="leeScene" src="'+lessonPhoto(photoForWord[k])+'" alt="" decoding="async">';
+ if(!legacy&&photoForWord[k])return '<img class="leeScene" src="'+lessonPhoto(photoForWord[k])+'" alt="" decoding="async">';
  const id=wordScenes[k];
  if(id!==undefined)return '<img class="leeScene" width="238" height="238" src="assets/word-scenes/'+id+'.webp" alt="" decoding="async">';
  const i=sceneIndex.get(k);
@@ -6680,7 +6680,7 @@ function visualCue(ko,vi){
  const [x,y,w,h]=patch>=0?[patch%4*313.5,Math.floor(patch/4)*313.5,313.5,313.5]:sceneCrops[i]||[i%6*209,Math.floor(i%36/6)*209,209,209];
  const side=Math.min(w,h)-12;
  const left=x+(w-side)/2,top=y+(h-side)/2;
- return '<span class="leeScene leeWindow" aria-hidden="true"><img alt="" decoding="async" src="assets/word-scenes/set-'+page+'.webp" style="width:'+125400/side+'%;left:'+(-100*left/side)+'%;top:'+(-100*top/side)+'%"></span>';
+ return '<span class="leeScene leeWindow" aria-hidden="true"><img data-crop="'+[left,top,side,side].map(Math.round).join(',')+'" alt="" decoding="async" src="assets/word-scenes/set-'+page+'.webp" style="width:'+125400/side+'%;left:'+(-100*left/side)+'%;top:'+(-100*top/side)+'%"></span>';
 }
 // Sơ cấp 1, 기본 어휘. Each entry consumes one matching original card.
 const topicBook = {
@@ -6786,64 +6786,109 @@ function topicDeck(d){
  add('새 단어','Từ mới',[...unused]);
  return groups;
 }
+const landmarks=new Map('한국 베트남 말레이시아 일본 미국 중국 태국 호주 몽골 인도네시아 필리핀 인도 영국 독일 프랑스 러시아'.split(' ').map((ko,i)=>[ko,i+1]));
+let sceneWorker,sceneRequest=0;
+async function prepareScene(img){
+ const id=++sceneRequest;
+ try{
+   await img.decode();
+   if(!img.isConnected||id!==sceneRequest||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return;
+   const face=img.closest('.studyFront');
+   const [x,y,w,h]=img.dataset.crop?img.dataset.crop.split(',').map(Number):[0,0,img.naturalWidth,img.naturalHeight];
+   const scale=Math.min(6,1920/Math.max(w,h),Math.max(face.clientWidth/w,face.clientHeight/h)*Math.min(2,window.devicePixelRatio||1));
+   if(scale<=1.03)return;
+   const image=await createImageBitmap(img,x,y,w,h);
+   if(!img.isConnected||id!==sceneRequest){image.close();return}
+   sceneWorker??=new Worker(new URL('./assets/studio/card-resample.js?v=1',import.meta.url));
+   sceneWorker.onmessage=({data})=>{
+     if(data.id!==id||id!==sceneRequest||!img.isConnected)return;
+     const canvas=document.createElement('canvas');
+     canvas.className='leeScene renderedScene';
+     canvas.setAttribute('aria-hidden','true');
+     canvas.width=data.out.width;canvas.height=data.out.height;
+     const ctx=canvas.getContext('2d');
+     if(!ctx)return;
+     ctx.putImageData(data.out,0,0);
+     const base=img.closest('.leeScene');
+     base.after(canvas);
+     base.style.setProperty('visibility','hidden','important');
+   };
+   sceneWorker.postMessage({image,width:Math.round(w*scale),height:Math.round(h*scale),id},[image]);
+ }catch{/* Native image remains visible on unsupported devices. */}
+}
+function cardPicture(ko,vi){
+ const num=landmarks.get(ko);
+ if(num&&wordScenes[ko+'|'+vi.toLowerCase()]!==undefined)
+   return '<img class="leeScene" src="assets/studio/places/place-'+num+'.webp" alt="" decoding="async">';
+ return visualCue(ko,vi);
+}
+function milestones(d){
+ const blocks=[];
+ let start=0;
+ for(const topic of topicDeck(d)){
+   for(let j=0;j<topic.items.length;j+=10){
+     const items=topic.items.slice(j,j+10);
+     blocks.push({start,items,vi:topic.vi==='Từ mới'?d.title:topic.vi,ko:topic.ko,number:blocks.length+1});
+     start+=items.length;
+   }
+ }
+ return blocks;
+}
 function renderVocab(d){
  const box=$('lessonVocab'), hint=$('lessonVocabHint');
- const groups=topicDeck(d), ordered=groups.flatMap(g=>g.items);
- const cards=ordered.map(x=>x.pair);
- const n=cards.length,key='mrlee.deck.v1.'+d.cap+'.'+d.bai;
+ const groups=milestones(d), ordered=groups.flatMap(g=>g.items);
+ const cards=ordered.map(x=>x.pair),n=cards.length;
  $('lessonVocabHeading').textContent='Bài '+d.bai+' · '+d.title;
  if(!n){hint.textContent='Chưa có từ vựng.';return}
- const grouped=groups.length>1;
- const storedKey='mrlee.deck.topics.v2.'+d.cap+'.'+d.bai;
- let save=true, known=new Set();
+ const id=d.cap+'.'+d.bai, storedKey='mrlee.deck.topics.v2.'+id;
+ const cursorKey='mrlee.deck.cursor.v3.'+id;
+ let save=true,known=new Set(),resume;
  try{
-   const data=grouped?JSON.parse(localStorage.getItem(storedKey)):null;
-   const old=Number(localStorage.getItem(key));
+   const data=JSON.parse(localStorage.getItem(storedKey));
+   const old=Number(localStorage.getItem('mrlee.deck.v1.'+id));
    if(Array.isArray(data))known=new Set(data.filter(k=>Number.isInteger(k)&&k>=0&&k<n));
-   else if(Number.isInteger(old)&&old>0&&old<=d.vocab.length)known=new Set(Array.from({length:old},(_,j)=>j));
+   else if(Number.isInteger(old)&&old>0&&old<=n)known=new Set(Array.from({length:old},(_,j)=>j));
+   resume=JSON.parse(localStorage.getItem(cursorKey));
  }catch{save=false}
  const learned=j=>known.has(ordered[j].index);
  const count=g=>g.items.filter(x=>known.has(x.index)).length;
- const frontier=()=>ordered.findIndex((_,j)=>!learned(j));
- let done=known.size,i=frontier(),flipped=false;
- if(i<0)i=0;
- const section=j=>groups.find(g=>g.items.includes(ordered[j]));
+ const section=j=>groups.find(g=>j>=g.start&&j<g.start+g.items.length);
+ const firstOpen=g=>g.start+Math.max(0,g.items.findIndex(x=>!known.has(x.index)));
+ let i=ordered.findIndex(x=>x.index===resume),flipped=false;
+ if(i<0)i=Math.max(0,ordered.findIndex(x=>!known.has(x.index)));
  function menu(){
-   if(!grouped)return '';
    const active=section(i);
-   let offset=0;
-   const links='<nav class="leeTopics" aria-label="Chủ đề từ vựng">'+groups.map(g=>{
-     const start=offset, num=count(g);
-     offset+=g.items.length;
-     const locked=start>frontier()&&done<n;
-     return `<button type="button" data-act="topic" data-start="${start}" ${locked?'disabled':''} ${g===active?'aria-current="step"':''}><span lang="ko">${esc(g.ko)}</span><span>${esc(g.vi)}</span><small>${locked?'Chưa mở · ':num===g.items.length?'✓ ':''}${num}/${g.items.length}</small></button>`;
-   }).join('')+'</nav>';
-   return room?'<details class="topicPicker"><summary>Chủ đề '+(groups.indexOf(active)+1)+' / '+groups.length+' · '+esc(active.vi)+' <span lang="ko">'+esc(active.ko)+'</span> ▾</summary>'+links+'</details>':links;
+   return '<nav class="leeStops" aria-label="Mốc từ vựng">'+groups.map(g=>{
+     const num=count(g),size=g.items.length;
+     return `<button type="button" data-act="topic" data-start="${g.start}" ${g===active?'aria-current="step"':''} title="${esc(g.vi)}"><b>Mốc ${g.number}</b><small>${num===size?'✓ ':''}${num}/${size}</small></button>`;
+   }).join('')+'</nav><div class="leeMilestone"><b>'+esc(active.vi)+'</b><span>Từ '+(active.start+1)+'–'+(active.start+active.items.length)+'</span></div>';
  }
-let review=null;
- function reviewBatch(last){
- const topic=section(last);
- const start=ordered.indexOf(topic.items[0]);
- const end=count(topic)===topic.items.length?topic.items.length:last-start+1;
- const group=cards.slice(start+Math.floor((end-1)/10)*10,start+end).filter((_,j)=>learned(start+Math.floor((end-1)/10)*10+j));
- const shuffle=list=>{for(let j=list.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[list[j],list[k]]=[list[k],list[j]]}return list};
- const queue=shuffle([...group]),total=queue.length;
- let tries=0;
- function ask(){
- if(!queue.length){review=null;draw();box.querySelector('.leeFace').focus({preventScroll:true});box.querySelector('[role=status]').textContent='✓ Đã ôn '+total+' từ trong '+tries+' lượt.'+(done===n?' Hoàn thành bài!':'');return}
- const [word,answer]=queue[0];
- const others=[...new Set([...group,...cards].map(x=>x[1]).filter(v=>v!==answer))];
- const options=shuffle([answer,...shuffle(others.slice(0,Math.max(3,group.length))).slice(0,3)]);
- box.innerHTML='<div class="leeDeck"><h4>'+esc(grouped?topic.vi+' · ':'')+'Ôn nhanh · '+(total-queue.length+1)+' / '+total+'</h4><p>Chọn nghĩa đúng của <strong lang="ko">'+esc(word)+'</strong></p>'+options.map((v,k)=>'<button type="button" data-choice="'+k+'" style="display:block;width:100%;margin-bottom:8px;white-space:normal">'+esc(v)+'</button>').join('')+'<p role="status"></p></div>';
- box.querySelector('[data-choice]').focus({preventScroll:true});
- review=b=>{
- if(!b.hasAttribute('data-choice'))return;
- tries++;
- if(options[Number(b.dataset.choice)]!==answer){b.disabled=true;box.querySelector('[role=status]').textContent='Chưa đúng. Hãy chọn lại nhé.';return}
- queue.shift();ask();
- };
- }
- ask();
+ let review=null;
+ function reviewBatch(topic){
+   const group=topic.items.map(x=>x.pair);
+   const shuffle=list=>{for(let j=list.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[list[j],list[k]]=[list[k],list[j]]}return list};
+   const queue=shuffle([...group]),total=queue.length;
+   let tries=0;
+   function ask(){
+     if(!queue.length){
+       const next=groups.slice(topic.number).concat(groups.slice(0,topic.number-1)).find(g=>count(g)<g.items.length);
+       box.innerHTML=`<div class="leeDeck leeRecap" data-no-tts>${menu()}<h4>✓ Hoàn thành mốc ${topic.number}</h4><p>Đã ôn ${total} từ trong ${tries} lượt. ${next?'':'Đã thuộc toàn bộ từ vựng của bài.'}</p><button data-act="topic" data-start="${topic.start}">Ôn lại mốc này</button> ${next?'<button class="leeNext" data-act="topic" data-start="'+next.start+'">Học mốc '+next.number+' →</button>':''}</div>`;
+       review=null;
+       box.querySelector('.leeRecap > button').focus({preventScroll:true});
+       return;
+     }
+     const [word,answer]=queue[0];
+     const others=[...new Set(group.map(x=>x[1]).filter(v=>v!==answer))];
+     const options=shuffle([answer,...shuffle(others).slice(0,3)]);
+     box.innerHTML='<div class="leeDeck" data-no-tts><h4>Mốc '+topic.number+' · Ôn nhanh '+(total-queue.length+1)+' / '+total+'</h4><p>Chọn nghĩa đúng của <strong lang="ko">'+esc(word)+'</strong></p>'+options.map((v,k)=>'<button type="button" data-choice="'+k+'" style="display:block;width:100%;margin-bottom:8px;white-space:normal">'+esc(v)+'</button>').join('')+'<p role="status"></p></div>';
+     box.querySelector('[data-choice]').focus({preventScroll:true});
+     review=b=>{
+       tries++;
+       if(options[Number(b.dataset.choice)]!==answer){b.disabled=true;box.querySelector('[role=status]').textContent='Chưa đúng. Hãy chọn lại nhé.';return}
+       queue.shift();ask();
+     };
+   }
+   ask();
  }
  const motionKey='mrlee.flashcard.motion.v1';
  let rotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6853,14 +6898,16 @@ let review=null;
  }catch{}
  const motionLabel=()=>rotate?'Lật 3D · 1 giây':'Bật lật 3D · 1 giây';
  function draw(){
- const [ko,vi]=cards[i];
+ const [ko,vi]=cards[i], current=section(i), size=current.items.length;
+ const done=count(current),last=i===current.start+size-1;
+ try{localStorage.setItem(cursorKey,JSON.stringify(ordered[i].index))}catch{save=false}
  hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
- box.innerHTML=`<div class="leeDeck" data-turn="${rotate}" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i+1} / ${n}</span><button type="button" class="leeMotion" data-act="motion" aria-label="Lật thẻ 3D trong một giây" aria-pressed="${rotate}">${motionLabel()}</button><span>${done===n?'✓ Hoàn thành':done+' từ đã thuộc'}</span></div>
- <progress value="${done}" max="${n}" aria-label="Số từ đã thuộc"></progress>
+ box.innerHTML=`<div class="leeDeck" data-turn="${rotate}" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i-current.start+1} / ${size}</span><button type="button" class="leeMotion" data-act="motion" aria-label="Lật thẻ 3D trong một giây" aria-pressed="${rotate}">${motionLabel()}</button><span>${done===size?'✓ Đã thuộc mốc':done+' từ đã thuộc'}</span></div>
+ <progress value="${done}" max="${size}" aria-label="Số từ đã thuộc trong mốc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
  <span class="studyTurn">
  <span class="studySide studyFront" aria-hidden="false">
- ${ordered[i].example?'<span class="leeCounter" lang="ko">'+esc(ordered[i].example)+'</span>':visualCue(ko,vi)}
+ ${ordered[i].example?'<span class="leeCounter" lang="ko">'+esc(ordered[i].example)+'</span>':cardPicture(ko,vi)}
  <strong class="mr-sc-vocab-word" lang="ko">${esc(ko)}</strong>
  <small>Chạm để xem nghĩa</small></span>
  <span class="studySide studyBack" aria-hidden="true">
@@ -6868,12 +6915,24 @@ let review=null;
  <strong>${esc(vi)}</strong>
  <small>Lật lại để ôn từ</small></span>
  </span></button>
- <div class="leeRow"><button data-act="prev" ${!i?'disabled':''}>← Ôn lại</button>
+ <div class="leeRow"><button data-act="prev" ${i===current.start?'disabled':''}>← Ôn lại</button>
  <button data-act="listen">🔊 Nghe 0,85×</button>
- <button class="leeNext" data-act="next" ${!learned(i)&&!flipped?'disabled':''}>${learned(i)?(i===n-1?'Ôn từ đầu':'Tiếp →'):(i===n-1?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
- <div role="status">${!learned(i)&&!flipped?'🔒 Lật thẻ trước khi xác nhận đã thuộc.':done===n?'Bạn đã học hết từ vựng bài này.':''}</div></div>`;
+ <button class="leeNext" data-act="next" ${!learned(i)&&!flipped?'disabled':''}>${learned(i)?(last?'Ôn mốc này':'Tiếp →'):(last?'Đã thuộc ✓':'Đã thuộc →')}</button></div>
+ <div role="status">${!learned(i)&&!flipped?'🔒 Lật thẻ trước khi xác nhận đã thuộc.':count(section(i))===section(i).items.length?'Đã thuộc hết từ của mốc này.':''}</div></div>`;
+ const active=box.querySelector('[aria-current="step"]');
+ if(active)active.parentElement.scrollLeft=active.offsetLeft-(active.parentElement.clientWidth-active.offsetWidth)/2;
+ const scene=box.querySelector('.leeScene img, img.leeScene');
+ if(scene)prepareScene(scene);
  }
- box.addEventListener('error',e=>{e.target.closest?.('.leeScene')?.remove()},true);
+ box.addEventListener('error',e=>{
+   const pic=e.target.closest?.('.leeScene');
+   if(!pic)return;
+   if(e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
+     const fallback=visualCue(...cards[i],true);
+     if(fallback){pic.outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)prepareScene(img);return}
+   }
+   pic.remove();
+ },true);
  box.onclick=e=>{
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
@@ -6897,30 +6956,28 @@ let review=null;
  b.querySelector('.studyFront').setAttribute('aria-hidden',String(flipped));
  b.querySelector('.studyBack').setAttribute('aria-hidden',String(!flipped));
  box.querySelector('.leeNext').disabled=!learned(i)&&!flipped;
- box.querySelector('[role=status]').textContent=flipped?'':done===n?'Bạn đã học hết từ vựng bài này.':!learned(i)?'Lật thẻ trước khi xác nhận đã thuộc.':'';
+ box.querySelector('[role=status]').textContent=flipped?'':count(section(i))===section(i).items.length?'Đã thuộc hết từ của mốc này.':!learned(i)?'Lật thẻ trước khi xác nhận đã thuộc.':'';
  return;
  }
+ const current=section(i);
  if(a==='topic'){
-   const start=Number(b.dataset.start);
-   if(!ordered[start]||(done<n&&start>frontier()))return;
-   i=done<n&&section(start)===section(frontier())?frontier():start;
- }
- else if(a==='prev'){if(!i)return;i--}
- else if(learned(i))i=done<n&&i+1>frontier()?frontier():(i+1)%n;
- else{
- if(!flipped)return;
- const last=i, topic=section(i);
- known.add(ordered[i].index);
- done=known.size;
- try{
-   if(grouped)localStorage.setItem(storedKey,JSON.stringify([...known]));
-   else localStorage.setItem(key,String(done));
- }catch{save=false}
- i=done<n?frontier():n-1;
- flipped=false;
- if((topic.items.indexOf(ordered[last])+1)%10===0||count(topic)===topic.items.length){reviewBatch(last);return}
-
- }
+   const target=groups.find(g=>g.start===Number(b.dataset.start));
+   if(!target)return;
+   i=firstOpen(target);
+ }else if(a==='prev'){
+   if(i<=current.start)return;
+   i--;
+ }else if(a==='next'){
+   if(!learned(i)){
+     if(!flipped)return;
+     known.add(ordered[i].index);
+     try{localStorage.setItem(storedKey,JSON.stringify([...known]))}catch{save=false}
+     if(count(current)===current.items.length){flipped=false;reviewBatch(current);return}
+     i=firstOpen(current);
+   }else if(i<current.start+current.items.length-1)i++;
+   else if(count(current)===current.items.length){flipped=false;reviewBatch(current);return}
+   else i=firstOpen(current);
+ }else return;
  flipped=false;
  draw();box.querySelector('.leeFace').focus({preventScroll:true});
  };
@@ -7083,4 +7140,4 @@ $('levelButtons').innerHTML=LEVELS.map(l=>`<a class="mr-new-btn ${l.level===cap?
 listLessons();}
 if(bai)showLesson();else if(room)location.replace("hoc-theo-bai.html?cap="+cap);
 // Xuất cho kiểm thử tự động về thứ tự bài và giới hạn dữ liệu.
-export { topicDeck, lessonSentences, lessonVocabulary, buildQuestions, findData };
+export { milestones, cardPicture, topicDeck, lessonSentences, lessonVocabulary, buildQuestions, findData };

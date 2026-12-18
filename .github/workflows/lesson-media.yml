@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'assets/studio/places/**'
+      - 'assets/studio/card-resample.js'
       - 'assets/studio/covers/**'
       - 'hoc-theo-bai.html'
       - 'bai-tu-vung.html'
