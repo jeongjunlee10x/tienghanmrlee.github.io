@@ -6801,6 +6801,7 @@ function frameScene(img){
  const sync=()=>{
    const w=crop?.[2]||img.naturalWidth,h=crop?.[3]||img.naturalHeight;
    if(!w||!h)return;
+   front.style.setProperty('--photo-aspect',String(w/h));
    frame.style.setProperty('--ratio',String(w/h));
    frame.style.setProperty('--limit',Math.round(w*2.15)+'px');
    glow.style.backgroundImage='url("'+img.src+'")';

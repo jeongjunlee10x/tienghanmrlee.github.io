@@ -114,7 +114,7 @@ try{
  assert.equal(totals.lessons,90);
  assert(totals.flags>=17);
  assert.equal(totals.noPicture,0);
- await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
+ await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/portraits/')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
  for(const path of paths)assert(statSync(path).size>100,path);
  for(const cap of [1,2,3,4,5,6]){
    await go('bai-tu-vung.html?cap='+cap+'&bai=1');
@@ -130,6 +130,18 @@ try{
          return box.width>=65&&box.x>=face.x&&box.right<=face.right&&box.y>=face.y&&box.bottom<=face.bottom&&img.src.endsWith('/kr.svg');
        }));
      }
+     const framing=await page.locator('.studyFront').evaluate(async front=>{
+       const img=front.querySelector('.sceneOriginal img');
+       if(!img)return null;
+       await img.decode();
+       await new Promise(r=>requestAnimationFrame(r));
+       const photo=front.querySelector('.sceneOriginal').getBoundingClientRect();
+       const word=front.querySelector('strong').getBoundingClientRect(),face=front.getBoundingClientRect();
+       const ratio=img.dataset.crop?1:img.naturalWidth/img.naturalHeight;
+       return {width:photo.width,height:photo.height,ratio,clear:word.right<=photo.x+1||word.y>=photo.bottom-1,
+         inside:photo.left>=face.left-1&&photo.top>=face.top-1&&photo.right<=face.right+1&&photo.bottom<=face.bottom+1};
+     });
+     if(framing)assert(framing.inside&&framing.clear&&Math.abs(framing.width/framing.height-framing.ratio)<.01,'level '+cap+' width '+width+' '+JSON.stringify(framing));
      const stops=page.locator('.leeStops button');
      await stops.nth(1).click({timeout:4000});
      assert(await page.locator('[data-act=prev]').isDisabled());

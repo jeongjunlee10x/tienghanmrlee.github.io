@@ -152,10 +152,10 @@ html body #mrleeLessonDirectory #lessonVocab .leeDeck .studyFront img.leeFlag{
 }
 @media(max-width:759px){
  #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace .studyTurn .studyFront:has(.leeScene){
-   padding:calc(min(100vw - 56px, 320px) * .68 + 16px) 14px 18px!important;justify-content:flex-end!important;gap:6px!important;
+   padding:min(calc(100% / var(--photo-aspect,1.5)),300px) 14px 12px!important;justify-content:center!important;gap:6px!important;
  }
  #lessonVocab .sceneOriginal{
-   left:50%;top:0;transform:translateX(-50%);width:min(100cqw,calc(61cqh * var(--ratio,1.5)),var(--limit,1600px));
+   left:50%;top:0;transform:translateX(-50%);width:min(100cqw,calc(300px * var(--ratio,1.5)),var(--limit,1600px));
    mask-image:linear-gradient(#000 89%,transparent);
  }
  #lessonVocab .scenePlate::before{background:linear-gradient(transparent 30%,#041f2ade 73%,#041e29f5)}
@@ -163,4 +163,21 @@ html body #mrleeLessonDirectory #lessonVocab .leeDeck .studyFront img.leeFlag{
  #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace .studyTurn .studyFront:has(.leeScene) strong.longWord{font-size:clamp(22px,6vw,32px)!important}
  #mrleeLessonDirectory #lessonVocab .leeDeck .leeRow:has(.leeMotion){font-size:12px}
  #mrleeLessonDirectory #lessonVocab .leeDeck .leeRow button.leeMotion{font-size:11px!important;padding:4px 7px!important}
+}
+
+body[data-room] #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace,
+body[data-room] #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace .studyTurn > .studySide{
+ min-height:clamp(340px,100dvh - 404px,660px)!important;
+}
+@media(min-width:760px){
+ body[data-room] #mrleeLessonDirectory #lessonVocab .leeDeck{
+  max-width:clamp(880px,calc(235dvh - 885px),1160px)!important;
+ }
+}
+@media(max-width:759px){
+ body[data-room] #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace,
+ body[data-room] #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace .studyTurn > .studySide{
+  min-height:clamp(300px,100dvh - 400px,485px)!important;
+ }
+ #mrleeLessonDirectory #lessonVocab .leeDeck .leeFace .studyTurn .studyFront:has(.leeScene){padding-bottom:12px!important}
 }
