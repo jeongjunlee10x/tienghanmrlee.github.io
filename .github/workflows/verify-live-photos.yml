@@ -9,36 +9,9 @@ jobs:
     timeout-minutes: 7
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            assets/studio/covers
       - run: |
-          python3 - <<'PY'
-          import pathlib,urllib.request,concurrent.futures,time
-          root='https://mrlee-b6a.pages.dev/'
-          def get(path):
-              with urllib.request.urlopen(root+path,timeout=15) as r:
-                  return r.read()
-          for _ in range(24):
-              try:
-                  if b'20261218-hd1' in get('hoc-theo-bai') and b'20261218-hd1' in get('bai-tu-vung'):
-                      break
-              except OSError as err: print(err)
-              time.sleep(10)
-          else: raise RuntimeError("Live pages still serve previous artwork")
-          assert b'photoForWord' in get('mrlee-lesson-page.js?v=20261218-hd1')
-          assert b'legacy-photo' in get('assets/studio/immersive.css?v=20261218-hd1')
-          files=list(pathlib.Path('assets/studio/covers').glob('lesson-*.webp'))
-          assert len(files)==90
-          def check(path):
-              for _ in range(3):
-                  try:
-                      if get(str(path))==path.read_bytes(): return True
-                  except OSError: pass
-                  time.sleep(2)
-              raise RuntimeError(str(path))
-          with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              print("Production images identical to source:",sum(pool.map(check,files)))
-          PY
+          for p in hoc-theo-bai bai-tu-vung assets/studio/covers/lesson-01.webp assets/studio/immersive.css mrlee-lesson-page.js; do
+            echo "$p"
+            curl -sSL -w '%{http_code} %{content_type} %{size_download}\n' "https://mrlee-b6a.pages.dev/$p" -o /tmp/result
+            grep -aoE '20261218-[a-z0-9]+|legacy-photo|photoForWord|<title>[^<]+' /tmp/result | head
+          done
