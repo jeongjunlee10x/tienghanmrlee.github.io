@@ -6789,14 +6789,38 @@ function topicDeck(d){
 const landmarks=new Map('한국 베트남 말레이시아 일본 미국 중국 태국 호주 몽골 인도네시아 필리핀 인도 영국 독일 프랑스 러시아 이탈리아 약사 운전기사 관광_가이드'.split(' ').map((ko,i)=>[ko.replace('_',' '),i+1]));
 const countryCodes='kr vn my jp us cn th au mn id ph in gb de fr ru it'.split(' ');
 let sceneWorker,sceneRequest=0;
+function frameScene(img){
+ const front=img.closest('.studyFront'),base=img.closest('.leeScene');
+ const plate=document.createElement('span'),glow=document.createElement('span'),frame=document.createElement('span');
+ plate.className='scenePlate';plate.setAttribute('aria-hidden','true');
+ glow.className='sceneGlow';frame.className='sceneOriginal';
+ base.before(plate);plate.append(glow,frame);frame.append(base);
+ const word=front.querySelector('strong');
+ word.classList.toggle('longWord',word.textContent.length>7);
+ const crop=img.dataset.crop?.split(',').map(Number);
+ const sync=()=>{
+   const w=crop?.[2]||img.naturalWidth,h=crop?.[3]||img.naturalHeight;
+   if(!w||!h)return;
+   front.style.setProperty('--photo-aspect',String(w/h));
+   frame.style.setProperty('--ratio',String(w/h));
+   frame.style.setProperty('--limit',Math.round(w*2.15)+'px');
+   glow.style.backgroundImage='url("'+img.src+'")';
+   if(crop){
+     glow.style.backgroundSize=(100*img.naturalWidth/w)+'% '+(100*img.naturalHeight/h)+'%';
+     glow.style.backgroundPosition=(100*crop[0]/(img.naturalWidth-w))+'% '+(100*crop[1]/(img.naturalHeight-h))+'%';
+   }
+ };
+ if(img.complete)sync();else img.addEventListener('load',sync,{once:true});
+ prepareScene(img);
+}
 async function prepareScene(img){
  const id=++sceneRequest;
  try{
    await img.decode();
    if(!img.isConnected||id!==sceneRequest||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return;
-   const face=img.closest('.studyFront');
+   const face=img.closest('.sceneOriginal');
    const [x,y,w,h]=img.dataset.crop?img.dataset.crop.split(',').map(Number):[0,0,img.naturalWidth,img.naturalHeight];
-   const scale=Math.min(6,1920/Math.max(w,h),Math.max(face.clientWidth/w,face.clientHeight/h)*Math.min(2,window.devicePixelRatio||1));
+   const scale=Math.min(4,1920/Math.max(w,h),Math.max(1.2,face.clientWidth/w*Math.min(2,window.devicePixelRatio||1)));
    if(scale<=1.03)return;
    const image=await createImageBitmap(img,x,y,w,h);
    if(!img.isConnected||id!==sceneRequest){image.close();return}
@@ -6817,7 +6841,47 @@ async function prepareScene(img){
    sceneWorker.postMessage({image,width:Math.round(w*scale),height:Math.round(h*scale),id},[image]);
  }catch{/* Native image remains visible on unsupported devices. */}
 }
+const framePhotos={
+  "보기|mẫu, ví dụ": 1,
+  "사람|người": 2,
+  "~씨|kính ngữ tên riêng": 3,
+  "네=예|vâng": 4,
+  "아니요|không": 5,
+  "은행|ngân hàng": 6,
+  "이|này": 7,
+  "그|đó": 8,
+  "저|kia": 9,
+  "이름|tên": 10,
+  "성함|quý danh": 11,
+  "이메일|thư điện tử, email": 12,
+  "나=저|tôi": 13,
+  "학생|học sinh": 14,
+  "제|của tôi": 15,
+  "주소|địa chỉ": 16,
+  "주부|nội trợ": 17,
+  "직업|nghề nghiệp": 18,
+  "학과|bộ môn": 19,
+  "공무원|công chức": 20,
+  "학번|mã số sinh viên": 21,
+  "학생증|thẻ sinh viên": 22,
+  "영문과|khoa ngữ văn anh": 23,
+  "영어|tiếng anh": 24,
+  "은행원|nhân viên ngân hàng": 25,
+  "한국어=한국말|tiếng hàn": 26,
+  "한국어과|khoa hàn ngữ": 27,
+  "안녕하세요|xin chào": 28,
+  "안녕하십니까?|xin chào (trịnh trọng)?": 29,
+  "안녕히 가세요.|đi bình an nhé": 30,
+  "안녕히 계세요.|ở lại mạnh khoẻ nhé": 31,
+  "처음 뵙겠습니다.|rất hân hạnh gặp lần đầu": 32,
+  "반갑습니다|rất vui được gặp.": 33,
+  "국어국문학과|khoa ngữ văn": 34,
+  "국적|quốc tịch": 35,
+  "선생님|giáo viên": 36
+};
 function cardPicture(ko,vi){
+ const photo=framePhotos[ko+'|'+vi.toLowerCase()];
+ if(photo)return '<img class="leeScene" src="assets/studio/portraits/'+photo+'.webp" decoding="async" alt="">';
  const num=landmarks.get(ko);
  if(!num||!Object.hasOwn(wordScenes,ko+'|'+vi.toLowerCase())&&ko!=='이탈리아')return visualCue(ko,vi);
  const iso=countryCodes[num-1];
@@ -6924,16 +6988,16 @@ function renderVocab(d){
  const active=box.querySelector('[aria-current="step"]');
  if(active)active.parentElement.scrollLeft=active.offsetLeft-(active.parentElement.clientWidth-active.offsetWidth)/2;
  const scene=box.querySelector('.leeScene img, img.leeScene');
- if(scene)prepareScene(scene);
+ if(scene)frameScene(scene);
  }
  box.addEventListener('error',e=>{
    const pic=e.target.closest?.('.leeScene');
    if(!pic)return;
-   if(e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
+   if(e.target.src.includes('/portraits/')||e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
      const fallback=visualCue(...cards[i],true);
-     if(fallback){pic.outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)prepareScene(img);return}
+     if(fallback){(pic.closest('.scenePlate')||pic).outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)frameScene(img);return}
    }
-   pic.remove();
+   (pic.closest(".scenePlate")||pic).remove();
  },true);
  box.onclick=e=>{
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}

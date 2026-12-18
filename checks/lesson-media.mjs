@@ -72,7 +72,7 @@ try{
      await page.unroute('**/covers/lesson-01.webp');
    }
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -86,8 +86,8 @@ try{
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
  const inventory=await page.evaluate(async()=>{
-   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
-   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0};
+   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
+   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0,portraits:0,firstLessonHD:0};
    for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
      const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
      if(batches.length<2||batches.some(g=>!g.items.length||g.items.length>10))throw Error('size '+cap+' '+bai);
@@ -104,7 +104,10 @@ try{
          paths.add(path);stats.flags++;
        }else if(cue.includes('leeFlag'))throw Error('Unexpected flag');
        const src=cue.match(/src="([^"]+)"/)?.[1];
-       if(src){paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
+       if(src){
+         if(src.includes('/portraits/'))stats.portraits++;
+         if(cap===1&&bai===1&&src.includes('assets/studio/'))stats.firstLessonHD++;
+         paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
      }
    }
    return {...stats,paths:[...paths]};
@@ -112,9 +115,11 @@ try{
  const {paths,...totals}=inventory;
  console.log('Flashcards',JSON.stringify(totals));
  assert.equal(totals.lessons,90);
+ assert.equal(totals.firstLessonHD,60);
+ assert.equal(paths.filter(p=>p.includes('/portraits/')).length,36);
  assert(totals.flags>=17);
  assert.equal(totals.noPicture,0);
- await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
+ await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/portraits/')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
  for(const path of paths)assert(statSync(path).size>100,path);
  for(const cap of [1,2,3,4,5,6]){
    await go('bai-tu-vung.html?cap='+cap+'&bai=1');
@@ -130,6 +135,18 @@ try{
          return box.width>=65&&box.x>=face.x&&box.right<=face.right&&box.y>=face.y&&box.bottom<=face.bottom&&img.src.endsWith('/kr.svg');
        }));
      }
+     const framing=await page.locator('.studyFront').evaluate(async front=>{
+       const img=front.querySelector('.sceneOriginal img');
+       if(!img)return null;
+       await img.decode();
+       await new Promise(r=>requestAnimationFrame(r));
+       const photo=front.querySelector('.sceneOriginal').getBoundingClientRect();
+       const word=front.querySelector('strong').getBoundingClientRect(),face=front.getBoundingClientRect();
+       const ratio=img.dataset.crop?1:img.naturalWidth/img.naturalHeight;
+       return {width:photo.width,height:photo.height,ratio,clear:word.right<=photo.x+1||word.y>=photo.bottom-1,
+         inside:photo.left>=face.left-1&&photo.top>=face.top-1&&photo.right<=face.right+1&&photo.bottom<=face.bottom+1};
+     });
+     if(framing)assert(framing.inside&&framing.clear&&Math.abs(framing.width/framing.height-framing.ratio)<.01,'level '+cap+' width '+width+' '+JSON.stringify(framing));
      const stops=page.locator('.leeStops button');
      await stops.nth(1).click({timeout:4000});
      assert(await page.locator('[data-act=prev]').isDisabled());
@@ -152,7 +169,7 @@ try{
  await page.waitForSelector('.studyFront canvas.renderedScene',{timeout:8000});
  await page.locator('.leeStops button').nth(1).click();
  const pairs=await page.evaluate(async()=>{
-   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
    return milestones(findData(1,1))[1].items.map(x=>x.pair);
  });
  for(let j=1;j<pairs.length;j++){

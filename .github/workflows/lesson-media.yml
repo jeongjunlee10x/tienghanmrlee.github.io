@@ -5,6 +5,7 @@ on:
     paths:
       - 'assets/studio/flags/**'
       - 'assets/studio/places/**'
+      - 'assets/studio/portraits/**'
       - 'assets/studio/card-resample.js'
       - 'assets/studio/covers/**'
       - 'hoc-theo-bai.html'
