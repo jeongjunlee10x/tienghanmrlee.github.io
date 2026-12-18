@@ -8,6 +8,8 @@ function mp3(path){
 }
 for(const row of catalog)mp3('MRLEE_AUDIO/'+row.file);
 for(let n=1;n<=5;n++)mp3('MRLEE_PRO_AUDIO/review/sc1-'+n+'.mp3');
+const texts=new Map(catalog.map(r=>['MRLEE_AUDIO/'+r.file,r.text]));
+let words=0;
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const page=await browser.newPage();
@@ -39,19 +41,41 @@ try{
    }
    await page.evaluate(async level=>{const img=new Image();img.src='assets/v306/images/nav/level-'+level+'.webp';await img.decode()},cap);
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-local1');
-     return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)).map(x=>x.audio));
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-local2');
+     return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
-   for(const row of files){assert.equal(row.length,10);row.forEach(mp3)}
+   for(const row of files){assert.equal(row.length,10);for(const item of row){
+     mp3(item.audio);
+     if(item.kind==='Từ vựng'){
+       words++;
+       assert.equal(texts.get(item.audio),item.ko,item.id);
+       assert(!item.ko.includes('이번 시간에는') && !item.vi.startsWith('Nghe và nhận biết từ:'));
+     }
+   }}
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
+ assert.equal(words,516);
+ console.log('516 vocabulary recordings matched exactly');
  await go('bai-tu-vung.html?cap=1&bai=1');
  await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
  await page.locator('[data-act=listen]').click({timeout:7000});
  await page.waitForFunction(()=>document.querySelector('.leeDeck [role=status]')?.textContent.includes('Đang phát MP3'),null,{timeout:7000});
  await go('bai-nghe-noi.html?cap=1&bai=1');
+ const korea=page.locator('.mr-v5-speaking-card').nth(4);
+ assert.equal(await korea.locator('.mr-v5-sentence-ko').textContent({timeout:7000}),'한국');
+ assert.equal(await korea.locator('.mr-v5-sentence-vi').textContent(),'Hàn Quốc');
+ await korea.locator('.mr-lesson-play').click({timeout:5000});
+ await page.waitForFunction(()=>document.querySelectorAll('.mr-v5-audio-main')[4].currentTime>0,null,{timeout:6000});
  await page.locator('.lee-listen [data-start]').click({timeout:7000});
  await page.waitForFunction(()=>document.querySelector('.mr-v5-audio-main')?.currentTime>0,null,{timeout:8000});
+ await page.locator('.lee-listen [data-stop]').click();
+ await page.locator('select[name=tempo]').selectOption('1.25');
+ await page.locator('select[name=gap]').selectOption('0');
+ await page.locator('select[name=times]').selectOption('2');
+ await page.locator('.lee-listen [data-start]').click();
+ await page.waitForFunction(()=>document.querySelector('.lee-listen [role=status]').textContent.includes('Lần 2'),null,{timeout:10000});
+ await page.waitForFunction(()=>document.querySelectorAll('.mr-v5-audio-main')[1].currentTime>0,null,{timeout:10000});
+ assert.equal(await page.locator('.mr-v5-audio-main').nth(1).evaluate(a=>a.playbackRate),1.25);
  await page.locator('.lee-listen [data-stop]').click();
  await go('nghe-toan-bo.html');
  await page.waitForSelector('#results .lee-listen',{timeout:7000});

@@ -1,7 +1,7 @@
 (() => {
   if (window.LeeListen) return;
   const safe = path => /^(?:MRLEE_AUDIO|MRLEE_PRO_AUDIO)\/[\w/-]+\.mp3$/.test(path);
-  const normalize = s => String(s).normalize('NFC').trim().replace(/\s+/g,' ');
+  const normalize = s => String(s).normalize('NFC').trim().replace(/\s+/g,' ').replace(/\s*=\s*/g,'=').replace(/=$/,'').replace(/(\d) (월|일)/g,'$1$2');
   const player = new Audio();
   let catalog, version=0, active, sequence, timer;
   const setCatalog = rows => {
@@ -21,6 +21,17 @@
       .then(r=>{if(!r.ok)throw Error();return r.json()}).then(setCatalog)
       .catch(err=>{catalog=null;throw err});
   }
+  async function matchButtons(container){
+    const controls=container.querySelectorAll('[data-read-example],[data-local-label]');
+    if(!controls.length)return;
+    try{
+      const files=await lookup();
+      for(const b of controls){
+        const label=b.dataset.readExample||b.dataset.localLabel;
+        if(!files.has(normalize(label)))b.remove();
+      }
+    }catch{/* A click can retry after a temporary network error. */}
+  }
   function cancel(){
     version++;
     clearTimeout(timer);timer=null;
@@ -38,6 +49,7 @@
       if(token!==version)return;
       const path=files.get(normalize(text));
       if(!path){note('Chưa có MP3 khớp với nội dung này trong thư viện.');return}
+      player.onended=()=>{if(token===version && status)note('Đã nghe xong.')};
       player.src=path;
       player.defaultPlaybackRate=player.playbackRate=rate;
       active=player;
@@ -96,10 +108,10 @@
     get('[data-stop]').onclick=()=>{cancel();status.textContent='Đã dừng.'};
     host.prepend(bar);
   }
-  window.LeeListen={say,cancel,mount,setCatalog,safe};
+  window.LeeListen={say,cancel,mount,setCatalog,safe,matchButtons};
   window.addEventListener('pagehide',cancel);
   document.addEventListener('play',e=>{
-    if(e.target instanceof HTMLAudioElement && e.target!==active){cancel();active=e.target}
+    if(e.target instanceof HTMLAudioElement && e.target!==active && !e.target.paused){cancel();active=e.target}
   },true);
   if(typeof ResizeObserver!=='undefined'){
     const box=document.getElementById('lessonVocab');

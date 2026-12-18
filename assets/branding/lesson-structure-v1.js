@@ -31,6 +31,7 @@
        window.LeeListen?.say(text);
      }
    });
+   if(!existingAudio)b.dataset.localLabel=text;
    container.append(b);
  }
  function enhanceGrammar(){
@@ -47,6 +48,7 @@
      const example=card.querySelector('.mr-sc-example');const ko=example?.querySelector('.mr-sc-example-ko')?.textContent?.trim();
      if(ko&&example){const row=document.createElement('div');row.className='mr-lesson-audio-row';example.after(row);addPlay(row,ko,null,'🔊 Nghe ví dụ');}
    });
+   window.LeeListen?.matchButtons(wrap);
  }
  function enhanceVocab(){
    const grid=document.querySelector('#lessonVocab [data-vocab-list]');if(!grid)return;

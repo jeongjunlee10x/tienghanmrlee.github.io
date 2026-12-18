@@ -12,7 +12,7 @@
   if(!text)return false;
   speaking=true;
   if(window.LeeListen)window.LeeListen.say(text,null,rate);
-  else (loadAudio ||= import('./assets/studio/listen.js?v=1')).then(()=>{
+  else (loadAudio ||= import('./assets/studio/listen.js?v=2')).then(()=>{
     if(speaking)window.LeeListen.say(text,null,rate);
   }).catch(()=>{loadAudio=null;alert('Không tải được trình phát MP3.')});
   return true;
