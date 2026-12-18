@@ -1,0 +1,29 @@
+name: Check published cards and photographs
+on:
+  push:
+    branches: [verify-mrlee-framing-dec18]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets/studio
+      - run: |
+          set -eo pipefail
+          url=https://mrlee-b6a.pages.dev
+          for i in {1..30}; do
+            curl -fsSL "$url/bai-tu-vung" -o /tmp/page && grep -q '20261218-frame2' /tmp/page && break
+            sleep 10
+          done
+          grep -q '20261218-frame2' /tmp/page
+          curl -fsSL "$url/mrlee-lesson-page.js?v=20261218-frame2" | cmp - mrlee-lesson-page.js
+          curl -fsSL "$url/assets/studio/immersive.css?v=20261218-frame2" | cmp - assets/studio/immersive.css
+          ls assets/studio/portraits/*.webp | xargs -P 5 -n 1 sh -ec 'curl -fsSL --retry 3 "https://mrlee-b6a.pages.dev/$1" | cmp - "$1" && echo "$1 OK"' _ > /tmp/results
+          wc -l /tmp/results
+          test "$(wc -l < /tmp/results)" -eq 36
