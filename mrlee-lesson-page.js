@@ -6789,14 +6789,37 @@ function topicDeck(d){
 const landmarks=new Map('한국 베트남 말레이시아 일본 미국 중국 태국 호주 몽골 인도네시아 필리핀 인도 영국 독일 프랑스 러시아 이탈리아 약사 운전기사 관광_가이드'.split(' ').map((ko,i)=>[ko.replace('_',' '),i+1]));
 const countryCodes='kr vn my jp us cn th au mn id ph in gb de fr ru it'.split(' ');
 let sceneWorker,sceneRequest=0;
+function frameScene(img){
+ const front=img.closest('.studyFront'),base=img.closest('.leeScene');
+ const plate=document.createElement('span'),glow=document.createElement('span'),frame=document.createElement('span');
+ plate.className='scenePlate';plate.setAttribute('aria-hidden','true');
+ glow.className='sceneGlow';frame.className='sceneOriginal';
+ base.before(plate);plate.append(glow,frame);frame.append(base);
+ const word=front.querySelector('strong');
+ word.classList.toggle('longWord',word.textContent.length>7);
+ const crop=img.dataset.crop?.split(',').map(Number);
+ const sync=()=>{
+   const w=crop?.[2]||img.naturalWidth,h=crop?.[3]||img.naturalHeight;
+   if(!w||!h)return;
+   frame.style.setProperty('--ratio',String(w/h));
+   frame.style.setProperty('--limit',Math.round(w*2.15)+'px');
+   glow.style.backgroundImage='url("'+img.src+'")';
+   if(crop){
+     glow.style.backgroundSize=(100*img.naturalWidth/w)+'% '+(100*img.naturalHeight/h)+'%';
+     glow.style.backgroundPosition=(100*crop[0]/(img.naturalWidth-w))+'% '+(100*crop[1]/(img.naturalHeight-h))+'%';
+   }
+ };
+ if(img.complete)sync();else img.addEventListener('load',sync,{once:true});
+ prepareScene(img);
+}
 async function prepareScene(img){
  const id=++sceneRequest;
  try{
    await img.decode();
    if(!img.isConnected||id!==sceneRequest||!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return;
-   const face=img.closest('.studyFront');
+   const face=img.closest('.sceneOriginal');
    const [x,y,w,h]=img.dataset.crop?img.dataset.crop.split(',').map(Number):[0,0,img.naturalWidth,img.naturalHeight];
-   const scale=Math.min(6,1920/Math.max(w,h),Math.max(face.clientWidth/w,face.clientHeight/h)*Math.min(2,window.devicePixelRatio||1));
+   const scale=Math.min(4,1920/Math.max(w,h),Math.max(1.2,face.clientWidth/w*Math.min(2,window.devicePixelRatio||1)));
    if(scale<=1.03)return;
    const image=await createImageBitmap(img,x,y,w,h);
    if(!img.isConnected||id!==sceneRequest){image.close();return}
@@ -6924,16 +6947,16 @@ function renderVocab(d){
  const active=box.querySelector('[aria-current="step"]');
  if(active)active.parentElement.scrollLeft=active.offsetLeft-(active.parentElement.clientWidth-active.offsetWidth)/2;
  const scene=box.querySelector('.leeScene img, img.leeScene');
- if(scene)prepareScene(scene);
+ if(scene)frameScene(scene);
  }
  box.addEventListener('error',e=>{
    const pic=e.target.closest?.('.leeScene');
    if(!pic)return;
    if(e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
      const fallback=visualCue(...cards[i],true);
-     if(fallback){pic.outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)prepareScene(img);return}
+     if(fallback){(pic.closest('.scenePlate')||pic).outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)frameScene(img);return}
    }
-   pic.remove();
+   (pic.closest(".scenePlate")||pic).remove();
  },true);
  box.onclick=e=>{
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}

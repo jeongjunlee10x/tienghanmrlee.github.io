@@ -72,7 +72,7 @@ try{
      await page.unroute('**/covers/lesson-01.webp');
    }
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -86,7 +86,7 @@ try{
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
  const inventory=await page.evaluate(async()=>{
-   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
    const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0};
    for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
      const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
@@ -152,7 +152,7 @@ try{
  await page.waitForSelector('.studyFront canvas.renderedScene',{timeout:8000});
  await page.locator('.leeStops button').nth(1).click();
  const pairs=await page.evaluate(async()=>{
-   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
    return milestones(findData(1,1))[1].items.map(x=>x.pair);
  });
  for(let j=1;j<pairs.length;j++){
