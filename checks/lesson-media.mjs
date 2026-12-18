@@ -32,7 +32,7 @@ try{
    const url=route.request().url();
    if(!url.startsWith(origin))return route.abort();
    if(url===origin+'auth-guard.js')return route.fulfill({contentType:'application/javascript',body:"document.documentElement.dataset.mrleeAuth='verified'"});
-   if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
+   if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|card-resample|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
      return route.fulfill({contentType:'application/javascript',body:''});
    return route.continue();
  });
@@ -72,7 +72,7 @@ try{
      await page.unroute('**/covers/lesson-01.webp');
    }
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-hd1');
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -85,13 +85,102 @@ try{
    }}
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
+ const inventory=await page.evaluate(async()=>{
+   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0};
+   for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
+     const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
+     if(batches.length<2||batches.some(g=>!g.items.length||g.items.length>10))throw Error('size '+cap+' '+bai);
+     const items=batches.flatMap(g=>g.items);
+     if(items.length!==all.length||items.some((v,j)=>v.index!==all[j].index)||new Set(items.map(v=>v.index)).size!==items.length)throw Error('order');
+     stats.lessons++;stats.stops+=batches.length;stats.cards+=items.length;
+     for(const item of items){
+       const cue=item.example?'example':cardPicture(...item.pair);
+       if(!cue)stats.noPicture++;
+       const code=new Map('한국:kr 베트남:vn 말레이시아:my 일본:jp 미국:us 중국:cn 태국:th 호주:au 몽골:mn 인도네시아:id 필리핀:ph 인도:in 영국:gb 독일:de 프랑스:fr 러시아:ru 이탈리아:it'.split(' ').map(p=>p.split(':'))).get(item.pair[0]);
+       if(code){
+         const path='assets/studio/flags/'+code+'.svg';
+         if(!cue.includes(path))throw Error('Flag mismatch '+item.pair[0]);
+         paths.add(path);stats.flags++;
+       }else if(cue.includes('leeFlag'))throw Error('Unexpected flag');
+       const src=cue.match(/src="([^"]+)"/)?.[1];
+       if(src){paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
+     }
+   }
+   return {...stats,paths:[...paths]};
+ });
+ const {paths,...totals}=inventory;
+ console.log('Flashcards',JSON.stringify(totals));
+ assert.equal(totals.lessons,90);
+ assert(totals.flags>=17);
+ assert.equal(totals.noPicture,0);
+ await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
+ for(const path of paths)assert(statSync(path).size>100,path);
+ for(const cap of [1,2,3,4,5,6]){
+   await go('bai-tu-vung.html?cap='+cap+'&bai=1');
+   await page.waitForSelector('.leeStops button',{timeout:7000});
+   for(const width of [390,1440]){
+     await page.setViewportSize({width,height:900});
+     assert(await page.evaluate(()=>document.querySelector('.leeFace').getBoundingClientRect().right<=innerWidth+2),'overflow level '+cap);
+     if(cap===1){
+       const flag=page.locator('.leeFlag');
+       await flag.evaluate(img=>img.decode());
+       assert(await flag.evaluate(img=>{
+         const box=img.getBoundingClientRect(),face=img.closest('.studyFront').getBoundingClientRect();
+         return box.width>=65&&box.x>=face.x&&box.right<=face.right&&box.y>=face.y&&box.bottom<=face.bottom&&img.src.endsWith('/kr.svg');
+       }));
+     }
+     const stops=page.locator('.leeStops button');
+     await stops.nth(1).click({timeout:4000});
+     assert(await page.locator('[data-act=prev]').isDisabled());
+     assert.equal(await stops.nth(1).getAttribute('aria-current'),'step');
+     await stops.first().click();
+   }
+ }
+ await go('bai-tu-vung.html?cap=1&bai=1');
+ await page.waitForSelector('.leeStops button');
+ await page.locator('.leeStops button').nth(1).click();
+ await page.locator('[data-act=flip]').click();
+ await page.locator('[data-act=next]').click();
+ await page.reload();
+ await page.waitForSelector('.leeStops [aria-current]');
+ assert.equal(await page.locator('.leeStops [aria-current]').getAttribute('data-start'),'10');
+ assert.equal(await page.locator('.leeDeck progress').getAttribute('value'),'1');
+ await page.locator('.leeStops button').first().click();
+ assert.equal(await page.locator('.leeDeck progress').getAttribute('value'),'0');
+ await page.locator('.leeStops button').nth(2).click();
+ await page.waitForSelector('.studyFront canvas.renderedScene',{timeout:8000});
+ await page.locator('.leeStops button').nth(1).click();
+ const pairs=await page.evaluate(async()=>{
+   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
+   return milestones(findData(1,1))[1].items.map(x=>x.pair);
+ });
+ for(let j=1;j<pairs.length;j++){
+   await page.locator('[data-act=flip]').click();
+   await page.locator('[data-act=next]').click();
+ }
+ for(let j=0;j<pairs.length;j++){
+   const word=await page.locator('.leeDeck p strong').textContent({timeout:4000});
+   const answer=pairs.find(p=>p[0]===word)[1];
+   const choices=await page.locator('[data-choice]').allTextContents();
+   assert(choices.every(v=>pairs.some(p=>p[1]===v)));
+   await page.locator('[data-choice]').nth(choices.indexOf(answer)).click();
+ }
+ await page.waitForSelector('.leeRecap',{timeout:4000});
+ console.log('Independent milestones, per-card progress, resampling, review and boundaries passed');
+ await page.evaluate(()=>{localStorage.clear();localStorage.setItem('mrlee.deck.topics.v2.1.1','[0,2,4]')});
+ await page.reload();
+ await page.waitForSelector('.leeStops button');
+ assert.equal(await page.locator('.leeDeck progress').getAttribute('value'),'3');
+ await page.evaluate(()=>localStorage.clear());
+ await page.setViewportSize({width:390,height:900});
  assert.equal(words,516);
  console.log('516 vocabulary recordings matched exactly');
  await go('bai-tu-vung.html?cap=1&bai=1');
  await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
  const face=page.locator('.studyFront').first();
- await face.locator('img').evaluate(img=>img.decode());
- assert(await face.locator('img').evaluate(img=>img.naturalWidth>=580));
+ await face.locator('img.leeScene').evaluate(img=>img.decode());
+ assert(await face.locator('img.leeScene').evaluate(img=>img.naturalWidth>=580));
  const shot=PNG.sync.read(await face.screenshot({animations:'disabled'}));
  photoVisible(shot,{x:0,y:0,width:shot.width,height:shot.height},'Flashcard');
  await page.locator('[data-act=listen]').click({timeout:7000});
