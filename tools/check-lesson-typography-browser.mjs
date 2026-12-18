@@ -63,7 +63,9 @@ try{
       panel:panel?getComputedStyle(panel).backgroundColor:'',
       bodyVisible:style('body').visibility!=='hidden',
       korean:koreans,
-      vocabCount:Number(document.querySelector('#lessonVocab progress')?.max),
+      vocabCount:[...document.querySelectorAll('#lessonVocab .leeStops button')].reduce((sum,b)=>sum+Number(b.dataset.size),0),
+      currentSize:Number(document.querySelector('#lessonVocab .leeStops [aria-current]')?.dataset.size),
+      progressMax:Number(document.querySelector('#lessonVocab progress')?.max),
       grammarCount:document.querySelectorAll('#lessonGrammar .mr-sc-grammar-card').length,
       speakingCount:document.querySelectorAll('#lessonSpeak .mr-v5-speaking').length,
       speakingCards:[...document.querySelectorAll('#lessonSpeak .mr-v5-speaking-card')].map(card=>{
@@ -109,6 +111,8 @@ try{
     'Korean grammar, vocab or speaking text too small');
    assert(result.korean.some(x=>/[가-힣]/.test(x.text)),'Korean lesson text absent');
    assert(result.vocabCount>=25,'Vocabulary did not render '+url);
+   assert(result.currentSize>0&&result.currentSize<=10,'Invalid milestone size');
+   assert.equal(result.progressMax,result.currentSize,'Progress must belong to the active milestone');
    const deck=page.locator('#lessonVocab');
    assert.equal(await deck.locator('.leeFace').count(),1);
    const next=deck.locator('[data-act="next"]');

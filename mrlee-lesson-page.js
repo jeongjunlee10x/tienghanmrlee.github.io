@@ -6862,7 +6862,7 @@ function renderVocab(d){
    const active=section(i);
    return '<nav class="leeStops" aria-label="Mốc từ vựng">'+groups.map(g=>{
      const num=count(g),size=g.items.length;
-     return `<button type="button" data-act="topic" data-start="${g.start}" ${g===active?'aria-current="step"':''} title="${esc(g.vi)}"><b>Mốc ${g.number}</b><small>${num===size?'✓ ':''}${num}/${size}</small></button>`;
+     return `<button type="button" data-act="topic" data-start="${g.start}" data-size="${size}" ${g===active?'aria-current="step"':''} title="${esc(g.vi)}"><b>Mốc ${g.number}</b><small>${num===size?'✓ ':''}${num}/${size}</small></button>`;
    }).join('')+'</nav><div class="leeMilestone"><b>'+esc(active.vi)+'</b><span>Từ '+(active.start+1)+'–'+(active.start+active.items.length)+'</span></div>';
  }
  let review=null;
