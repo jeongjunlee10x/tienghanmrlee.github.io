@@ -6786,7 +6786,8 @@ function topicDeck(d){
  add('새 단어','Từ mới',[...unused]);
  return groups;
 }
-const landmarks=new Map('한국 베트남 말레이시아 일본 미국 중국 태국 호주 몽골 인도네시아 필리핀 인도 영국 독일 프랑스 러시아'.split(' ').map((ko,i)=>[ko,i+1]));
+const landmarks=new Map('한국 베트남 말레이시아 일본 미국 중국 태국 호주 몽골 인도네시아 필리핀 인도 영국 독일 프랑스 러시아 이탈리아 약사 운전기사 관광_가이드'.split(' ').map((ko,i)=>[ko.replace('_',' '),i+1]));
+const countryCodes='kr vn my jp us cn th au mn id ph in gb de fr ru it'.split(' ');
 let sceneWorker,sceneRequest=0;
 async function prepareScene(img){
  const id=++sceneRequest;
@@ -6818,9 +6819,10 @@ async function prepareScene(img){
 }
 function cardPicture(ko,vi){
  const num=landmarks.get(ko);
- if(num&&wordScenes[ko+'|'+vi.toLowerCase()]!==undefined)
-   return '<img class="leeScene" src="assets/studio/places/place-'+num+'.webp" alt="" decoding="async">';
- return visualCue(ko,vi);
+ if(!num||!Object.hasOwn(wordScenes,ko+'|'+vi.toLowerCase())&&ko!=='이탈리아')return visualCue(ko,vi);
+ const iso=countryCodes[num-1];
+ const flag=iso?'<img class="leeFlag" alt="" aria-hidden="true" width="104" height="78" src="assets/studio/flags/'+iso+'.svg">':'';
+ return '<img class="leeScene" src="assets/studio/places/place-'+num+'.webp" alt="" decoding="async">'+flag;
 }
 function milestones(d){
  const blocks=[];

@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'assets/studio/flags/**'
       - 'assets/studio/places/**'
       - 'assets/studio/card-resample.js'
       - 'assets/studio/covers/**'

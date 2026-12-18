@@ -87,7 +87,7 @@ try{
  }
  const inventory=await page.evaluate(async()=>{
    const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-stop1');
-   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0};
+   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0};
    for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
      const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
      if(batches.length<2||batches.some(g=>!g.items.length||g.items.length>10))throw Error('size '+cap+' '+bai);
@@ -97,6 +97,12 @@ try{
      for(const item of items){
        const cue=item.example?'example':cardPicture(...item.pair);
        if(!cue)stats.noPicture++;
+       const code=new Map('한국:kr 베트남:vn 말레이시아:my 일본:jp 미국:us 중국:cn 태국:th 호주:au 몽골:mn 인도네시아:id 필리핀:ph 인도:in 영국:gb 독일:de 프랑스:fr 러시아:ru 이탈리아:it'.split(' ').map(p=>p.split(':'))).get(item.pair[0]);
+       if(code){
+         const path='assets/studio/flags/'+code+'.svg';
+         if(!cue.includes(path))throw Error('Flag mismatch '+item.pair[0]);
+         paths.add(path);stats.flags++;
+       }else if(cue.includes('leeFlag'))throw Error('Unexpected flag');
        const src=cue.match(/src="([^"]+)"/)?.[1];
        if(src){paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
      }
@@ -106,6 +112,9 @@ try{
  const {paths,...totals}=inventory;
  console.log('Flashcards',JSON.stringify(totals));
  assert.equal(totals.lessons,90);
+ assert(totals.flags>=17);
+ assert.equal(totals.noPicture,0);
+ await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);
  for(const path of paths)assert(statSync(path).size>100,path);
  for(const cap of [1,2,3,4,5,6]){
    await go('bai-tu-vung.html?cap='+cap+'&bai=1');
@@ -113,6 +122,14 @@ try{
    for(const width of [390,1440]){
      await page.setViewportSize({width,height:900});
      assert(await page.evaluate(()=>document.querySelector('.leeFace').getBoundingClientRect().right<=innerWidth+2),'overflow level '+cap);
+     if(cap===1){
+       const flag=page.locator('.leeFlag');
+       await flag.evaluate(img=>img.decode());
+       assert(await flag.evaluate(img=>{
+         const box=img.getBoundingClientRect(),face=img.closest('.studyFront').getBoundingClientRect();
+         return box.width>=65&&box.x>=face.x&&box.right<=face.right&&box.y>=face.y&&box.bottom<=face.bottom&&img.src.endsWith('/kr.svg');
+       }));
+     }
      const stops=page.locator('.leeStops button');
      await stops.nth(1).click({timeout:4000});
      assert(await page.locator('[data-act=prev]').isDisabled());
@@ -162,8 +179,8 @@ try{
  await go('bai-tu-vung.html?cap=1&bai=1');
  await page.waitForSelector('.studyFront .leeScene',{timeout:6000});
  const face=page.locator('.studyFront').first();
- await face.locator('img').evaluate(img=>img.decode());
- assert(await face.locator('img').evaluate(img=>img.naturalWidth>=580));
+ await face.locator('img.leeScene').evaluate(img=>img.decode());
+ assert(await face.locator('img.leeScene').evaluate(img=>img.naturalWidth>=580));
  const shot=PNG.sync.read(await face.screenshot({animations:'disabled'}));
  photoVisible(shot,{x:0,y:0,width:shot.width,height:shot.height},'Flashcard');
  await page.locator('[data-act=listen]').click({timeout:7000});

@@ -94,3 +94,11 @@ html body #mrleeLessonDirectory #lessonGrid [data-scene="lesson-2-13"] .nav-less
  #mrleeLessonDirectory #lessonVocab .leeStops button{gap:3px;flex-direction:column;padding:5px 12px;font-size:13px}
  #lessonVocab .leeMilestone{font-size:14px}
 }
+
+html body #mrleeLessonDirectory #lessonVocab .leeDeck .studyFront img.leeFlag{
+ display:block!important;position:absolute!important;left:clamp(12px,2.3cqw,24px)!important;top:clamp(12px,2.3cqw,24px)!important;
+ width:clamp(68px,14cqw,136px)!important;height:auto!important;aspect-ratio:4/3!important;min-width:0!important;max-width:38%!important;
+ padding:0!important;margin:0!important;box-sizing:content-box!important;border:3px solid white!important;
+ border-radius:6px!important;box-shadow:0 2px 12px #00132970;object-fit:contain!important;
+ pointer-events:none;z-index:3;transform:none!important;background:white;
+}
