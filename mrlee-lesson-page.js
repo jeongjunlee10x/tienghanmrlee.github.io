@@ -18,7 +18,7 @@ const currentPool=ROADMAP_UNITS.filter(x=>x.level===cap);
 const data=[...SC_LESSONS,...ADVANCED_LESSONS].map(x=>({...x,ordinal:(x.cap-1)*15+x.bai})).sort((a,b)=>a.ordinal-b.ordinal);
 const findData=(a,b)=>data.find(x=>x.cap===a&&x.bai===b);
 const findRoadmap=(a,b)=>ROADMAP_UNITS.find(x=>x.level===a&&x.number===b);
-function speak(ko){if(!('speechSynthesis' in window)){alert('Trình duyệt chưa hỗ trợ giọng đọc.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ko);u.lang='ko-KR';u.rate=.85;u.pitch=1;speechSynthesis.speak(u);}
+function speak(ko){window.LeeListen.say(ko)}
 function grammarExamples(g){
   const t=String(g.example||'');
   if(!t)return [];
@@ -131,7 +131,9 @@ function listLessons(){
     const d=findData(cap,u.number),count=(d?.vocab?.length||0)+(supplements[cap+'.'+u.number]?.length||0);
     const mark=u.number/3;
     const checkpoint=cap===1&&Number.isInteger(mark)?'<a class="mr-checkpoint" href="moc-kiem-tra.html?moc='+mark+'"><strong>Mốc kiểm tra '+mark+' · Bài '+(u.number-2)+'–'+u.number+'</strong><span>Nghe · Đọc · Dịch · Viết</span><b>Vào ôn tập →</b></a>':'';
-    return `<a class="mr-new-card" href="bai-tu-vung.html?cap=${cap}&bai=${u.number}"><strong>Bài ${u.number}: ${esc(u.title)}</strong><span lang="ko">${esc(u.ko)}</span><span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
+    const pos=u.number-1;
+    const cover=`<i class="nav-lesson-art" aria-hidden="true" style="--photo:url('assets/v306/images/nav/level-${cap}.webp');--xy:${pos%5*25}% ${Math.floor(pos/5)*50}%"></i>`;
+    return `<a class="mr-new-card" data-no-tts data-scene="lesson-${cap}-${u.number}" href="bai-tu-vung.html?cap=${cap}&bai=${u.number}">${cover}<strong>Bài ${u.number}: ${esc(u.title)}</strong>${u.ko && u.ko!==u.title?'<span lang="ko">'+esc(u.ko)+'</span>':''}<span>${esc(d?.grammar?.map(g=>g.formula).join(' · ')||u.grammar)}</span><em>${count} từ · 10 câu luyện nói · 15 bộ bài tập →</em></a>`+checkpoint;
   }).join('');
 }
 function lessonExampleMarkup(raw){
@@ -6227,14 +6229,9 @@ let review=null;
  }
  if(a==='listen'){
  const status=box.querySelector('[role=status]');
- if(!window.speechSynthesis){status.textContent='Trình duyệt chưa hỗ trợ đọc tiếng Hàn.';return}
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance((ordered[i].example&&/^\d+월$/.test(cards[i][0])?ordered[i].example:cards[i][0]).replace(/[=~\/·]+/g,', ').replace(/^, /,''));
- u.lang='ko-KR';u.rate=.85;
- u.onerror=ev=>{if(!['canceled','interrupted'].includes(ev.error))status.textContent='Không phát được. Hãy kiểm tra giọng tiếng Hàn trên thiết bị.'};
- speechSynthesis.speak(u);return;
+ window.LeeListen.say(cards[i][0],status);return;
  }
- window.speechSynthesis?.cancel();
+ window.LeeListen.cancel();
  if(a==='flip'){
  flipped=!flipped;
  b.setAttribute('aria-pressed',String(flipped));
@@ -6285,7 +6282,7 @@ async function toggleRecord(btn,play){
   }catch(err){alert(`Không thể sử dụng micro: ${err?.message||'Vui lòng cấp quyền.'}`);}
 }
 function renderSpeaking(d,samples){
-  // Compact lesson speaking cards: one real MP3 player + browser TTS fallback +
+  // Lesson MP3 and
   // optional local recording. The global listening enhancer opts out only here
   // to avoid duplicating speed/play/replay controls next to native audio.
   const host=$('lessonSpeak');
@@ -6300,14 +6297,12 @@ function renderSpeaking(d,samples){
       <div class="mr-v5-speak-tools">
         <div class="mr-v5-audio-group">
           <span class="mr-v5-tool-label">🎧 Nghe mẫu tiếng Hàn</span>
-          <audio controls preload="metadata" class="mr-v5-audio-main"
-            data-mrlee-pro-file="${i}" src="${esc(s.audio)}"
+          <audio controls preload="none" class="mr-v5-audio-main"
+            data-mrlee-pro-file="${i}" src="${window.LeeListen.safe(s.audio)?esc(s.audio):''}"
             aria-label="MP3 câu nghe ${i+1}"></audio>
           <span class="mr-v5-audio-error" data-mrlee-pro-error="${i}" role="status"></span>
         </div>
         <div class="mr-v5-actions">
-          <button class="mr-new-btn mr-v5-fallback" data-play="${i}" type="button"
-            aria-label="Nghe giọng trình duyệt câu ${i+1}">🗣️ Giọng dự phòng</button>
           <button class="mr-new-btn mr-v5-record" data-record="${i}" type="button"
             aria-label="Ghi âm câu ${i+1}">🎙️ Ghi âm</button>
         </div>
@@ -6315,17 +6310,17 @@ function renderSpeaking(d,samples){
           aria-label="Nghe lại bản ghi âm câu ${i+1}"></audio>
       </div>
     </article>`).join('')}</div>`;
+  window.LeeListen.mount(host,'audio.mr-v5-audio-main');
   host.querySelectorAll('[data-mrlee-pro-file]').forEach(a=>{
     a.addEventListener('error',()=>{
       const status=host.querySelector(`[data-mrlee-pro-error="${a.dataset.mrleeProFile}"]`);
-      if(status)status.textContent='MP3 chưa tải được. Có thể dùng giọng dự phòng.';
+      if(status)status.textContent='MP3 chưa tải được. Hãy kiểm tra kết nối và phát lại.';
     });
   });
-  // Delegation preserves all ten TTS and recording actions even as UI changes.
+
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
-    if(button.hasAttribute('data-play'))speak(samples[Number(button.dataset.play)].ko);
     if(button.hasAttribute('data-record')){
       const player=host.querySelector(`[data-audio="${button.dataset.record}"]`);
       toggleRecord(button,player);

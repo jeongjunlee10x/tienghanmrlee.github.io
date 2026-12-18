@@ -1,0 +1,55 @@
+import {chromium} from 'playwright-core';
+import {readFileSync,statSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const catalog=JSON.parse(readFileSync('MRLEE_AUDIO/catalog.json'));
+function mp3(path){
+  assert(/^(MRLEE_AUDIO|MRLEE_PRO_AUDIO)\/[\w/-]+\.mp3$/.test(path),path);
+  assert(statSync(path).size>512,path);
+}
+for(const row of catalog)mp3('MRLEE_AUDIO/'+row.file);
+for(let n=1;n<=5;n++)mp3('MRLEE_PRO_AUDIO/review/sc1-'+n+'.mp3');
+const browser=await chromium.launch({channel:'chrome'});
+try{
+ const page=await browser.newPage();
+ const origin='http://127.0.0.1:8123/';
+ // Isolate the local static lesson views from sign-in, analytics and backend writes.
+ await page.route('**/*',route=>{
+   const url=route.request().url();
+   if(!url.startsWith(origin))return route.abort();
+   if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
+     return route.fulfill({contentType:'application/javascript',body:''});
+   return route.continue();
+ });
+ page.on('pageerror',error=>console.log(error.message));
+ const go=async url=>page.goto(origin+url,{waitUntil:'domcontentloaded'});
+ for(let cap=1;cap<=6;cap++){
+   await go('hoc-theo-bai.html?cap='+cap);
+   await page.waitForSelector('#lessonGrid a.mr-new-card',{timeout:10000});
+   for(const width of [1440,390]){
+     await page.setViewportSize({width,height:900});
+     const cards=await page.locator('#lessonGrid a.mr-new-card').evaluateAll(items=>items.map(a=>{
+       const pic=a.querySelector('i.nav-lesson-art');
+       const rect=a.getBoundingClientRect(),p=pic.getBoundingClientRect(),css=getComputedStyle(pic,'::before');
+       return {id:a.dataset.scene,src:css.backgroundImage,xy:css.backgroundPosition,fit:Math.abs(p.x-rect.x)<1&&Math.abs(p.y-rect.y)<1&&Math.abs(p.width-rect.width)<1&&Math.abs(p.height-rect.height)<1&&parseFloat(css.width)>=rect.width-.5&&parseFloat(css.height)>=rect.height-.5&&a.scrollWidth<=a.clientWidth+1};
+     }));
+     assert.equal(cards.length,15);
+     assert.equal(new Set(cards.map(c=>c.xy)).size,15);
+     for(const [index,c] of cards.entries())assert(c.id==='lesson-'+cap+'-'+(index+1)&&c.src.includes('level-'+cap+'.webp')&&c.fit,JSON.stringify(c));
+   }
+   const files=await page.evaluate(async level=>{
+     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-local1');
+     return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)).map(x=>x.audio));
+   },cap);
+   for(const row of files){assert.equal(row.length,10);row.forEach(mp3)}
+   console.log('Level',cap,'15 covers at both widths, 150 local tracks');
+ }
+ await go('bai-nghe-noi.html?cap=1&bai=1');
+ await page.locator('.lee-listen [data-start]').click({timeout:7000});
+ await page.waitForFunction(()=>document.querySelector('.mr-v5-audio-main')?.currentTime>0,null,{timeout:8000});
+ await page.locator('.lee-listen [data-stop]').click();
+ await go('nghe-toan-bo.html');
+ await page.waitForSelector('#results .lee-listen',{timeout:7000});
+ await go('moc-kiem-tra.html?moc=5');
+ await page.waitForSelector('audio[src$="sc1-5.mp3"]',{timeout:7000});
+ console.log('Library, lesson playback and reviews passed');
+}finally{await browser.close()}

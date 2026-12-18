@@ -16,21 +16,19 @@
  function stopActive(){if(active){try{active.rec.stop()}catch{};if(active.btn){active.btn.disabled=false;active.btn.textContent='🎙️ Ghi âm & chấm điểm';}active=null;}}
  function addPlay(container,text,existingAudio,label){
    if(container.querySelector('.mr-lesson-play'))return;
-   const b=document.createElement('button');b.type='button';b.className='mr-lesson-action mr-lesson-play';b.textContent=label||'🔊 Nghe mẫu';b.setAttribute('aria-label','Nghe tiếng Hàn với tốc độ 0,85x');
+   const b=document.createElement('button');b.type='button';b.className='mr-lesson-action mr-lesson-play';b.textContent=label||'🔊 Nghe mẫu';b.setAttribute('aria-label',label||'Nghe mẫu');
    b.addEventListener('click',()=>{
      if(existingAudio&&existingAudio.getAttribute('src')){
        try{
          if(!existingAudio.paused){existingAudio.pause();return}
          document.querySelectorAll('audio').forEach(a=>{if(a!==existingAudio&&!a.paused)a.pause()});
-         existingAudio.playbackRate=RATE;existingAudio.currentTime=0;
+         existingAudio.currentTime=0;
          const promise=existingAudio.play();if(promise?.catch)promise.catch(()=>fallback());
        }catch{fallback()}
      }else fallback();
      function fallback(){
-       if(!('speechSynthesis' in window)){alert('Trình duyệt chưa hỗ trợ giọng Hàn.');return}
-       speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=RATE;
-       const voice=speechSynthesis.getVoices().find(v=>v.lang?.toLowerCase()==='ko-kr');if(voice)u.voice=voice;
-       speechSynthesis.speak(u);
+       if(existingAudio)return;
+       window.LeeListen?.say(text);
      }
    });
    container.append(b);
@@ -58,6 +56,7 @@
    });
  }
  function gradeSpeech(card,btn,expected){
+   window.LeeListen?.cancel();
    if(active&&active.btn===btn){stopActive();return}
    stopActive();
    let result=card.querySelector('.mr-lesson-score');
@@ -102,8 +101,7 @@
    host.querySelectorAll('.mr-v5-speaking-card').forEach((card,i)=>{
      const audio=card.querySelector('audio.mr-v5-audio-main'),group=card.querySelector('.mr-v5-audio-group'),ko=card.querySelector('.mr-v5-sentence-ko')?.textContent?.trim(),btn=card.querySelector('[data-record]');
      if(!group||!ko)return;
-     if(audio){audio.playbackRate=RATE;audio.defaultPlaybackRate=RATE;audio.addEventListener('play',()=>{audio.playbackRate=RATE;});audio.addEventListener('ratechange',()=>{if(Math.abs(audio.playbackRate-RATE)>.001)audio.playbackRate=RATE;});}
-     addPlay(group,ko,audio,'🔊 Phát câu mẫu 0,85×');
+     addPlay(group,ko,audio,'🔊 Phát câu mẫu');
      if(btn){btn.textContent='🎙️ Ghi âm & chấm điểm';btn.setAttribute('aria-label','Ghi âm và chấm mức độ khớp câu '+(i+1));btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();gradeSpeech(card,btn,ko)},{capture:true});}
      const fallback=card.querySelector('.mr-v5-fallback');if(fallback)fallback.remove();
    });
