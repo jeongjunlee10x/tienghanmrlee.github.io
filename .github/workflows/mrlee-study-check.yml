@@ -1,0 +1,20 @@
+name: Mr Lee study checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * 0'
+  push:
+    branches: [main]
+    paths: ['*.html', 'assets/studio/**', 'assets/hoc-thuat/**', 'firestore.rules', 'checks/study.mjs', '.github/workflows/mrlee-study-check.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - run: node checks/study.mjs

@@ -4,7 +4,7 @@
  const mark=Number.isInteger(n)&&n>=1&&n<=5?n:1;
  const link=b=>'hoc-theo-bai.html?cap=1&amp;bai='+b;
  const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- document.getElementById('marks').innerHTML=Array.from({length:5},(_,i)=>'<a href="?moc='+(i+1)+'" '+(mark===i+1?'aria-current="page"':'')+'>Mốc '+(i+1)+'<small>Bài '+(i*3+1)+'–'+(i*3+3)+'</small></a>').join('');
+ document.querySelector('#study-path [data-stage="'+mark+'"]')?.setAttribute('aria-current','page');
  try{
   const res=await fetch('assets/hoc-thuat/reviews.json');
   if(!res.ok)throw Error();
@@ -47,6 +47,23 @@
      document.getElementById('feedback'+i).innerHTML='<div class="feedback '+(right?'':'miss')+'"><b>'+(right?'Đúng':v===null?'Chưa trả lời':'Cần xem lại')+' · '+safe(options[0])+'</b><p>'+safe(why)+'</p>'+(b?'<a href="'+link(b)+'">Xem lại bài '+b+'</a>':'')+'</div>';
     });
     result.textContent=!answered?'Bạn chưa chọn đáp án nào. Hãy xem gợi ý dưới từng câu rồi thử lại.':'Đúng '+score+' / '+answered+' câu đã làm. Bỏ qua '+(questions.length-answered)+' câu. Xem giải thích dưới từng câu.';
+    if(answered === questions.length){
+     window.dispatchEvent(new CustomEvent('mrlee:review',{detail:{mark,score,answered}}));
+     const mistakes = questions.filter((_,i)=>fields.get('q'+i)!=='0');
+     const weak = [...new Set(mistakes.map(q=>q[0]))];
+     const lessons = [...new Set(mistakes.map(q=>q[1]).filter(Boolean))].sort((a,b)=>a-b);
+     const advice = document.createElement('p');
+     advice.textContent = weak.length ? 'Ưu tiên ôn '+weak.join(', ').toLowerCase()+'.' : 'Bạn đã trả lời đúng toàn bộ phần trắc nghiệm.';
+     result.append(advice);
+     const actions = document.createElement('nav');
+     const add = (href,text) => {
+      const a=document.createElement('a'); a.href=href; a.textContent=text; actions.append(a);
+     };
+     lessons.forEach(b=>add('hoc-theo-bai.html?cap=1&bai='+b,'Ôn bài '+b));
+     if(score>=9) add(mark===5?'hoc-theo-bai.html?cap=2':'hoc-theo-bai.html?cap=1&bai='+(mark*3+1),mark===5?'Khám phá Sơ cấp 2':'Học tiếp bài '+(mark*3+1));
+     else add('#practice','Xem lại câu sai');
+     result.append(actions);
+    }else result.append(' Làm đủ 11 câu để cập nhật tiến độ.');
     result.focus();
    };
   }

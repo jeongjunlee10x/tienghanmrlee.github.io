@@ -1,6 +1,6 @@
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
-import {getFirestore,collection,query,orderBy,limit,startAfter,getDocs} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
+import {getFirestore,collection,query,orderBy,limit,startAfter,getDocs,where} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import {firebaseConfig,isFirebaseConfigured} from '../../firebase-config.js';
 
 const link = document.querySelector('[data-last-lesson]');
@@ -19,11 +19,23 @@ async function showLastLesson(user, auth, db) {
   link.removeAttribute('href');
   if (!user?.emailVerified) return;
   const events = collection(db,'users',user.uid,'learningEvents');
-  let cursor;
-  while (auth.currentUser?.uid === user.uid) {
+  // A filtered query needs a composite index. Keep a bounded fallback for older deployments.
+  let cursor, filtered=true, pages=0;
+  while (auth.currentUser?.uid === user.uid && pages < 3) {
     const constraints = [orderBy('createdAt','desc')];
+    if(filtered) constraints.unshift(where('kind','==','lesson'));
     if (cursor) constraints.push(startAfter(cursor));
-    const snapshot = await getDocs(query(events,...constraints,limit(50)));
+    const size=filtered ? 5 : 25;
+    let snapshot;
+    try {
+      snapshot = await getDocs(query(events,...constraints,limit(size)));
+    } catch(error) {
+      if(!filtered || error.code!=='failed-precondition') throw error;
+      filtered=false;
+      cursor=undefined;
+      continue;
+    }
+    pages++;
     if (auth.currentUser?.uid !== user.uid) return;
     const lesson = snapshot.docs.map(doc => lessonFromRecord(doc.data())).find(Boolean);
     if (lesson) {
@@ -32,7 +44,7 @@ async function showLastLesson(user, auth, db) {
       link.hidden = false;
       return;
     }
-    if (snapshot.size < 50) return;
+    if (snapshot.size < size) return;
     cursor = snapshot.docs[snapshot.size-1];
   }
 }
