@@ -87,7 +87,7 @@ try{
  }
  const inventory=await page.evaluate(async()=>{
    const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
-   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0};
+   const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0,portraits:0,firstLessonHD:0};
    for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
      const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
      if(batches.length<2||batches.some(g=>!g.items.length||g.items.length>10))throw Error('size '+cap+' '+bai);
@@ -104,7 +104,10 @@ try{
          paths.add(path);stats.flags++;
        }else if(cue.includes('leeFlag'))throw Error('Unexpected flag');
        const src=cue.match(/src="([^"]+)"/)?.[1];
-       if(src){paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
+       if(src){
+         if(src.includes('/portraits/'))stats.portraits++;
+         if(cap===1&&bai===1&&src.includes('assets/studio/'))stats.firstLessonHD++;
+         paths.add(src);stats.images++;if(src.includes('/places/'))stats.places++}
      }
    }
    return {...stats,paths:[...paths]};
@@ -112,6 +115,8 @@ try{
  const {paths,...totals}=inventory;
  console.log('Flashcards',JSON.stringify(totals));
  assert.equal(totals.lessons,90);
+ assert.equal(totals.firstLessonHD,60);
+ assert.equal(paths.filter(p=>p.includes('/portraits/')).length,36);
  assert(totals.flags>=17);
  assert.equal(totals.noPicture,0);
  await page.evaluate(async paths=>Promise.all(paths.filter(p=>p.endsWith('.svg')||p.includes('/portraits/')||p.includes('/places/')).map(p=>{const img=new Image();img.src=p;return img.decode()})),paths);

@@ -6841,7 +6841,47 @@ async function prepareScene(img){
    sceneWorker.postMessage({image,width:Math.round(w*scale),height:Math.round(h*scale),id},[image]);
  }catch{/* Native image remains visible on unsupported devices. */}
 }
+const framePhotos={
+  "보기|mẫu, ví dụ": 1,
+  "사람|người": 2,
+  "~씨|kính ngữ tên riêng": 3,
+  "네=예|vâng": 4,
+  "아니요|không": 5,
+  "은행|ngân hàng": 6,
+  "이|này": 7,
+  "그|đó": 8,
+  "저|kia": 9,
+  "이름|tên": 10,
+  "성함|quý danh": 11,
+  "이메일|thư điện tử, email": 12,
+  "나=저|tôi": 13,
+  "학생|học sinh": 14,
+  "제|của tôi": 15,
+  "주소|địa chỉ": 16,
+  "주부|nội trợ": 17,
+  "직업|nghề nghiệp": 18,
+  "학과|bộ môn": 19,
+  "공무원|công chức": 20,
+  "학번|mã số sinh viên": 21,
+  "학생증|thẻ sinh viên": 22,
+  "영문과|khoa ngữ văn anh": 23,
+  "영어|tiếng anh": 24,
+  "은행원|nhân viên ngân hàng": 25,
+  "한국어=한국말|tiếng hàn": 26,
+  "한국어과|khoa hàn ngữ": 27,
+  "안녕하세요|xin chào": 28,
+  "안녕하십니까?|xin chào (trịnh trọng)?": 29,
+  "안녕히 가세요.|đi bình an nhé": 30,
+  "안녕히 계세요.|ở lại mạnh khoẻ nhé": 31,
+  "처음 뵙겠습니다.|rất hân hạnh gặp lần đầu": 32,
+  "반갑습니다|rất vui được gặp.": 33,
+  "국어국문학과|khoa ngữ văn": 34,
+  "국적|quốc tịch": 35,
+  "선생님|giáo viên": 36
+};
 function cardPicture(ko,vi){
+ const photo=framePhotos[ko+'|'+vi.toLowerCase()];
+ if(photo)return '<img class="leeScene" src="assets/studio/portraits/'+photo+'.webp" decoding="async" alt="">';
  const num=landmarks.get(ko);
  if(!num||!Object.hasOwn(wordScenes,ko+'|'+vi.toLowerCase())&&ko!=='이탈리아')return visualCue(ko,vi);
  const iso=countryCodes[num-1];
@@ -6953,7 +6993,7 @@ function renderVocab(d){
  box.addEventListener('error',e=>{
    const pic=e.target.closest?.('.leeScene');
    if(!pic)return;
-   if(e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
+   if(e.target.src.includes('/portraits/')||e.target.src.includes('/places/')||e.target.src.includes('/covers/')){
      const fallback=visualCue(...cards[i],true);
      if(fallback){(pic.closest('.scenePlate')||pic).outerHTML=fallback;const img=box.querySelector('.leeScene img, img.leeScene');if(img)frameScene(img);return}
    }
