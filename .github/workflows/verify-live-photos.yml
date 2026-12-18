@@ -9,9 +9,14 @@ jobs:
     timeout-minutes: 7
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets/studio/covers
       - run: |
-          for p in hoc-theo-bai bai-tu-vung assets/studio/covers/lesson-01.webp assets/studio/immersive.css mrlee-lesson-page.js; do
-            echo "$p"
-            curl -sSL -w '%{http_code} %{content_type} %{size_download}\n' "https://mrlee-b6a.pages.dev/$p" -o /tmp/result
-            grep -aoE '20261218-[a-z0-9]+|legacy-photo|photoForWord|<title>[^<]+' /tmp/result | head
-          done
+          set -eo pipefail
+          cd assets/studio/covers
+          ls lesson-*.webp | xargs -P 5 -n 1 sh -ec 'curl -fsSL --retry 3 "https://mrlee-b6a.pages.dev/assets/studio/covers/$1" | cmp - "$1" && echo "$1 OK"' _ > /tmp/check
+          wc -l /tmp/check
+          test "$(wc -l < /tmp/check)" -eq 90
