@@ -1,0 +1,29 @@
+# Kiểm tra đầu vào tiếng Hàn
+
+Học viên chọn **quyển vừa học xong**. Mỗi lượt bốc 3 trong 4 câu ở mỗi nhóm, trộn câu trong nhóm và trộn các phương án. Máy chủ giữ lại đáp án cho tới lúc nộp bài. Mã tổ hợp chứa khung, chỉ số câu loại ra ở từng nhóm và biến thể từng bài viết. Ràng buộc duy nhất trên cột form ngăn cấp lại nguyên đề, kể cả khi hai người bắt đầu cùng lúc. Một số câu có thể lặp giữa các đề. Khi hết tổ hợp, hệ thống báo giáo viên thay vì phát đề trùng.
+
+| Khung | Tổng thời gian | Trọng tâm nghe và đọc | Viết |
+|---|---:|---|---|
+| Sơ cấp 1 | 40 phút | Đáp lời, địa điểm, thông tin, tiểu từ | Điền câu và viết 3–5 câu |
+| Sơ cấp 2 | 50 phút | Yêu cầu, lý do, thông báo, mục đích | Điền câu và viết 5–7 câu |
+| Trung cấp 1 | 80 phút | Hành động, ý chính, liên kết đoạn, số liệu | Dạng 51–54, chủ đề sinh hoạt |
+| Trung cấp 2 | 90 phút | Suy luận, quan điểm, tiêu đề báo, vấn đề xã hội | Dạng 51–54, phân tích và nghị luận |
+
+Đây là bài xếp lớp nội bộ. Phần viết sơ cấp bổ sung cho hai kỹ năng của TOPIK I. Không dùng tổng điểm này để cấp chứng chỉ hay tự động phân lớp. Câu hỏi tự soạn, âm thanh tiếng Hàn tổng hợp, số liệu viết dùng cho bài tập. Tham khảo [NIIED](https://www.niied.go.kr/web/niied/contents/niied_topik) và [hướng dẫn viết TOPIK II](https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf).
+
+## Giáo viên chấm bài
+
+Mở Admin → Bài kiểm tra đầu vào → Bài kiểm tra 3 kỹ năng. Chọn khung hoặc lọc bài chờ chấm. Nhấn Chấm bài để xem bài gốc, điểm AI nếu có, nhập điểm viết từ 0 đến 100, lớp và nhận xét. Kết quả cũ 50 câu vẫn nằm ở bảng riêng bên dưới.
+
+- Nghe và đọc chấm riêng theo tỉ lệ số câu đúng trên 9 và 12 câu. Điểm hiển thị được làm tròn tới số nguyên.
+- Sơ cấp có 30 điểm điền câu và 70 điểm đoạn văn. Đoạn văn đánh giá hoàn thành đề 28, liên kết 14 và ngôn ngữ 28.
+- Trung cấp có 10 điểm mỗi câu 51–52. Câu 53 viết 200–300 chữ, nội dung 7, bố cục 7, ngôn ngữ 16. Câu 54 viết 600–700 chữ, nội dung 12, bố cục 12, ngôn ngữ 26.
+- Kiểm tra chữ viết tay, lỗi chính tả, độ dài và mức độ bám đề trước khi xác nhận điểm. Nếu ảnh mờ, yêu cầu học viên cung cấp bản rõ hơn. Không mặc định chấm 0 khi AI không nhận dạng được.
+
+## Vận hành
+
+- Đề mới dùng bảng mrlee_placement_v3 và Edge Function placement-v3. Hàm xác thực lượt bốc bằng Turnstile trên tên miền chính. Không dùng chế độ xem trước để thu bài thật. Mỗi lượt chỉ được nộp một lần. Bài hết giờ có thêm 5 phút để thử gửi lại.
+- Ảnh và phần viết lưu cùng bài. Học viên có thể chọn chỉ gửi giáo viên. Khi có đồng ý riêng, hàm Pages /api/placement-grade lấy phần viết bằng phiếu dùng một lần để chấm qua Workers AI. Nếu dịch vụ không phản hồi, giáo viên vẫn nhận bài. Mã nguồn không tự xoá dữ liệu. Quản trị viên cần áp dụng quy trình lưu trữ và xử lý yêu cầu xóa của đơn vị.
+- Đáp án và ảnh được lưu tạm trong tab đang thi để khôi phục khi tải lại nếu trình duyệt còn dung lượng. Không đóng tab khi chưa có thông báo đã lưu.
+- Kiểm thử với Node 24 bằng `node tools/placement/check.mjs` và `node tools/placement/submit.mjs`. Bài kiểm thử gửi dùng dịch vụ giả lập. Muốn quay lại giao diện cũ, khôi phục trang HTML và admin.html của bản trước, giữ nguyên bảng dữ liệu.
+
