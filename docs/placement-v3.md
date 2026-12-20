@@ -30,6 +30,19 @@ Mở Admin → Bài kiểm tra đầu vào → Bài kiểm tra 3 kỹ năng. Ch�
 
 ## Nghe theo vai
 
-Bộ âm thanh thứ hai dùng giọng tổng hợp tiếng Hàn [Supertonic 2](https://huggingface.co/Supertone/supertonic-2), gồm F1, F2, M1 và M2. Có 30 hội thoại và 18 đoạn một người nói. Bản thử phát nữ, nam, nữ. Trong lời thoại, 여자 là nữ và 남자 là nam. Giọng đọc của một vai giữ nguyên trong từng cuộc hội thoại. Không đọc nhãn vai thành tiếng.
+Bộ âm thanh dùng hai giọng tổng hợp tiếng Hàn [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), F4 và M4. Có 30 hội thoại và 18 đoạn một người nói. Bản thử phát nữ, nam, nữ. Trong lời thoại, 여자 là nữ và 남자 là nam. Giọng đọc của một vai giữ nguyên trong từng cuộc hội thoại. Không đọc nhãn vai thành tiếng.
 
 Các câu về hành động tiếp theo, lý do và quan điểm chỉ rõ người cần nghe. Sau khi nộp, học viên có thể mở từng câu để nghe lại và so sánh với lời thoại. Giáo viên có thể nghe trong phần xem bài. Khi cập nhật ngân hàng câu hỏi, chạy `node tools/placement/check.mjs` để kiểm tra tất cả 256 tổ hợp phần nghe trước khi đảo thứ tự, bao gồm 64 tổ hợp mỗi trình độ.
+
+### Tốc độ theo khung
+
+Tham khảo nhịp đọc trong [TOPIK I kỳ 96](https://learning-korean.com/topik/96th-topik1-listening/) và [TOPIK II kỳ 96](https://learning-korean.com/topik/96th-topik2-listening/). Các mốc lấy mẫu lần lượt bắt đầu ở phút 05:40 và 20:50 của TOPIK I, phút 05:00 và 28:20 của TOPIK II. Đối chiếu số âm tiết mỗi giây trong từng lượt nói, cao độ trung vị và thời gian chuyển lượt. Đây là lựa chọn biên tập cho bài xếp lớp. Không sử dụng bản thu gốc trong đề.
+
+| Khung | Nhịp đọc mục tiêu gần đúng (âm tiết/giây) | Khoảng nghỉ giữa hai vai (giây) |
+| --- | ---: | ---: |
+| Sơ cấp 1 | 2,6 | 1,14 |
+| Sơ cấp 2 | 3,1 | 1,03 |
+| Trung cấp 1 | 3,5 | 0,88 |
+| Trung cấp 2 | 4,2 | 0,88 |
+
+Tốc độ thay đổi nhẹ theo độ dài và dấu câu. Khi thay tệp nghe phải đổi mã phiên bản ở cả trang thi, trang xem bài của giáo viên và nút thử âm thanh để tránh phát lại bản cũ từ bộ nhớ đệm.

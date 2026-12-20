@@ -103,7 +103,7 @@
         track.controls = true;
         track.preload = "none";
         track.style.maxWidth = "100%";
-        track.src = "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3?v=voices2";
+        track.src = "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3?v=topik96-r1";
         track.setAttribute("aria-label", "Nghe lại câu " + (i + 1));
         track.onplay = () => group.querySelectorAll("audio").forEach(other => {
           if (other !== track) other.pause();

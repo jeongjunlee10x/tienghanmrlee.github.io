@@ -169,7 +169,7 @@
     const a=add(parent,"audio","");
     a.controls=true;
     a.preload="none";
-    a.src="assets/placement/k"+String(q.audio).padStart(2,"0")+".mp3?v=voices2";
+    a.src="assets/placement/k"+String(q.audio).padStart(2,"0")+".mp3?v=topik96-r1";
     a.setAttribute("aria-label","Bài nghe câu "+(i+1));
     a.onplay=()=>document.querySelectorAll("#placement audio").forEach(b=>{if(b!==a)b.pause()});
     a.onerror=()=>{
