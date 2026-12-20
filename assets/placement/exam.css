@@ -1,0 +1,260 @@
+#placement [hidden] {
+  display: none !important;
+}
+#placement {
+  max-width: 980px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+#placement .cover {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(115deg, #112f54, #114e60);
+  border-radius: 22px;
+  padding: clamp(21px, 4vw, 40px);
+  color: white;
+  margin-bottom: 18px;
+}
+.cover:before,
+.cover:after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border: 1px solid #77dcc951;
+  border-radius: 50%;
+  right: -120px;
+  top: -95px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 22px #99edde0b,
+    0 0 0 44px #99edde0b,
+    0 0 0 66px #99edde0b;
+}
+.cover:after {
+  right: -50px;
+  top: -185px;
+}
+#placement .cover h1 {
+  font-size: clamp(26px, 4.5vw, 40px);
+  color: white !important;
+  margin: 10px 0;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+#placement .tag {
+  color: #a2efda;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+#placement .cover p {
+  color: #e8f7ff;
+  margin: 0 0 22px;
+}
+#placement .triplet,
+.steps,
+.fields,
+.levels,
+#photos {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#placement .triplet > div {
+  border-top: 1px solid #ffffff55;
+  padding-top: 12px;
+  font-size: 15px;
+}
+#placement .triplet b {
+  display: block;
+  color: #9ae5d4;
+  letter-spacing: 0.05em;
+  font-size: 13px;
+}
+#placement h2 {
+  margin: 0 0 15px;
+  font-size: 22px;
+}
+#placement .levels {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#placement .levels label,
+.steps button {
+  padding: 16px 12px;
+  border: 1px solid #afc4da;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  color: #183257;
+}
+#placement .levels label:has(:checked) {
+  background: #ecfbf6;
+  border: 2px solid #107463;
+  padding: 15px 11px;
+}
+.levels small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #425d73;
+  font-weight: 500;
+}
+#placement .fields,
+#photos {
+  grid-template-columns: 1fr 1fr;
+}
+.fields label {
+  font-weight: 700;
+  min-width: 0;
+}
+#placement input[type="date"],
+#placement input[type="text"],
+#fullname,
+#essay {
+  min-width: 0;
+  font: inherit;
+  border-radius: 10px;
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #b3c1cf;
+  padding: 12px;
+  background: white;
+  color: #102946;
+}
+#placement .tick {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 16px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+#placement input[type="checkbox"],
+#placement input[type="radio"] {
+  accent-color: #107463;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+#placement .try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+#placement audio {
+  display: block;
+  max-width: 100%;
+  height: 44px;
+  margin-bottom: 10px;
+}
+#placement .btn:not(.secondary) {
+  background: #086857;
+  color: white;
+  padding: 14px 22px;
+}
+#placement .steps button[aria-current="true"] {
+  background: #173761;
+  color: white;
+}
+#placement .steps {
+  margin-bottom: 15px;
+}
+#placement .question-card {
+  margin-top: 14px;
+}
+#placement .passage {
+  white-space: pre-line;
+}
+#placement [lang="ko"] {
+  font-size: 18px;
+  line-height: 1.85;
+  word-break: keep-all;
+}
+#placement #problem,
+#status,
+#photoState {
+  color: #a33929;
+  font-weight: 600;
+}
+#placement #photos img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  background: #edf2f8;
+  border-radius: 12px;
+}
+#placement .exam-bar {
+  z-index: 12;
+  top: 0;
+}
+#placement .progress-fill {
+  height: 100%;
+  background: #16826a;
+}
+#placement .actions {
+  justify-content: space-between;
+}
+#placement .time {
+  font-variant-numeric: tabular-nums;
+}
+#placement #verify {
+  max-width: 100%;
+  overflow: auto;
+}
+#placement details {
+  padding-block: 12px;
+  border-top: 1px solid #cedbe8;
+}
+#placement summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+@media (max-width: 750px) {
+  #placement .levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #placement .fields {
+    grid-template-columns: 1fr;
+  }
+  #placement .steps button {
+    padding: 12px 1px;
+    font-size: 14px;
+  }
+  #placement .triplet > div {
+    font-size: 13px;
+  }
+  #placement .levels label {
+    font-size: 14px;
+    padding: 13px 7px;
+  }
+  #placement .levels label:has(:checked) {
+    padding: 12px 6px;
+  }
+  #placement .levels small {
+    font-size: 12px;
+  }
+  #placement .exam-bar {
+    font-size: 13px;
+    gap: 6px;
+  }
+  #placement .time {
+    font-size: 17px;
+  }
+  #placement .btn {
+    flex-grow: 1;
+  }
+  #placement .panel {
+    padding: 17px;
+  }
+  #placement .cover {
+    padding: 22px 18px;
+  }
+  #placement .steps {
+    gap: 5px;
+  }
+}
