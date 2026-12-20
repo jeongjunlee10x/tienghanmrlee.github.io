@@ -101,9 +101,9 @@
       if (Number.isInteger(q.audio) && /^(여자|남자): /.test(q.body)) {
         const track = add(group, "audio", "");
         track.controls = true;
-        track.preload = "none";
+        track.preload = "metadata";
         track.style.maxWidth = "100%";
-        track.src = "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3?v=topik96-r1";
+        track.src = "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3?v=native-v2";
         track.setAttribute("aria-label", "Nghe lại câu " + (i + 1));
         track.onplay = () => group.querySelectorAll("audio").forEach(other => {
           if (other !== track) other.pause();

@@ -168,8 +168,8 @@
   function listen(parent,q,i) {
     const a=add(parent,"audio","");
     a.controls=true;
-    a.preload="none";
-    a.src="assets/placement/k"+String(q.audio).padStart(2,"0")+".mp3?v=topik96-r1";
+    a.preload=parent.closest("#listening") ? "auto" : "metadata";
+    a.src="assets/placement/k"+String(q.audio).padStart(2,"0")+".mp3?v=native-v2";
     a.setAttribute("aria-label","Bài nghe câu "+(i+1));
     a.onplay=()=>document.querySelectorAll("#placement audio").forEach(b=>{if(b!==a)b.pause()});
     a.onerror=()=>{
@@ -398,6 +398,7 @@
     const dock = $("mrleeContactNative");
     if (dock) dock.style.setProperty("display", "block", "important");
     const box = $("outcome");
+    document.querySelectorAll("#attempt audio").forEach(a => a.pause());
     $("attempt").hidden = true;
     box.hidden = false;
     add(box, "div", "ĐÃ LƯU BÀI · " + $("code").textContent, "eyebrow");
