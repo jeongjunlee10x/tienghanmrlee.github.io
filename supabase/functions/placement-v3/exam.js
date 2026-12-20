@@ -50,7 +50,7 @@ const writing = [
       "안녕하세요? 저는 (㉠)입니다. 지금 하노이에 (㉡).",
     ],
     ["약속 • Điền hai chỗ trống", "내일 시간이 (㉠)? 같이 공원에 (㉡)."],
-    ["쇼핑 • Điền hai chỗ trống", "이 가방은 (㉠)예요? 저 가방도 좀 (㉡)."],
+    ["쇼핑 • Điền hai chỗ trống", "가: 이 가방은 (㉠)예요?\n나: 삼만 원이에요.\n가: 그럼 저 가방도 좀 (㉡)."],
     [
       "교실 • Điền hai chỗ trống",
       "가: 책이 어디에 (㉠)? 나: 책상 (㉡) 있어요.",
@@ -178,7 +178,7 @@ export function draw(level) {
     shuffled(group.filter((_, k) => k !== choices[j])).map((q) => {
       const options = shuffled(q.options);
       return {
-        prompt: prompts[i][j],
+        prompt: q.prompt ?? prompts[i][j],
         body: q.body,
         audio: q.audio,
         options,

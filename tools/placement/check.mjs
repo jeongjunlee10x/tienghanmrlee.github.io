@@ -66,3 +66,33 @@ for (const [i, level] of items.entries()) {
   }
 }
 assert.equal(seen.size, 112);
+
+// Each possible draw retains mixed dialogue. Role-specific prompts must point
+// to the actual respondent, even after questions and choices are shuffled.
+const tracks = new Set();
+for (const groups of items) {
+  let combinations = 0;
+  for (let skip = 0; skip < 64; skip++) {
+    const audio = groups.slice(0,3).flatMap((g,j) =>
+      g.filter((_,k) => k !== ((skip >> (j*2)) & 3)));
+    const speakers = new Set();
+    let conversations = 0;
+    for (const q of audio) {
+      tracks.add(q.audio);
+      const turns = q.body.split("\n").map(line => line.split(": ")[0]);
+      turns.forEach((speaker,k) => {
+        assert(["남자","여자"].includes(speaker));
+        assert.notEqual(speaker,turns[k-1]);
+        speakers.add(speaker);
+      });
+      if (turns.length > 1) conversations++;
+      if (/^(여자|남자)/.test(q.prompt || "")) assert(q.prompt.startsWith(turns.at(-1)));
+    }
+    assert.equal(speakers.size,2);
+    assert(conversations >= 3);
+    combinations++;
+  }
+  assert.equal(combinations,64);
+}
+assert.equal(tracks.size,48);
+console.log("All 256 listening combinations have both voices.");

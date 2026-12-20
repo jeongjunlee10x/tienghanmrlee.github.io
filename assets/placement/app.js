@@ -165,6 +165,20 @@
   tabs.forEach((b, i) => (b.onclick = () => go(i)));
   $("next").onclick = () => go(part + 1);
   $("prev").onclick = () => go(part - 1);
+  function listen(parent,q,i) {
+    const a=add(parent,"audio","");
+    a.controls=true;
+    a.preload="none";
+    a.src="assets/placement/k"+String(q.audio).padStart(2,"0")+".mp3?v=voices2";
+    a.setAttribute("aria-label","Bài nghe câu "+(i+1));
+    a.onplay=()=>document.querySelectorAll("#placement audio").forEach(b=>{if(b!==a)b.pause()});
+    a.onerror=()=>{
+      if (!parent.querySelector(".retry")) {
+        const retry=add(parent,"button","Tải lại âm thanh","retry btn secondary");
+        retry.onclick=()=>{retry.remove();a.load()};
+      }
+    };
+  }
   function render() {
     const dock = $("mrleeContactNative");
     if (dock) dock.style.setProperty("display", "none", "important");
@@ -177,7 +191,7 @@
     add(
       $("listening"),
       "p",
-      "Nghe từng đoạn rồi chọn một đáp án. Bạn có thể nghe lại. Đồng hồ tính chung cả ba phần. Hết giờ, bài sẽ tự nộp.",
+      "Nghe từng đoạn rồi chọn một đáp án. Chú ý người được hỏi trong đề (남자 là nam, 여자 là nữ). Bạn có thể nghe lại. Đồng hồ tính chung cả ba phần. Hết giờ, bài sẽ tự nộp.",
     );
     add(
       $("reading"),
@@ -194,25 +208,7 @@
       add(card, "div", "CÂU " + (i + 1), "qnum");
       add(card, "h3", q.prompt).lang = "ko";
       if (q.audio !== null) {
-        const a = add(card, "audio", "");
-        a.controls = true;
-        a.preload = "none";
-        a.src =
-          "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3";
-        a.setAttribute("aria-label", "Bài nghe câu " + (i + 1));
-        a.onplay = () =>
-          document.querySelectorAll("#placement audio").forEach((b) => {
-            if (b !== a) b.pause();
-          });
-        a.onerror = () => {
-          if (!card.querySelector(".retry"))
-            add(
-              card,
-              "button",
-              "Tải lại âm thanh",
-              "retry btn secondary",
-            ).onclick = () => a.load();
-        };
+        listen(card,q,i);
       } else add(card, "p", q.body, "passage").lang = "ko";
       q.options.forEach((o, k) => {
         const l = add(card, "label", "", "option"),
@@ -474,6 +470,7 @@
           (v === null ? "Bỏ trống" : v === q.correct ? "Đúng" : "Sai"),
       );
       add(d, "p", q.prompt);
+      if (q.audio !== null) listen(d,q,i);
       add(d, "p", q.body, "passage").lang = "ko";
       if (v !== null) add(d, "p", "Bạn chọn · " + q.options[v]);
       add(d, "b", "Đáp án · " + q.options[q.correct]);

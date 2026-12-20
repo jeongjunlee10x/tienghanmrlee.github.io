@@ -27,3 +27,9 @@ Mở Admin → Bài kiểm tra đầu vào → Bài kiểm tra 3 kỹ năng. Ch�
 - Đáp án và ảnh được lưu tạm trong tab đang thi để khôi phục khi tải lại nếu trình duyệt còn dung lượng. Không đóng tab khi chưa có thông báo đã lưu.
 - Kiểm thử với Node 24 bằng `node tools/placement/check.mjs` và `node tools/placement/submit.mjs`. Bài kiểm thử gửi dùng dịch vụ giả lập. Muốn quay lại giao diện cũ, khôi phục trang HTML và admin.html của bản trước, giữ nguyên bảng dữ liệu.
 
+
+## Nghe theo vai
+
+Bộ âm thanh thứ hai dùng giọng tổng hợp tiếng Hàn [Supertonic 2](https://huggingface.co/Supertone/supertonic-2), gồm F1, F2, M1 và M2. Có 30 hội thoại và 18 đoạn một người nói. Bản thử phát nữ, nam, nữ. Trong lời thoại, 여자 là nữ và 남자 là nam. Giọng đọc của một vai giữ nguyên trong từng cuộc hội thoại. Không đọc nhãn vai thành tiếng.
+
+Các câu về hành động tiếp theo, lý do và quan điểm chỉ rõ người cần nghe. Sau khi nộp, học viên có thể mở từng câu để nghe lại và so sánh với lời thoại. Giáo viên có thể nghe trong phần xem bài. Khi cập nhật ngân hàng câu hỏi, chạy `node tools/placement/check.mjs` để kiểm tra tất cả 256 tổ hợp phần nghe trước khi đảo thứ tự, bao gồm 64 tổ hợp mỗi trình độ.

@@ -98,7 +98,18 @@
     x.paper.questions.forEach((q, i) => {
       const a = x.answers[i];
       add(group, "h4", i + 1 + ". " + q.prompt);
-      add(group, "p", q.body);
+      if (Number.isInteger(q.audio) && /^(여자|남자): /.test(q.body)) {
+        const track = add(group, "audio", "");
+        track.controls = true;
+        track.preload = "none";
+        track.style.maxWidth = "100%";
+        track.src = "assets/placement/k" + String(q.audio).padStart(2, "0") + ".mp3?v=voices2";
+        track.setAttribute("aria-label", "Nghe lại câu " + (i + 1));
+        track.onplay = () => group.querySelectorAll("audio").forEach(other => {
+          if (other !== track) other.pause();
+        });
+      }
+      add(group, "p", q.body).style.whiteSpace = "pre-line";
       add(
         group,
         "p",
