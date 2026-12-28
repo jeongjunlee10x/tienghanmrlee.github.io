@@ -8,7 +8,7 @@ const base=new URL('../../',import.meta.url),link=p=>new URL(p,base).href;
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
 const place=home?document.getElementById('questHome')||document.querySelector('#mrleeNewHome .mr27-section-title'):board?document.querySelector('main'):page==='trung-tam-hoc-vien'?document.querySelector('main'):null;
-if(place&&(board||place.id==='questHome'))place.replaceWith(host);else if(home&&place)place.before(host);else (place||document.body).prepend(host);
+if(board&&place){place.replaceChildren(host)}else if(place?.id==='questHome')place.replaceWith(host);else if(home&&place)place.before(host);else (place||document.body).prepend(host);
 const inline=!!place;
 root.innerHTML='<link rel="stylesheet" href="'+link('assets/quest/quest.css')+'"><div id="view"></div><div id="messages" aria-live="polite"></div>';
 const $=sel=>root.querySelector(sel);
@@ -123,6 +123,7 @@ function render(){
  if($('#find'))$('#find').oninput=e=>{filter=e.target.value;pg=0;render();$('#find').focus();$('#find').setSelectionRange(filter.length,filter.length)};
  if($('#consent'))$('#consent').onchange=e=>{const yes=e.target.checked;serial(()=>api('consent',{yes}))};
  const strip=document.getElementById('rankSlider');
+ if(strip&&home){for(const [id,sign] of [['rankPrev',-1],['rankNext',1]]){const b=document.getElementById(id);if(b)b.onclick=()=>strip.scrollBy({left:sign*260,behavior:'smooth'})}}
  if(strip&&home)strip.innerHTML=state.rows.slice(0,10).map(r=>'<a style="margin:6px;display:inline-block;padding:12px" href="'+link('bang-diem-tuan-v12.html')+'">#'+r.rank+' '+esc(r.name)+' · '+r.points+' điểm</a>').join('')||'Chưa có điểm tuần này.';
 }
 function enabled(k){return get(k)==='on'||k==='motion'&&get(k)!=='off'}
