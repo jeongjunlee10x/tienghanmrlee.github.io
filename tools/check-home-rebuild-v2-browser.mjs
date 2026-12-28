@@ -21,6 +21,11 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
     return imgs.length===8&&imgs.every(img=>img.complete&&img.naturalWidth>0);
   },null,{timeout:30000});
   await page.locator('#mrleeQuest article').waitFor({state:'visible',timeout:15000});
+  const quest=page.locator('#mrleeQuest');
+  for(const tab of ['Điểm danh','Tuần','Xếp hạng','Lịch sử','Hôm nay']){
+    await quest.getByRole('button',{name:new RegExp(tab)}).first().click();
+    await quest.locator('nav button.on').filter({hasText:tab}).waitFor({state:'visible',timeout:4000});
+  }
   const result=await page.evaluate(()=>{
     const root=document.documentElement,home=document.querySelector('#mrleeNewHome');
     const nodes=[...home.querySelectorAll('.mr27-tile')];

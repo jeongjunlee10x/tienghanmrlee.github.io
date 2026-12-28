@@ -129,7 +129,7 @@ function render(){
  if(strip&&home)strip.innerHTML=state.rows.slice(0,10).map(r=>'<a style="margin:6px;display:inline-block;padding:12px" href="'+link('bang-diem-tuan-v12.html')+'">#'+r.rank+' '+esc(r.name)+' · '+r.points+' điểm</a>').join('')||'Chưa có điểm tuần này.';
 }
 function enabled(k){return get(k)==='on'||k==='motion'&&get(k)!=='off'}
-root.onclick=e=>{
+$('#view').onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
  if(/^\d$/.test(a))active=+a;
  if(a==='open'){open=true;refresh()}if(a==='close')open=false;

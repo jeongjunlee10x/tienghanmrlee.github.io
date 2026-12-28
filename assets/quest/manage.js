@@ -28,7 +28,7 @@ export function mount(client){
  '<h3>'+rows.filter(x=>x.eligible).length+' học viên đủ điều kiện</h3>'+rows.map((x,i)=>'<div class="row"><b>#'+x.rank+' '+esc(x.name)+'</b><div>'+x.points+' điểm · '+x.lessons+' bài · '+x.days+' ngày '+(x.request?'✉':'')+'</div>'+esc(({pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Từ chối',awarded:'Đã trao'})[x.review]||(x.eligible?'Đủ điều kiện':'—'))+' <button data-row="'+i+'">Xem</button></div>').join('')+'</article>';
  const f=$('form');
  f.onsubmit=e=>{e.preventDefault();call('adminTask',{...Object.fromEntries(new FormData(f)),id:f.dataset.edit||null})};
- ui.onclick=e=>{
+ $('article').onclick=e=>{
  const {a,row,edit}=e.target.dataset;
  if(row!=null){uid=rows[row].uid;call();modal.scrollTop=0;return}
  if(edit!=null){const t=tasks[edit];for(const [k,v] of Object.entries({...t,from:t.fromday,uid:t.recipient||''}))if(f.elements.namedItem(k))f.elements.namedItem(k).value=v;f.dataset.edit=t.id;return}

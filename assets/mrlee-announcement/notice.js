@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged, getIdTokenResult } from 'https://www.gstat
 import { firebaseConfig, isFirebaseConfigured } from '../../firebase-config.js';
 
 const ID = 'mrleeRankingAnnouncement';
-const NOTICE_ID = 'ranking-update-20261018-0200-v1';
+const NOTICE_ID = 'quest-weekly-20261228';
 let activeStorageKey = null;
 let lastUserUid = null;
 let lastFocused = null;
@@ -22,24 +22,19 @@ function markup() {
         <div><span class="mrla-eyebrow">Thông báo chính thức · MR LEE</span>
           <h2 id="mrlaTitle">Cập nhật quy chế xếp hạng học viên</h2></div>
       </div>
-      <div class="mrla-date">Có hiệu lực từ 02:00, Chủ nhật ngày 18/10/2026 · Giờ Việt Nam (UTC+7)</div>
+      <div class="mrla-date">MR LEE Quest · Giờ Việt Nam (UTC+7)</div>
     </div>
     <div class="mrla-content">
-      <p>Kính gửi Quý học viên,</p>
-      <p>Nhằm bảo đảm tính <strong>minh bạch, công bằng và ghi nhận đúng nỗ lực học tập</strong>, MR LEE thông báo điều chỉnh quy chế tích điểm, xếp hạng và xét thưởng hằng tuần kể từ thời điểm nêu trên.</p>
+      <p>Mở <strong>Nhiệm vụ của tôi</strong> trên trang chủ để xem điểm, nhiệm vụ và lịch sử cá nhân.</p>
       <div class="mrla-steps">
-        <div class="mrla-step"><b>Thứ Hai – Thứ Sáu</b><span>Tích điểm từ hoạt động học tập hợp lệ</span></div>
-        <div class="mrla-step"><b>Thứ Bảy</b><span>Thống kê, đối soát và công bố xếp hạng tuần</span></div>
-        <div class="mrla-step"><b>Chủ nhật</b><span>Chuyển điểm tuần về 0, lưu lịch sử toàn khóa</span></div>
+        <div class="mrla-step"><b>Đăng nhập</b><span>Nhận 5 điểm mỗi ngày. Ngày 4 và 7 của chuỗi nhận 10 điểm thay cho 5.</span></div>
+        <div class="mrla-step"><b>Học tập</b><span>Mỗi hoạt động hoàn thành nhận 1 điểm một lần mỗi tuần. Nhiệm vụ có thưởng riêng.</span></div>
+        <div class="mrla-step"><b>00:00 thứ Hai</b><span>Điểm tuần về 0. Chuỗi ngày liên tiếp và lịch sử vẫn được giữ.</span></div>
       </div>
-      <p><strong>Nguyên tắc tính điểm:</strong> Mỗi bài học chỉ được ghi nhận điểm một lần trong toàn khóa. Học viên vẫn có thể học lại không giới hạn để củng cố kiến thức, nhưng không được cộng lại điểm của bài đã hoàn thành.</p>
-      <div class="mrla-prizes"><h3>🏆 Chính sách khích lệ học tập</h3>
-        <ul><li>🥇 <strong>Top 1:</strong> 20.000 VNĐ.</li>
-        <li>🥈 <strong>Top 2:</strong> 10.000 VNĐ.</li>
-        <li>🥉 <strong>Top 3:</strong> 01 gói bim bim.</li></ul>
+      <div class="mrla-prizes"><h3>🏆 Điều kiện xét thưởng</h3>
+        <p>Đạt từ <strong>101 điểm</strong>, hoàn thành ít nhất 30 hoạt động trong ít nhất 5 ngày học của tuần và không vi phạm gian lận đã xác minh.</p>
       </div>
-      <p><strong>Điều kiện xét thưởng:</strong> Học viên phải đạt <strong>trên 40 điểm trong tuần</strong>, đồng thời thuộc Top 1, Top 2 hoặc Top 3 theo kết quả đã được quản trị viên đối soát. Học viên đủ điều kiện sẽ nhận thông báo và hướng dẫn hoàn thiện phiếu nhận thưởng khi kết quả được xác nhận.</p>
-      <div class="mrla-note">Lưu ý: Phần thưởng do MR LEE trao trực tiếp. Điểm đã kết thúc theo tuần vẫn được bảo lưu trong lịch sử để phục vụ tổng kết cuối khóa. Các kết quả nhận thưởng chỉ có giá trị sau khi được xác nhận chính thức.</div>
+      <div class="mrla-note">Quản trị viên duyệt kết quả sau khi chốt tuần. Họ tên chỉ hiển thị công khai khi bạn đồng ý trong Thể lệ và cài đặt. <a href="quy-tac-diem-mrlee.html">Xem quy tắc điểm</a></div>
       <div class="mrla-footer"><span class="mrla-signature">Trân trọng,<br><strong>Ban quản trị TIẾNG HÀN MR LEE</strong></span>
         <button type="button" class="mrla-confirm">Tôi đã đọc thông báo</button></div>
     </div>
