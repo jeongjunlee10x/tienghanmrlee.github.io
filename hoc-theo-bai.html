@@ -82,6 +82,15 @@
   <div class="mr-new-controls" id="levelButtons"></div>
  </nav>
 </section>
+<a id="hangulStart" class="mr-new-btn primary" style="margin:12px 0;white-space:normal" href="bang-chu-cai.html" hidden>Bài 0 · Bảng chữ cái tiếng Hàn　–　66 flashcard và luyện ghép âm →</a>
+<script>
+{
+ const params=new URLSearchParams(location.search);
+ const entry=document.getElementById('hangulStart');
+ if((Number(params.get('cap'))||1)===1&&!Number(params.get('bai')))entry.hidden=false;
+ else entry.remove();
+}
+</script>
 <section id="lessonCards" class="mr-new-panel mr-lesson-directory-panel" aria-label="Danh sách 15 bài học">
  <div class="mr-new-grid" id="lessonGrid"></div>
 </section>
