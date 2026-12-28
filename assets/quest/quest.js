@@ -123,6 +123,7 @@ function render(){
  tick();
  if($('#find'))$('#find').oninput=e=>{filter=e.target.value;pg=0;render();$('#find').focus();$('#find').setSelectionRange(filter.length,filter.length)};
  if($('#consent'))$('#consent').onchange=e=>{const yes=e.target.checked;serial(()=>api('consent',{yes}))};
+ const badge=document.getElementById('mrleeV12WidgetScore');if(badge&&home)badge.textContent=m?m.points+' điểm tuần này':'Điểm tuần';
  const strip=document.getElementById('rankSlider');
  if(strip&&home){for(const [id,sign] of [['rankPrev',-1],['rankNext',1]]){const b=document.getElementById(id);if(b)b.onclick=()=>strip.scrollBy({left:sign*260,behavior:'smooth'})}}
  if(strip&&home)strip.innerHTML=state.rows.slice(0,10).map(r=>'<a style="margin:6px;display:inline-block;padding:12px" href="'+link('bang-diem-tuan-v12.html')+'">#'+r.rank+' '+esc(r.name)+' · '+r.points+' điểm</a>').join('')||'Chưa có điểm tuần này.';
