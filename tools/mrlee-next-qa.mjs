@@ -93,7 +93,8 @@ if(placement.match(/id="mrlee-placement-contrast-v2"/g)?.length!==1)
   errors.push('PLACEMENT CONTRAST DUPLICATED');
 if(placement.indexOf('id="mrlee-placement-contrast-v2"')<placement.indexOf('assets/mrlee-dual-ui/theme.css'))
   errors.push('PLACEMENT CONTRAST BEFORE GLOBAL THEME');
-if(!placement.includes('id="mrleePlacementConsent"')||!placement.includes('id="results"'))
+const placementApp=fs.readFileSync('assets/placement/app.js','utf8');
+if(!placement.includes('id="consent" type="checkbox" required')||!placement.includes('id="outcome"')||!placementApp.includes('$("consent").checked')||!placementApp.includes('const box = $("outcome")')||!placementApp.includes('show(result)'))
   errors.push('PLACEMENT FLOW LOST');
 
 // R1 release guards: real six-section navigation, Admin counts from RLS,

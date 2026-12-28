@@ -195,7 +195,7 @@
     else label.textContent = s.error || 'Nghe lại và so sánh với mẫu.';
     if (s.chunks.length) {
       const blob = new Blob(s.chunks,{type:s.recorder.mimeType});
-      player.src = url = URL.createObjectURL(blob);
+      if(blob.size>1000&&current)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'interview',key:current.id}}));player.src = url = URL.createObjectURL(blob);
       document.dispatchEvent(new CustomEvent('mrlee-record',{detail:{blob,target:s.target|| (mode.value==='answer'?current.answer:mode.value==='question'?current.ko:'')}}));
       player.hidden = false;
     } else label.textContent += ' Không có bản ghi để phát lại.';
@@ -436,7 +436,7 @@
   el('copyAnswer').onclick = () => copyText(current.answer);
   el('markBtn').onclick = () => {
     if (practiced.has(current.id)) practiced.delete(current.id);
-    else practiced.add(current.id);
+    else {practiced.add(current.id);window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'interview',key:current.id}}));}
     save();
     list();
   };

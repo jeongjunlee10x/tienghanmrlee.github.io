@@ -46,7 +46,7 @@ assertHomeRoutes();
 assert(!js.includes("sessionStorage.removeItem('MRLEE.THEME.ENTRY.V1')"),'Preserve tab choice');
 assert(html.includes('id="mrlee-auth2-dialog"'),'lost login dialog');
 assert(html.includes('id="contactDialog"'),'lost consultation dialog');
-assert(html.includes('mrlee-score-v12/widget.js'),'lost score engine');
+assert(html.includes('assets/quest/quest.js') && html.includes('id="questHome"') && fs.readFileSync('assets/quest/quest.js','utf8').includes('onAuthStateChanged(auth,'),'lost score engine');
 assert(html.includes('id="schoolSearchForm"'),'lost university lookup');
 const syntax=spawnSync(process.execPath,['--check','assets/mrlee-ui2027/rebuild-home-v2.js'],{encoding:'utf8'});
 assert.equal(syntax.status,0,syntax.stderr);

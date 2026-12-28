@@ -262,7 +262,7 @@
     if(run.history.length<run.total)return turn(run.review.next);
     reset();
     $('mockTitle').textContent=run.course+' · Tổng kết';
-    const graded=run.history.filter(h=>h.score!==null);
+    window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'trial',key:run.course,count:run.history.length}}));const graded=run.history.filter(h=>h.score!==null);
     const average=graded.length?Math.round(graded.reduce((sum,h)=>sum+h.score,0)/graded.length):null;
     $('summaryMock').querySelector('h2').textContent='Hoàn thành '+run.total+' lượt hỏi'+
       (average===null?'':' · '+average+'/100 ('+graded.length+' câu được chấm)');

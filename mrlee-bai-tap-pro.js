@@ -56,17 +56,7 @@ function finish(){const history=read()[selected.id]||{best:0,attempts:0};const g
  $('workGame').innerHTML=`<h2>Hoàn thành bộ ${selected.number}: ${enc(selected.title)}</h2><div class="pro-stats"><div><strong>${stats.correct}/${selected.questions.length}</strong><small>Câu đúng</small></div><div><strong>${stats.wrong}</strong><small>Câu sai</small></div><div><strong>${stats.skipped}</strong><small>Bỏ qua</small></div><div><strong>${pct}%</strong><small>Đúng trên câu đã chấm</small></div></div><div class="pro-actions"><button id="workRepeat" class="pro-primary">Làm lại bộ này</button><button id="workReturn">Chọn bộ khác</button></div>`;
  const rewardStatus=document.createElement('p');rewardStatus.id='workbookSparkStatus';rewardStatus.setAttribute('role','status');rewardStatus.style.cssText='padding:12px;border-radius:12px;background:#eef7ff;color:#17446d;line-height:1.7';
  $('workGame').append(rewardStatus);
- if(stats.correct<4){rewardStatus.textContent='⭐ Chưa đạt ngưỡng Spark 4/6 câu. Học viên có thể luyện lại; không cộng điểm. Kết quả luyện tập vẫn được lưu.';}
- else if(!window.MRLEE_SCORE_V12?.award){rewardStatus.textContent='⭐ Đã hoàn thành bài tập. Bộ tính điểm Spark chưa sẵn sàng, vui lòng kiểm tra kết nối và mở lại trang.';}
- else{
-   rewardStatus.textContent='⭐ Đang gửi 6 đáp án cho hệ thống chấm điểm Spark (không cộng ngay trên trình duyệt)…';
-   window.MRLEE_SCORE_V12.award(sparkPayload).then(res=>{
-     if(res?.status==='queued')rewardStatus.textContent='✓ Bài đã được gửi để chấm Spark. Nếu hợp lệ, bộ này nhận theo số câu đúng (4–6 điểm); sau 2 bộ đạt trong cùng bài được thưởng thêm +3. Điểm sẽ cập nhật sau khi GitHub Actions xử lý.';
-     else if(res?.status==='already')rewardStatus.textContent='ℹ Bộ bài này đã gửi hôm nay ('+String(res.state||'đã tồn tại')+'). Mỗi bộ chỉ nhận điểm một lần trong tuần.';
-     else if(res?.status==='unverified'||res?.status==='not-signed-in')rewardStatus.textContent='ℹ Cần đăng nhập và xác minh email Firebase để được nhận điểm toàn hệ thống. Kết quả luyện tập đã lưu trên thiết bị.';
-     else {const message=String(res?.message||'không rõ trạng thái');rewardStatus.textContent=/permission|insufficient|denied|403/i.test(message)?'⚠ Spark Workbook đang chờ cập nhật quyền Firestore Rules; chưa thể ghi điểm tuần. Hệ thống vẫn thử cộng +1 điểm động lực cũ cho bài đã đạt, nếu đủ điều kiện.':'⚠ Chưa gửi được bài Spark: '+message+'. Vui lòng thử lại sau.';}
-   }).catch(e=>{rewardStatus.textContent='⚠ Lỗi gửi điểm Spark: '+String(e?.message||e)});
- }
+ if(!stats.skipped){window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'work',key:[sparkPayload.level,sparkPayload.day,sparkPayload.unit].join('.'),answers:sparkPayload.answers.map(x=>x.selected)}}));rewardStatus.textContent='Đã hoàn thành. Mỗi bộ đủ 6 câu được tính 1 điểm mỗi tuần khi đăng nhập.'}else rewardStatus.textContent='Trả lời đủ 6 câu để hoàn thành nhiệm vụ.';
   const completed=selected;$('workRepeat').onclick=()=>start(completed);$('workReturn').onclick=()=>{$('workListPanel').scrollIntoView({behavior:'smooth'})};
  // Refresh badges without interrupting result display.
  const h=read();$('workSummary').textContent=`Đã hoàn thành ${current().exercises.filter(e=>h[e.id]).length}/15 bộ.`;

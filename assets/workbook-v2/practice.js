@@ -104,9 +104,9 @@
    container.append(choices,feedback,advance);
  }
  function finish(){
-  const {questions,correct,total}=session;session=null;area.replaceChildren();
+  const {questions,correct,total}=session;if(total===questions.length&&total>0)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'extra',key:cap.value+'.'+lesson.value,answers:questions.map(q=>q.id)}}));session=null;area.replaceChildren();
   area.append(make('h3','','Hoàn thành lượt luyện mở rộng'),
-   make('p','wb10k-result','Đúng '+correct+'/'+total+' câu. Nội dung này dùng để ôn tập, không tính điểm Spark hay TOPIK chính thức.'));
+   make('p','wb10k-result','Đúng '+correct+'/'+total+' câu. Được ghi nhận một lần cho mỗi bài trong tuần.'));
   const again=make('button','wb10k-next','Luyện lượt mới');
   again.type='button';again.addEventListener('click',()=>{$('wb10kStart').click()});
   area.append(again);void refreshStatusOnly();
@@ -138,7 +138,7 @@
    }
  });
  $('wb10kReset').addEventListener('click',()=>{
-   if(!confirm('Mở vòng luyện mới cho Bài '+lesson.value+'? Lịch sử kết quả của 15 bộ Spark sẽ không bị xóa.'))return;
+   if(!confirm('Mở vòng luyện mới cho Bài '+lesson.value+'? Lịch sử kết quả của 15 bộ Workbook sẽ không bị xóa.'))return;
    try{localStorage.removeItem(historyKey())}catch{}
    void refresh();
  });

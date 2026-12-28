@@ -24,7 +24,7 @@ button.primary,button[aria-pressed=true]{background:#086859;border-color:#086859
 #face .big{font-size:clamp(84px,10vw,130px)}
 .studyBack b{font-size:22px}.studyBack em{white-space:pre-line}
 @media(max-width:760px){.studySide{min-height:270px}.tools button{font-size:14px;padding:8px}.leeMotion{font-size:13px}}
-</style></head><body>
+</style><link rel="stylesheet" href="assets/branding/site-logo.css?v=20261103-glow-v1" data-mrlee-v22="branding"><script defer src="assets/branding/site-logo.js?v=20261104-native-v5" data-mrlee-v22="branding"></script></head><body>
 <header><div><a href="hoc-tieng-han.html">← Học tiếng Hàn</a><a href="hoc-theo-bai.html?cap=1">Sơ cấp 1 →</a></div></header>
 <main><div class="tag">SƠ CẤP 1　/　BÀI 0</div><div class="row"><h1>Bảng chữ cái tiếng Hàn</h1><b class="good" id="total"></b></div>
 <p class="muted">Học từng chữ, ghép thành âm tiết rồi đọc cả từ.</p>
@@ -184,7 +184,7 @@ function card(){
  $('#prev').onclick=()=>move(i-1);
  $('#again').onclick=()=>{state.known=state.known.filter(k=>k!==d+'-'+i);move((i+1)%n);$('#notice').textContent='Đã giữ thẻ '+(i+1)+' để ôn lại.'};
  $('#next').onclick=()=>{
- const wasKnown=known(d,i);
+ if(back)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'hangul',key:String(d),index:i}}));const wasKnown=known(d,i);
  if(!wasKnown)state.known.push(d+'-'+i);
  if(count(d)===n){if(wasKnown&&i===n-1)return go(d+1);if(!wasKnown){move(i);$('#notice').textContent='Bạn đã thuộc hết phần này.';return}}
  move(i+1<n?i+1:Math.max(0,items.findIndex((_,j)=>!known(d,j))))};
@@ -206,7 +206,7 @@ function quiz(){
  const r=round,n=r.tasks.length,x=r.tasks[r.index];
  if(!x){
  const score=n-r.miss.length;
- if(!r.retry){state.best=Math.max(state.best,score);save()}
+ if(!r.retry){window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'mix',key:'1',answers:r.tasks}}));state.best=Math.max(state.best,score);save()}
  view.innerHTML=`<h2>${r.retry?'Kết quả ôn lại':'Kết quả ghép âm'}</h2><div class="panel"><strong>${score}/${n}</strong>câu đúng ngay lần đầu</div>${r.miss.length?'<p>Các chữ cần ôn</p>'+r.miss.map(y=>'<p>'+formula(y)+'</p>').join(''):'<p>Bạn đã ghép đúng tất cả các chữ ngay lần đầu.</p>'}<div class="tools">${r.miss.length?'<button id="retry">Ôn câu sai</button>':''}<button class="primary" id="fresh">Luyện 12 câu mới</button></div><footer><a href="hoc-theo-bai.html?cap=1&amp;bai=1">Sang Bài 1 →</a></footer>`;
  if($('#retry'))$('#retry').onclick=()=>start(r.miss);$('#fresh').onclick=()=>start();return
  }
@@ -231,4 +231,4 @@ function quiz(){
  }
 }
 go(state.part);
-</script></body></html>
+</script><script type="module" src="assets/quest/quest.js"></script></body></html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<html data-mrlee-v3-ui="1" data-mrlee-v3-scope="site" lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>TOPIK II · 12 kỳ thi | Tiếng Hàn MR LEE</title>
 <style id="mrlee-auth-hide">html:not([data-mrlee-auth="verified"]) body{visibility:hidden}</style>
 <style>
@@ -7,7 +7,7 @@
 @media(max-width:850px){.layout{grid-template-columns:1fr}iframe{height:55vh}article,aside{padding:11px}.tabs{width:100%;gap:5px}.tabs button{flex:1;padding:11px 3px;font-size:14px}nav{padding:12px 0}#open{margin-left:0}#sheet{max-height:43vh}#group{flex:1;min-width:140px}header{padding:14px}header p{font-size:14px}}
 #panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:7px}#panel span{background:#eef6f6;border-radius:6px;padding:7px;text-align:center}#panel.keys{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}#pages{margin:8px 0}#paper canvas{display:block;width:100%}#paper{min-height:120px}#hint{font-weight:650;color:#07695f;margin:10px 0}
 </style>
-<script type="module" src="auth-guard.js"></script></head>
+<script type="module" src="auth-guard.js"></script><link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1"><script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261122-ui-v3" data-mrlee-v3-runtime="1"></script><link rel="stylesheet" href="assets/branding/site-logo.css?v=20261103-glow-v1" data-mrlee-v22="branding"><script defer src="assets/branding/site-logo.js?v=20261104-native-v5" data-mrlee-v22="branding"></script></head>
 <body><header><div><a href="kiem-tra-topik.html">← MR LEE　/　Luyện thi TOPIK</a><span lang="ko">한국어능력시험 Ⅱ</span></div>
 <div><h1>TOPIK II · Luyện đề 12 kỳ</h1><p>600 câu nghe　·　600 câu đọc　·　48 câu viết</p></div></header>
 <main><nav><label>Chọn đề　<select id="exam"></select></label><div class="tabs"><button>Nghe · 듣기</button><button>Đọc · 읽기</button><button>Viết · 쓰기</button></div><a class="link" href="topik-v11.html">Phòng thi thử ↗</a></nav>
@@ -161,13 +161,14 @@ function quiz(){
  }
  for(let i=0;i<50;i++){let row=document.createElement('div'),label=document.createElement('strong');label.textContent=i+1;row.append(label);
  for(let j=1;j<=4;j++){let b=document.createElement('button');b.setAttribute('aria-label','Câu '+(i+1)+' lựa chọn '+j);b.onclick=()=>{state.graded=false;state.picks[i]=state.picks[i]===j?0:j;draw()};row.append(b)}sheet.append(row)}
- $('#check').onclick=()=>{state.graded=true;draw()};$('#clear').onclick=()=>{if(confirm('Xóa câu trả lời của phần đang luyện?')){state.picks.fill(0);state.graded=false;draw()}};draw()
+ $('#check').onclick=()=>{state.graded=true;draw();if(state.picks.every(Boolean))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:skill===0?'toplisten':'read',key:exam.value,answers:state.picks}}));};$('#clear').onclick=()=>{if(confirm('Xóa câu trả lời của phần đang luyện?')){state.picks.fill(0);state.graded=false;draw()}};draw()
 }
 function write(){draft.value=drafts[key()+question.value]||'';$('#target').textContent=({53:'200–300 chữ',54:'600–700 chữ'})[question.value]||'Điền vào hai chỗ trống.';draft.oninput()}
+const handIn=document.createElement('button');handIn.textContent='Hoàn thành bài viết';draft.after(handIn);handIn.onclick=()=>{const n=draft.value.trim().length;if(n<(question.value==='54'?600:question.value==='53'?200:4)||!/[가-힣]/.test(draft.value)){alert('Hãy viết đủ độ dài bằng tiếng Hàn.');return}window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'write',key:exam.value+'.'+question.value,count:n}}));$('#chars').textContent='Đã hoàn thành bài viết · '+n+' ký tự'};
 draft.oninput=()=>{drafts[key()+question.value]=draft.value;$('#chars').textContent=Array.from(draft.value).length+' ký tự (kể cả khoảng trắng)'};
 question.onchange=()=>{write();$('#links').children[+question.value>=53?1:0].click()};
 group.onchange=()=>{audio.pause();links();const first=skill?parseInt(reading[exam.value][+group.value][0]):groups[group.value]?.[0]||1;sheet.scrollTop=sheet.children[first-1].offsetTop-sheet.firstChild.offsetTop};
 tabs.forEach((b,i)=>b.onclick=()=>{skill=i;render()});$('#play').onclick=play;$('#retry').onclick=load;exam.onchange=load;
 setInterval(()=>{if(ready&&Date.now()-loadedAt>=6900000)promptRetry('Liên kết sắp hết hạn. Tải lại tài liệu để tiếp tục, bài làm vẫn được giữ.')},30000);
 if(document.documentElement.dataset.mrleeAuth==='verified')load();else{const obs=new MutationObserver(()=>{if(document.documentElement.dataset.mrleeAuth==='verified'){obs.disconnect();load()}});obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-mrlee-auth']})}
-</script></body></html>
+</script><script type="module" src="assets/quest/quest.js"></script></body></html>

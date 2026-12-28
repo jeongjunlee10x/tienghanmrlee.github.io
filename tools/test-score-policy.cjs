@@ -48,12 +48,13 @@ const workClient=fs.readFileSync('mrlee-bai-tap-pro.js','utf8');
 const legacyBridge=fs.readFileSync('mrlee-learning-legacy-bridge.js','utf8');
 const workHtml=fs.readFileSync('mrlee-bai-tap-pro.html','utf8');
 execFileSync(process.execPath,['--check','mrlee-learning-legacy-bridge.js'],{stdio:'pipe'});
-assert.match(workHtml,/mrlee-learning-legacy-bridge\.js/,'Workbook must load legacy fallback');
+assert.match(workHtml,/assets\/quest\/quest\.js/,'Workbook must load weekly Quest');
+assert.doesNotMatch(workHtml,/legacy-bridge/);
 assert.match(legacyBridge,/claimLessonPoint\(user,lessonId\)/,'Legacy credits use protected Firestore receipt once per lesson');
 assert.match(legacyBridge,/d\.score<4/,'Only completion meeting 4\/6 receives a point');
 
 const scoreWidget=fs.readFileSync('assets/mrlee-score-v12/widget.js','utf8');
-assert.match(workClient,/type:'workbook'/,'Workbook page must send actual answers to Spark queue');
+assert.ok(workClient.includes("type:'work'") && workClient.includes("if(!stats.skipped)") && workClient.includes('sparkPayload.answers.map'));
 assert.match(scoreWidget,/type==='workbook'/,'Spark queue must recognize lesson activity');
 assert.match(rules,/d.type == 'workbook'/,'Firestore security rules must permit bounded Workbook requests');
 assert.match(runner,/function workbookExpected\(/,'Server must grade the real question catalog');
@@ -67,9 +68,7 @@ assert.match(runner,/tx\.create\(event,/,'One immutable event document for the a
 assert.match(runner,/if\(existing\.exists\)/,'Per-week duplicate receipt guard');
 assert.match(rules,/match \/mrleeV12SparkQueue\/\{entry\}/);
 assert.match(rules,/allow update, delete: if false;/);
-assert.match(web,/id="mrleePolicyTable"/);
-assert.match(web,/id="mrleeLegacyTable"/);
-assert.match(web,/points-policy-ui\.js/);
+assert.ok(web.includes('101 điểm') && web.includes('30 hoạt động') && web.includes('5 ngày học') && web.includes('00:00 thứ Hai'));
 assert.match(client,/res\.state === 'not-passed'/);
 assert.match(client,/res\.state === 'rejected'/);
 console.log('PASS MR LEE Spark point policy:',cases.length,'arithmetic cases, Monday rollover, versioned ledger, duplicate guard, legacy separation, public rules.');
