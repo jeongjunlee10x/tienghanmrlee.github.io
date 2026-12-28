@@ -273,6 +273,10 @@ const workers=Array.from({length:16},async()=>{
   let next=original.replaceAll(oldOrigin+'/',origin+'/')
                    .replaceAll(oldOrigin,origin)
                    .replaceAll(oldRoot,'/');
+  if(item.ext==='.html'&&!item.rel.includes('/')&&!/^(admin|google|404|dang-nhap|auth-|reset-|oauth)/.test(item.rel)&&next.includes('</body>')&&!next.includes('assets/quest/quest.js')){
+    next=next.replace(/<script[^>]+assets\/mrlee-score-v12\/widget\.js[^>]*><\/script>/g,'')
+      .replace('</body>','<script type="module" src="assets/quest/quest.js"></script></body>');
+  }
   next=enhanceSeoHead(next,item.rel);
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);

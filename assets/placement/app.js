@@ -381,7 +381,7 @@
       try {
         sessionStorage.removeItem(draftKey);
       } catch {}
-      show(result);
+      if(!missing&&(text.trim()||images.length))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'placement',key:'1',answers,written:true}}));show(result);
       active = null;
     } catch (e) {
       msg(

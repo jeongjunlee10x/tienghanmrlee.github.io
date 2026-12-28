@@ -6416,6 +6416,13 @@ function renderGrammar(d){
   });
   const core=d.grammar.filter(x=>x.stage!=='Ôn bài trước').length;
   $('lessonGrammar').innerHTML=`<div class="mr-sc-summary">${core} điểm ngữ pháp bài ${d.bai}${d.grammar.length>core?" + "+(d.grammar.length-core)+" cấu trúc ôn từ bài trước":""}. Các ví dụ minh họa cần được ôn với từ trong bài.</div><div class="mr-sc-grammar-list">${d.grammar.map(g=>`<article class="mr-sc-grammar-card"><div class="mr-sc-grammar-head"><strong class="mr-sc-formula" lang="ko">${esc(g.formula)}</strong><span>${esc(g.stage||'Trọng tâm')}</span></div><p><b>Ý nghĩa:</b> ${esc(g.meaning)}</p><p><b>Cách dùng:</b> ${esc(g.usage)}</p><p class="mr-sc-example"><b>Ví dụ:</b> ${lessonExampleMarkup(g.example)}</p><details class="leeMore"><summary>5 ví dụ luyện thêm</summary><ol>${(extraExamples[g.formula]||[]).map(([sentence,translation])=>`<li><span lang="ko">${esc(sentence)}</span><button type="button" data-read-example="${esc(sentence)}" aria-label="Nghe câu ${esc(sentence)}">🔊</button><details><summary>Xem nghĩa</summary><span lang="vi">${esc(translation)}</span></details></li>`).join('')}</ol></details>${g.reviewFrom?`<p class="mr-v6-review">Ôn từ ${esc(g.reviewFrom)}</p>`:''}</article>`).join('')}</div>`;
+ $('lessonGrammar').querySelectorAll('.mr-sc-grammar-card').forEach((card,j)=>{
+ const index=room==='ngu-phap'?Math.max(0,Number(p.get('mau')||1)-1):j;
+ const exercise=document.createElement('div'),input=document.createElement('input'),check=document.createElement('button'),hint=document.createElement('p');
+ input.placeholder='Gõ lại cấu trúc ngữ pháp';input.setAttribute('aria-label',input.placeholder);check.type='button';check.className='mr-new-btn';check.textContent='Kiểm tra';
+ check.onclick=()=>{const ok=normalize(input.value)===normalize(d.grammar[j].formula);hint.textContent=ok?'Đúng rồi! Hoàn thành đủ các mẫu để nhận 1 điểm.':'Hãy đối chiếu cấu trúc ở đầu thẻ.';if(ok)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'grammar',key:cap+'.'+bai,index}}));};
+ exercise.append(input,check,hint);card.append(exercise)
+ });
 }
 // One dedicated scene per sense. No keyword matching or topic icons.
 const wordScenes = {
@@ -7034,7 +7041,7 @@ function renderVocab(d){
    if(i<=current.start)return;
    i--;
  }else if(a==='next'){
-   if(!learned(i)){
+   if(flipped)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'vocab',key:id,index:ordered[i].index}}));if(!learned(i)){
      if(!flipped)return;
      known.add(ordered[i].index);
      try{localStorage.setItem(storedKey,JSON.stringify([...known]))}catch{save=false}
@@ -7059,7 +7066,7 @@ async function toggleRecord(btn,play){
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     recorder=new MediaRecorder(stream);parts=[];play.hidden=true;
     recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data);};
-    recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(activeAudio)URL.revokeObjectURL(activeAudio);activeAudio=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType||'audio/webm'}));play.src=activeAudio;play.hidden=false;};
+    recorder.onstop=()=>{if(parts.some(b=>b.size>1000))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'speak',key:cap+'.'+bai,index:Number(btn.dataset.record)}}));stream.getTracks().forEach(t=>t.stop());if(activeAudio)URL.revokeObjectURL(activeAudio);activeAudio=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType||'audio/webm'}));play.src=activeAudio;play.hidden=false;};
     recorder.start();btn.textContent='⏹ Dừng ghi âm';
   }catch(err){alert(`Không thể sử dụng micro: ${err?.message||'Vui lòng cấp quyền.'}`);}
 }
@@ -7100,6 +7107,7 @@ function renderSpeaking(d,samples){
     });
   });
 
+  host.addEventListener('ended',e=>{const a=e.target;if(a.matches('audio[data-mrlee-pro-file]')&&a.played.length&&a.played.end(0)-a.played.start(0)>=a.duration*.85)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'listen',key:cap+'.'+bai,index:Number(a.dataset.mrleeProFile)}}));},true);
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
@@ -7195,7 +7203,7 @@ function showLesson(){
   const mark=Math.ceil(bai/3);
   $('academicResources').innerHTML=(cap===1?'<a href="moc-kiem-tra.html?moc='+mark+'">Ôn mốc '+mark+' · Bài '+(mark*3-2)+'–'+mark*3+' →</a> · ':'')+'<a href="https://krdict.korean.go.kr/vie/mainAction?nation=vie" target="_blank" rel="noopener">Tra từ điển Hàn–Việt</a> · <a href="moc-kiem-tra.html#nguon">Nguồn học liệu</a>';
   $('lessonContentNote').textContent=cap<=2?'Từ vựng và ngữ pháp dựa trên văn bản giáo trình Mr Lee cung cấp; các mục đang tiếp tục được hiệu đính.':'Nội dung Trung–Cao cấp: từ trọng tâm theo chủ đề và từ mở rộng theo cấp; biên soạn độc lập theo khung 6 cấp. Ví dụ, sắc thái từ và bài tập cần giáo viên thẩm định trước khi sử dụng chính thức.';
-  const earned=$('lessonEarned');if(earned)earned.textContent='⭐ Bài học này có 15 bộ Workbook, mỗi bộ đạt 4–6/6 nhận 4–6 điểm Spark. Qua 2 bộ đạt khác nhau, thưởng +3 điểm hoàn thành bài trong tuần. Chỉ cộng khi máy chủ chấm và không cộng lặp.';
+  const earned=$('lessonEarned');if(earned)earned.textContent='Mỗi bộ Workbook hoàn thành đủ 6 câu được 1 điểm mỗi tuần.';
   $('lessonReturn').href=`hoc-theo-bai.html?cap=${cap}`;
   $('lessonOldLink').href=u.lessonUrl||'lo-trinh-1-6.html';
   const next=bai<15?{cap,bai:bai+1}:cap<6?{cap:cap+1,bai:1}:null;

@@ -184,7 +184,7 @@ function card(){
  $('#prev').onclick=()=>move(i-1);
  $('#again').onclick=()=>{state.known=state.known.filter(k=>k!==d+'-'+i);move((i+1)%n);$('#notice').textContent='Đã giữ thẻ '+(i+1)+' để ôn lại.'};
  $('#next').onclick=()=>{
- const wasKnown=known(d,i);
+ if(back)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'hangul',key:String(d),index:i}}));const wasKnown=known(d,i);
  if(!wasKnown)state.known.push(d+'-'+i);
  if(count(d)===n){if(wasKnown&&i===n-1)return go(d+1);if(!wasKnown){move(i);$('#notice').textContent='Bạn đã thuộc hết phần này.';return}}
  move(i+1<n?i+1:Math.max(0,items.findIndex((_,j)=>!known(d,j))))};
@@ -206,7 +206,7 @@ function quiz(){
  const r=round,n=r.tasks.length,x=r.tasks[r.index];
  if(!x){
  const score=n-r.miss.length;
- if(!r.retry){state.best=Math.max(state.best,score);save()}
+ if(!r.retry){window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'mix',key:'1',answers:r.tasks}}));state.best=Math.max(state.best,score);save()}
  view.innerHTML=`<h2>${r.retry?'Kết quả ôn lại':'Kết quả ghép âm'}</h2><div class="panel"><strong>${score}/${n}</strong>câu đúng ngay lần đầu</div>${r.miss.length?'<p>Các chữ cần ôn</p>'+r.miss.map(y=>'<p>'+formula(y)+'</p>').join(''):'<p>Bạn đã ghép đúng tất cả các chữ ngay lần đầu.</p>'}<div class="tools">${r.miss.length?'<button id="retry">Ôn câu sai</button>':''}<button class="primary" id="fresh">Luyện 12 câu mới</button></div><footer><a href="hoc-theo-bai.html?cap=1&amp;bai=1">Sang Bài 1 →</a></footer>`;
  if($('#retry'))$('#retry').onclick=()=>start(r.miss);$('#fresh').onclick=()=>start();return
  }
@@ -231,4 +231,4 @@ function quiz(){
  }
 }
 go(state.part);
-</script></body></html>
+</script><script type="module" src="assets/quest/quest.js"></script></body></html>

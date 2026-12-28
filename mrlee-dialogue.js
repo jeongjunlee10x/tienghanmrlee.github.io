@@ -27,7 +27,7 @@ $('recordStart').addEventListener('click',async()=>{
  stream=await navigator.mediaDevices.getUserMedia({audio:true});
  chunks=[];recorder=new MediaRecorder(stream);
  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
- recorder.onstop=()=>{
+ const recordedTopic=topic,recordedRound=round;recorder.onstop=()=>{if(chunks.some(b=>b.size>1000))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'talk',key:recordedTopic,index:recordedRound}}));
    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
    if(!chunks.length){status('Chưa ghi được âm thanh. Bạn hãy thử lại.');return;}
    const b=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});url=URL.createObjectURL(b);

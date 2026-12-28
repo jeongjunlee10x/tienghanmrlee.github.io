@@ -268,7 +268,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
     }catch(err){authError('Chưa cập nhật mật khẩu: '+String(err?.message||'Liên kết không hợp lệ'))}
     finally{btn.disabled=false}
   });
-  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}account=user;$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
+  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}account=user;void import('./assets/quest/manage.js').then(m=>m.mount(client));$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
   const names = new Map();
   const pages = {student:0, score:0, activity:0};
   const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').trim();
