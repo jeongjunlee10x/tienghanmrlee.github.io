@@ -57,7 +57,7 @@ for(const id of ['workLevel','workLesson','workProfile','workSummary','workList'
 }
 assert(work.includes('mrlee-bai-tap-pro.js'),'Workbook native quiz runtime preserved');
 assert(work.includes('auth-guard.js'),'Workbook auth gate preserved');
-assert(work.includes('mrlee-score-v12/widget.js'),'Workbook score integration preserved');
+assert(work.includes('assets/quest/quest.js') && fs.readFileSync('mrlee-bai-tap-pro.js','utf8').includes("type:'work'"),'Workbook score integration preserved');
 for(const p of ['assets/mrlee-ui2027/learning-hubs-v2.js','assets/mrlee-ui2027/culture-landing-v2.js']){
  const v=spawnSync(process.execPath,['--check',p],{encoding:'utf8'});
  assert.equal(v.status,0,p+' syntax '+v.stderr);

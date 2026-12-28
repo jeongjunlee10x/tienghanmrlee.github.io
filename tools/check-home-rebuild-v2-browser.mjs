@@ -20,6 +20,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
     const imgs=[...document.querySelectorAll('#mrleeNewHome .mr27-tile img')];
     return imgs.length===8&&imgs.every(img=>img.complete&&img.naturalWidth>0);
   },null,{timeout:30000});
+  await page.locator('#mrleeQuest article').waitFor({state:'visible',timeout:15000});
   const result=await page.evaluate(()=>{
     const root=document.documentElement,home=document.querySelector('#mrleeNewHome');
     const nodes=[...home.querySelectorAll('.mr27-tile')];
@@ -49,7 +50,9 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
       cardRects:nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}}),
       heroCTAClipped:[...home.querySelectorAll('.mr27-hero-copy :is(h1,p,.mr27-actions a)')]
        .some(el=>el.getBoundingClientRect().bottom>home.querySelector('.mr27-hero').getBoundingClientRect().bottom+2),
-      heroToGridGap:Math.round(home.querySelector('.mr27-section-title').getBoundingClientRect().top-home.querySelector('.mr27-hero').getBoundingClientRect().bottom),
+      heroToGridGap:Math.round(home.querySelector('#mrleeQuest').getBoundingClientRect().top-home.querySelector('.mr27-hero').getBoundingClientRect().bottom),
+      questGap:Math.round(home.querySelector('.mr27-section-title').getBoundingClientRect().top-home.querySelector('#mrleeQuest').getBoundingClientRect().bottom),
+      questWidth:home.querySelector('#mrleeQuest').shadowRoot.querySelector('article').scrollWidth,
       duplicateStatsAbsent:!home.querySelector('.mr27-stats'),
       brandGlow:getComputedStyle(document.querySelector('.site-header .brand img')).filter
     };
@@ -67,6 +70,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
   assert(result.buttons.every(Boolean),mode+' buttons');
   assert.deepEqual(result.orderedRoutes,['learn','talk','topik','workbook','interview','map','culture','profile'],mode+' route order');
   assert(!result.heroCTAClipped,mode+' hero text or CTA clipped');
+  assert(result.questGap>=-2&&result.questGap<=64&&result.questWidth<=width,mode+' Quest must fit between the hero and lesson links');
   assert(result.duplicateStatsAbsent,mode+' duplicate statistic strip should be removed');
   assert(result.heroToGridGap>=-2&&result.heroToGridGap<=64,mode+' excessive hero-to-actions gap '+result.heroToGridGap);
   assert(result.brandGlow&&result.brandGlow!=='none',mode+' original logo outline not applied');

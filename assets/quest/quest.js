@@ -7,6 +7,7 @@ const auth=getAuth(getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(fireba
 const base=new URL('../../',import.meta.url),link=p=>new URL(p,base).href;
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
+host.id='mrleeQuest';
 const place=home?document.getElementById('questHome')||document.querySelector('#mrleeNewHome .mr27-section-title'):board?document.querySelector('main'):page==='trung-tam-hoc-vien'?document.querySelector('main'):null;
 if(board&&place){place.replaceChildren(host)}else if(place?.id==='questHome')place.replaceWith(host);else if(home&&place)place.before(host);else (place||document.body).prepend(host);
 const inline=!!place;
@@ -44,7 +45,7 @@ function accept(data){
  if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]'))render()
 }
 async function api(action,p={}){
- const who=user,token=who?await who.getIdToken():'';
+ const who=user,token=who?await who.getIdToken():'';if(who!==user)return;
  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,p}),signal:AbortSignal.timeout(15000)});
  const d=await r.json();if(!r.ok)throw Object.assign(new Error(d.error||'Chưa đồng bộ.'),{status:r.status});
  if(who===user)accept(d)
@@ -100,7 +101,7 @@ function rankings(){
 }
 function content(m){
  if(active===4)return rankings();
- if(!m)return '<p>Đăng nhập bằng tài khoản đã xác minh email để điểm danh, học và nhận thưởng.</p><a href="'+link('dang-nhap.html')+'">Đăng nhập →</a>';
+ if(!m)return '<div class="row"><div><b>'+['Đăng nhập mỗi ngày · +5 điểm','Hoàn thành 3 nhiệm vụ · tối đa +5 điểm','6 nhiệm vụ tuần · tối đa +20 điểm','Duy trì chuỗi để mở huy hiệu','','Điểm cá nhân'][active]+'</b><p>Đăng nhập bằng tài khoản đã xác minh email để theo dõi tiến độ.</p></div></div><a href="'+link('dang-nhap.html')+'">Đăng nhập →</a>';
  if(active===0){let now=(m.streak-1)%7+1;return '<h3>Chuỗi '+m.streak+' ngày · Kỷ lục '+m.peak+'</h3><div class="days">'+[5,5,5,10,5,5,10].map((v,i)=>'<div class="'+(i<now?'hit':'')+'"><small>Ngày '+(m.streak-now+i+1)+'</small><span>'+(i<now?'✓':v===10?'🎁':'🪙')+'</span>+'+v+'</div>').join('')+'</div>Chuỗi tiếp tục qua thứ Hai. Vắng một ngày sẽ bắt đầu lại từ ngày 1.'}
  if(active===3)return (m.badges||[]).map(x=>'<span class="badge">🏅 '+esc(x)+'</span>').join('')||'Hoàn thành bài đầu tiên để nhận huy hiệu.';
  if(active===5)return '<button data-a="report">Yêu cầu kiểm tra điểm</button>'+(m.history||[]).map(x=>'<div class="row"><div><small>'+new Date(x.at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+'</small><br>'+esc(x.name)+'</div><b>'+(x.delta>0?'+':'')+x.delta+'</b></div>').join('');
