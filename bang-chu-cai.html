@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 0 · Bảng chữ cái Hàn Quốc | Tiếng Hàn Mr Lee</title>
+<script type="module" src="auth-guard.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#142e52;font:16px/1.55 system-ui,sans-serif}header{background:white;border-bottom:1px solid #dce4f1}header div,main{max-width:1090px;margin:auto;padding:17px 22px}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#174aab;text-decoration:none;font-weight:650}header b{letter-spacing:2px;color:#163f93}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px}h2{font-size:21px}small,.muted,footer{font-size:14px;color:#526780}.tag{color:#2055c4;font-weight:750;letter-spacing:1.5px;font-size:12px}main{padding-top:30px}.layout{display:grid;grid-template-columns:280px 1fr;gap:22px;margin:22px 0}nav,article{border:1px solid #dce4f1;background:white;border-radius:22px;padding:22px;box-shadow:0 7px 22px #24487a08;min-width:0}nav{padding:13px;align-self:start}button,select{cursor:pointer;background:white;color:inherit;font:600 15px system-ui;border:1px solid #cedbed;border-radius:13px;min-height:45px;padding:10px 15px}button:hover:enabled,select:hover{background:#eef5ff;color:#174aa5}button:disabled{opacity:.48;cursor:default}button.primary,button[aria-pressed=true]{background:#154cbf;color:white;border-color:#154cbf}button:focus-visible,a:focus-visible{outline:3px solid #ed922a;outline-offset:3px}nav button{display:flex;text-align:left;align-items:center;width:100%;gap:11px;border:0;padding:14px 9px}nav button span{font-size:13px;color:#637996}nav button small{margin-left:auto;font-size:12px}nav [aria-current]{background:#e9f1ff;color:#164ba7}progress{width:100%;height:10px;accent-color:#16745f;display:block;margin:11px 0 18px}.face,.panel{background:linear-gradient(145deg,#eff6ff,#f5f3ff);border:1px solid #dbe4fc;border-radius:20px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;width:100%;padding:20px;min-height:305px;margin:14px 0}.face:hover:enabled{background:#edf3ff}.face strong,.panel strong{color:#123f98;font-size:clamp(25px,4vw,36px);line-height:1.34}.face .big,.panel .big{font-size:78px}.face em{font-style:normal;font-size:18px;font-weight:500;line-height:1.6}.face small{font-weight:500}.flip{animation:turn .36s ease-out}@keyframes turn{from{transform:perspective(900px) rotateY(85deg)}}@media(prefers-reduced-motion:reduce){.flip{animation:none}}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools button{flex:auto}.good{color:#076c57}.wrong{color:#a0381c}fieldset{margin:14px 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}legend{font-weight:650;margin-bottom:6px}fieldset button{font-size:21px;flex:1}.panel{min-height:150px;padding:14px;gap:4px}.panel .big{font-size:54px}footer{margin:16px 0}#notice{margin-top:10px}select{max-width:100%}
+@media(max-width:760px){.layout{display:block;margin:12px 0}nav{display:flex;overflow:auto;margin-bottom:12px;padding:6px;border-radius:15px}nav button{width:auto;white-space:nowrap;padding:10px}nav small{display:none}main,header div{padding:14px}article{padding:14px}.face{min-height:260px;padding:14px}.tools button{padding:10px}.row{gap:6px}header{font-size:14px}}
+</style>
+<header><div><b>MR LEE</b><a href="hoc-theo-bai.html?cap=1">← Danh sách bài Sơ cấp 1</a></div></header>
+<main><div class="tag">SƠ CẤP 1　/　BÀI 0</div><div class="row"><h1>Bảng chữ cái tiếng Hàn</h1><b class="good" id="total"></b></div>
+<p class="muted">Học từng chữ, ghép thành âm tiết rồi đọc cả từ.</p>
+<div class="layout"><nav aria-label="Các phần bài học"></nav><article></article></div>
+<footer id="storage"></footer></main>
+<script>
+'use strict';
+const titles=['Lịch sử Hangul','Cấu tạo từ','Nguyên âm','Phụ âm','Quy tắc ghép âm','Phụ âm cuối','Luyện ghép âm'];
+const initials='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', vowels='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', finals='·ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const combine=(a,b,c='·')=>String.fromCharCode(44032+(initials.indexOf(a)*21+vowels.indexOf(b))*28+finals.indexOf(c));
+const split=x=>{let n=x.charCodeAt(0)-44032;return [initials[Math.floor(n/588)],vowels[Math.floor(n/28)%21],finals[n%28]]};
+const formula=x=>split(x).filter(y=>y!=='·').join(' + ')+' → '+x;
+const deck=[
+[
+['한글','Hangul là gì?','Hệ chữ dùng để ghi tiếng Hàn. 한국어 là tên ngôn ngữ, còn 한글 là tên chữ viết.','한글'],
+['Ai sáng tạo Hangul?','Vua Sejong · 세종대왕','Nhà vua muốn người dân có một hệ chữ dễ học để ghi lại lời nói của mình.','세종대왕'],
+['1443 hay 1446?','1443 sáng tạo · 1446 công bố','Năm 1446, hệ chữ được ban bố với tên 훈민정음 (Huấn dân chính âm).','훈민정음'],
+['28 hay 24 chữ?','Ban đầu 28 · Hiện nay 24 chữ cơ bản','Ban đầu có 17 phụ âm và 11 nguyên âm. Nay có 14 phụ âm và 10 nguyên âm cơ bản. Tính cả chữ ghép và phụ âm căng, ta học 19 phụ âm đầu và 21 nguyên âm.'],
+['ㄱ · ㄴ · ㅁ · ㅅ · ㅇ','Hình dáng cơ quan phát âm','Chẳng hạn, ㅁ mô phỏng khuôn miệng, ㅅ mô phỏng răng. Ba yếu tố nguyên âm ban đầu là trời (ㆍ), đất (ㅡ) và người (ㅣ).']
+],[
+['자모 → 음절 → 단어','Chữ cái → âm tiết → từ','ㄴ và ㅏ ghép thành 나. Thêm âm tiết 무 ta được 나무 (cây).','나무'],
+['한','ㅎ + ㅏ + ㄴ','ㅎ là phụ âm đầu (초성), ㅏ là nguyên âm (중성), ㄴ là phụ âm cuối (종성). Cả khối là một âm tiết.','한'],
+['우유','우 + 유 · Sữa','Hai âm tiết đều có ㅇ đứng đầu để giữ chỗ. Không âm tiết nào có phụ âm cuối.','우유'],
+['학생','학 + 생 · Học sinh','학 gồm ㅎ + ㅏ + ㄱ. 생 gồm ㅅ + ㅐ + ㅇ. Hai âm tiết đều có phụ âm cuối.','학생'],
+['눈사람','눈 + 사람 · Người tuyết','Ghép hai từ 눈 (tuyết) và 사람 (người) thành một từ mới có ba âm tiết.','눈사람']
+],
+`ㅏ a 아이 em bé
+ㅑ ya 야구 bóng chày
+ㅓ eo 어머니 mẹ
+ㅕ yeo 여자 phụ nữ
+ㅗ o 오이 dưa chuột
+ㅛ yo 요리 nấu ăn
+ㅜ u 우유 sữa
+ㅠ yu 유리 thủy tinh
+ㅡ eu 음악 âm nhạc
+ㅣ i 이 răng
+ㅐ ae 애벌레 sâu bướm
+ㅔ e 에어컨 máy điều hòa
+ㅒ yae 얘 em này
+ㅖ ye 예시 ví dụ
+ㅘ wa 과자 bánh kẹo
+ㅙ wae 왜 tại sao
+ㅚ oe 외국 nước ngoài
+ㅝ wo 원 won
+ㅞ we 웨이터 bồi bàn
+ㅟ wi 위 phía trên
+ㅢ ui 의자 ghế`.split('\n').map((line,i)=>{
+const [v,r,w,...vi]=line.split(' '),sy=combine('ㅇ',v);
+const parts=['ㅏ + ㅣ','ㅓ + ㅣ','ㅑ + ㅣ','ㅕ + ㅣ','ㅗ + ㅏ','ㅗ + ㅐ','ㅗ + ㅣ','ㅜ + ㅓ','ㅜ + ㅔ','ㅜ + ㅣ','ㅡ + ㅣ'];
+return [v,sy+' · '+r,(i<10?'Nguyên âm cơ bản':'Nguyên âm ghép · '+parts[i-10])+'\n'+w+' — '+vi.join(' '),sy+'. '+w]}),
+`ㄱ 기역 가구 đồ nội thất
+ㄴ 니은 나무 cây
+ㄷ 디귿 다리 chân
+ㄹ 리을 라디오 đài radio
+ㅁ 미음 모자 mũ
+ㅂ 비읍 바다 biển
+ㅅ 시옷 사과 táo
+ㅇ 이응 아이 em bé
+ㅈ 지읒 지도 bản đồ
+ㅎ 히읗 하늘 bầu trời
+ㅋ 키읔 코 mũi
+ㅌ 티읕 토끼 thỏ
+ㅍ 피읖 포도 nho
+ㅊ 치읓 차 xe
+ㄲ 쌍기역 꼬리 đuôi
+ㄸ 쌍디귿 딸 con gái
+ㅃ 쌍비읍 빵 bánh mì
+ㅆ 쌍시옷 쌀 gạo
+ㅉ 쌍지읒 짜다 mặn`.split('\n').map((line,i)=>{
+const [c,name,w,...vi]=line.split(' '),sy=combine(c,'ㅏ');
+return [c,name+' · '+sy,(i>=14?'Phụ âm căng':i>=10?'Phụ âm bật hơi':c==='ㅇ'?'Đầu âm tiết câm, cuối đọc ng':'Phụ âm cơ bản')+'\n'+c+' + ㅏ → '+sy+'　·　'+w+' — '+vi.join(' '),name+'. '+sy+'. '+w]}),
+[
+['ㄱ + ㅏ','가 · Trái và phải','Với ㅏ ㅑ ㅓ ㅕ ㅣ ㅐ ㅔ ㅒ ㅖ, đặt phụ âm bên trái, nguyên âm bên phải. Ví dụ ㄴ + ㅓ → 너.','가. 너'],
+['ㅁ + ㅗ','모 · Trên và dưới','Với ㅗ ㅛ ㅜ ㅠ ㅡ, viết phụ âm phía trên và nguyên âm phía dưới. Ví dụ ㄴ + ㅜ → 누.','모. 누'],
+['ㄱ + ㅘ','과 · Kết hợp hai hướng','Với ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ, phần ngang nằm dưới phụ âm, phần dọc nằm bên phải. Ví dụ ㄱ + ㅟ → 귀.','과. 귀'],
+['ㅏ đứng một mình?','ㅇ + ㅏ → 아','Âm tiết bắt đầu bằng nguyên âm cần có ㅇ giữ chỗ. Ví dụ ㅇ + ㅗ → 오.','아. 오'],
+['ㅂ + ㅏ + ㅁ','밤 · Đêm','Ghép 바 trước, rồi đặt ㅁ dưới cả khối. Với nguyên âm ngang cũng vậy, ㅁ + ㅜ + ㄹ → 물 (nước).','밤. 물'],
+['ㄴ + ㅏ + ㅁ + ㅜ','나무 · Cây','Tách thành hai khối 나 và 무. ㅁ đứng trước ㅜ nên làm âm đầu của 무.','나무']
+],
+[
+['받침','Phụ âm cuối','Nằm ở đáy khối chữ. Có 27 cách viết phụ âm cuối, quy về 7 âm khi đọc riêng. Với âm tắc, khép lại và không bật thêm nguyên âm.','받침'],
+...[
+['ㄱ ㄲ ㅋ','ㄱ [k̚]','국 · 부엌 [부억]','국. 부엌'],
+['ㄴ','ㄴ [n]','산 (núi) · 눈 (mắt)','산. 눈'],
+['ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ','ㄷ [t̚]','옷 [옫] · 꽃 [꼳]','옷. 꽃'],
+['ㄹ','ㄹ [l]','달 (trăng) · 물 (nước)','달. 물'],
+['ㅁ','ㅁ [m]','밤 (đêm) · 곰 (gấu)','밤. 곰'],
+['ㅂ ㅍ','ㅂ [p̚]','밥 (cơm) · 앞 [압]','밥. 앞'],
+['ㅇ','ㅇ [ŋ]','강 (sông) · 공 (bóng)','강. 공']
+].map(([x,y,z,a])=>[x,'Âm cuối '+y,z+'\nĐọc khi đứng riêng.',a]),
+['ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ','11 phụ âm cuối kép','Hai chữ cùng nằm ở đáy một khối. Khi đọc riêng, 넋 → [넉], 닭 → [닥], 삶 → [삼], 값 → [갑].','넋. 닭. 삶. 값'],
+['옷 + 이','옷이 → [오시]','Khi tiểu từ 이 theo sau 옷, ㅅ nối sang âm tiết sau. Tương tự, 밥을 đọc [바블].','옷이. 밥을']
+]];
+const $=q=>document.querySelector(q), view=$('article'), key='mrlee.hangul.v1';
+const state={part:0,pos:Array(6).fill(0),known:[],best:0};
+function warning(){$('#storage').textContent='Trình duyệt chặn lưu dữ liệu. Tiến độ chỉ giữ trong phiên này.'}
+try{
+ const s=JSON.parse(localStorage.getItem(key));
+ if(s && titles[s.part] && Number.isInteger(s.part) && Array.isArray(s.known) && deck.every((d,i)=>Number.isInteger(s.pos[i])&&d[s.pos[i]])){
+ state.part=s.part;state.pos=s.pos;state.known=s.known;state.best=Number(s.best)||0}
+ $('#storage').textContent='Tiến độ lưu trên trình duyệt này. Giọng đọc tùy thuộc vào giọng tiếng Hàn trên thiết bị.';
+}catch{warning()}
+const known=(d,i)=>state.known.includes(d+'-'+i),count=d=>deck[d].filter((_,i)=>known(d,i)).length;
+let back=false,round=null;
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{warning()}
+ $('#total').textContent=deck.reduce((sum,_,d)=>sum+count(d),0)+' / '+deck.flat().length+' thẻ đã thuộc';
+ $('nav').innerHTML=titles.map((t,i)=>`<button data-part="${i}" ${state.part===i?'aria-current="step"':''}><span>0${i+1}</span>${t}<small>${i<6?count(i)+'/'+deck[i].length:state.best+'/12'}</small></button>`).join('');
+ const active=$('nav [aria-current]');$('nav').scrollLeft=active.offsetLeft-$('nav').offsetLeft-12;
+}
+function stop(){window.speechSynthesis?.cancel()}
+function read(t){
+ const fail=()=>{if($('#notice'))$('#notice').textContent='Không phát được giọng Hàn. Hãy kiểm tra giọng ko-KR trên thiết bị.'};
+ if(!window.speechSynthesis)return fail();
+ stop();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;
+ const list=speechSynthesis.getVoices(),v=list.find(x=>/^ko/i.test(x.lang));
+ if(v)u.voice=v;else if(list.length)return fail();
+ u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};speechSynthesis.speak(u)
+}
+function go(d){stop();state.part=d;back=false;save();if(d===6){if(!round)start();else quiz()}else card()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.part)};
+function card(){
+ const d=state.part,items=deck[d],i=state.pos[d],n=items.length,[q,a,note,sound]=items[i];
+ view.innerHTML=`<div class="row"><h2>${titles[d]}</h2><small>${count(d)}/${n} đã thuộc</small></div>
+ <progress aria-label="Đã thuộc" max="${n}" value="${count(d)}"></progress>
+ <div class="row"><select aria-label="Chọn thẻ">${items.map(([x],j)=>`<option value="${j}" ${i===j?'selected':''}>${known(d,j)?'✓ ':''}Thẻ ${j+1}/${n} · ${x.slice(0,13)}</option>`).join('')}</select>${sound?'<button id="listen">▷ Nghe mẫu</button>':''}</div>
+ <button id="face" class="face"></button>
+ <div class="tools"><button id="prev" ${i?'':'disabled'}>← Trước</button><button id="again">Cần ôn</button><button id="next" class="primary"></button></div>
+ <div id="notice" role="status" class="muted"></div>
+ ${count(d)===n?`<div class="tools"><button id="advance">Tiếp theo · ${titles[d+1]} →</button></div>`:''}
+ ${d===0?'<footer><a href="https://m.hangeul.go.kr/lang/en/html/traceHangeul/traceHangeul1List.do" target="_blank" rel="noopener">Tìm hiểu thêm tại Bảo tàng Hangul Quốc gia ↗</a></footer>':''}`;
+ function flip(){
+ $('#face').innerHTML=`<span class="tag">${back?'GIẢI THÍCH':'MẶT TRƯỚC'}</span><strong class="${!back&&q.length<=2?'big':''}">${back?a:q}</strong>${back?'<em>'+note.replace('\n','<br>')+'</em>':''}<small>↻ Chạm để lật thẻ</small>`;
+ $('#next').disabled=!back&&!known(d,i);$('#next').textContent=known(d,i)?'Tiếp →':'Đã thuộc ✓';
+ }
+ flip();$('#face').onclick=()=>{back=!back;flip();$('#face').classList.remove('flip');void $('#face').offsetWidth;$('#face').classList.add('flip')};
+ if(sound)$('#listen').onclick=()=>read(sound);
+ const move=j=>{state.pos[d]=j;go(d)};
+ $('select').onchange=e=>move(+e.target.value);
+ $('#prev').onclick=()=>move(i-1);
+ $('#again').onclick=()=>{state.known=state.known.filter(k=>k!==d+'-'+i);move((i+1)%n);$('#notice').textContent='Đã giữ thẻ '+(i+1)+' để ôn lại.'};
+ $('#next').onclick=()=>{
+ const wasKnown=known(d,i);
+ if(!wasKnown)state.known.push(d+'-'+i);
+ if(count(d)===n){if(wasKnown&&i===n-1)return go(d+1);if(!wasKnown){move(i);$('#notice').textContent='Bạn đã thuộc hết phần này.';return}}
+ move(i+1<n?i+1:Math.max(0,items.findIndex((_,j)=>!known(d,j))))};
+ if($('#advance'))$('#advance').onclick=()=>go(d+1)
+}
+const groups=['가너야이새차커비','모누오유크소두조','과왜귀의워위돼외','한밥문옷꽃강집책','닭값삶넋앉읽없많'];
+const shuffle=s=>{const a=[...s];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(retry){
+ const tasks=retry||groups.flatMap((s,i)=>shuffle(s).slice(0,[3,2,2,3,2][i]));
+ round={tasks,retry:!!retry,index:0,miss:[]};prepare()
+}
+function prepare(){
+ const r=round,x=r.tasks[r.index];
+ r.selected=['','',''];r.feedback='';r.done=false;
+ if(x)r.options=split(x).map((c,i)=>shuffle([c,...shuffle([initials,vowels,'·ㄱㄴㄹㅁㅂㅅㅇㄺㅄㄻㄳㄵㄶ'][i].replace(c,'')).slice(0,3)]));
+ quiz()
+}
+function quiz(){
+ const r=round,n=r.tasks.length,x=r.tasks[r.index];
+ if(!x){
+ const score=n-r.miss.length;
+ if(!r.retry){state.best=Math.max(state.best,score);save()}
+ view.innerHTML=`<h2>${r.retry?'Kết quả ôn lại':'Kết quả ghép âm'}</h2><div class="panel"><strong>${score}/${n}</strong>câu đúng ngay lần đầu</div>${r.miss.length?'<p>Các chữ cần ôn</p>'+r.miss.map(y=>'<p>'+formula(y)+'</p>').join(''):'<p>Bạn đã ghép đúng tất cả các chữ ngay lần đầu.</p>'}<div class="tools">${r.miss.length?'<button id="retry">Ôn câu sai</button>':''}<button class="primary" id="fresh">Luyện 12 câu mới</button></div><footer><a href="hoc-theo-bai.html?cap=1&amp;bai=1">Sang Bài 1 →</a></footer>`;
+ if($('#retry'))$('#retry').onclick=()=>start(r.miss);$('#fresh').onclick=()=>start();return
+ }
+ const [a,b,c]=r.selected,actual=a&&b?combine(a,b,c||'·'):'…';
+ view.innerHTML=`<div class="row"><h2>Luyện ghép âm</h2><b>Câu ${r.index+1}/${n}</b></div>
+ <progress aria-label="Câu hoàn thành" max="${n}" value="${r.index+Number(r.done)}"></progress>
+ <p>Chọn các thành phần để ghép đúng chữ mẫu. Nếu không có phụ âm cuối, chọn “Không”.</p>
+ <div class="panel"><div class="row" style="width:90%;justify-content:space-around"><div><small>Chữ mẫu</small><br><strong class="big">${x}</strong></div><div><small>Bạn ghép</small><br><strong class="big">${actual}</strong></div></div><b>${a||'?'} + ${b||'?'} + ${c==='·'?'∅':c||'?'}</b></div>
+ ${r.options.map((opts,i)=>`<fieldset ${r.done?'disabled':''}><legend>${['1. Phụ âm đầu','2. Nguyên âm','3. Phụ âm cuối'][i]}</legend>${opts.map(y=>`<button aria-pressed="${r.selected[i]===y}" data-slot="${i}" data-letter="${y}">${y==='·'?'Không':y}</button>`).join('')}</fieldset>`).join('')}
+ <p role="status" class="${r.done?'good':'wrong'}">${r.feedback}</p><div class="tools"><button id="hear">▷ Nghe mẫu</button><button class="primary" id="check" ${a&&b&&c?'':'disabled'}>${r.done?(r.index+1===n?'Xem kết quả':'Câu tiếp →'):'Kiểm tra'}</button></div><div id="notice" role="status"></div>`;
+ $('#hear').onclick=()=>read(x);
+ view.querySelectorAll('[data-slot]').forEach(btn=>btn.onclick=()=>{let {slot,letter}=btn.dataset;r.selected[slot]=letter;r.feedback='';quiz();view.querySelectorAll('fieldset')[slot].querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+ $('#check').onclick=()=>{
+ if(r.done){stop();r.index++;prepare();return}
+ if(actual===x){r.done=true;r.feedback='Chính xác! '+formula(x)}
+ else{
+ const j=split(x).findIndex((y,i)=>y!==r.selected[i]);
+ if(!r.miss.includes(x))r.miss.push(x);
+ r.feedback='Thử lại phần '+['phụ âm đầu','nguyên âm','phụ âm cuối'][j]+'. '+(split(x)[j]==='·'?'Chữ này không có 받침.':'Hãy chọn '+split(x)[j]+'.')
+ }
+ quiz()
+ }
+}
+go(state.part);
+</script></html>
