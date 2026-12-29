@@ -8,3 +8,5 @@
 - In TOPIK II 12 exam route, check complete objective answer sheet with consent to store automatically; writing submits the selected question page and typed or photo work. No scoring until there is explicit consent.
 - Admin student card -> Bài chấm AI: current results, work, teacher review. Existing scores/leaderboard not touched.
 - Testing uses synthetic fixtures and mocked model, not production grade submissions. Verify actual binding and a separately authorized synthetic account before declaring end-to-end AI quality. Do not test by writing a real student record.
+
+- Existing ai-tro-ly.html continues local retrieval of 90 lessons, and forwards user-consented matched excerpts to the same authenticated gateway; links to the new center. The old arbitrary configured token destination is no longer used.
