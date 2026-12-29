@@ -98,3 +98,4 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
  }
 }
 await browser.close();
+await (await import('./check-quest-3d.cjs')).default();
