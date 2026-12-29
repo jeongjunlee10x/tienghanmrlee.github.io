@@ -44,10 +44,10 @@ const links=selector=>[...document.querySelectorAll(selector)].filter(a=>a.getAt
 const courses=home?links('#mrleeNewHome .mr27-grid a'):[
  ['Học tiếng Hàn','hoc-tieng-han.html'],['Giao tiếp','giao-tiep-phong-van.html'],['TOPIK I & II','kiem-tra-topik.html'],['Workbook','mrlee-bai-tap-pro.html?cap=1&bai=1'],['Phỏng vấn','on-luyen-phong-van.html'],['Bản đồ đại học','ban-do-dai-hoc-han-quoc.html'],['Văn hóa Hàn Quốc','van-hoa-han-quoc.html'],['Hồ sơ học viên','trung-tam-hoc-vien.html']];
 const games=[['Game Arena','mrlee-game-arena.html'],['Game Zone','tro-choi-tieng-han.html']];
-const fast=[['Bảng chữ cái','bang-chu-cai.html'],['Học theo bài','hoc-theo-bai.html'],['Lộ trình cá nhân','lo-trinh-1-6.html#study-path'],['5 mốc kiểm tra','moc-kiem-tra.html'],['Sơ cấp 1','hoc-theo-bai.html?cap=1'],['Sơ cấp 2','hoc-theo-bai.html?cap=2'],['Luyện nghe nói','hoi-thoai-tap-noi.html'],['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Kiểm tra online','kiem-tra-online.html'],['Hướng dẫn học','huong-dan-hoc-tieng-han.html']];
+const fast=[['Trợ giảng AI','ai-mrlee.html'],['Bảng chữ cái','bang-chu-cai.html'],['Học theo bài','hoc-theo-bai.html'],['Lộ trình cá nhân','lo-trinh-1-6.html#study-path'],['5 mốc kiểm tra','moc-kiem-tra.html'],['Sơ cấp 1','hoc-theo-bai.html?cap=1'],['Sơ cấp 2','hoc-theo-bai.html?cap=2'],['Luyện nghe nói','hoi-thoai-tap-noi.html'],['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Kiểm tra online','kiem-tra-online.html'],['Hướng dẫn học','huong-dan-hoc-tieng-han.html']];
 const extra=[['Xếp hạng tuần','bang-diem-tuan-v12.html'],['Quy tắc điểm','quy-tac-diem-mrlee.html'],['Tuyển sinh','tuyen-sinh.html'],['Học bổng','hoc-bong-han-quoc.html'],['Đăng ký tư vấn','dang-ky-tu-van.html'],['Tài khoản','dang-nhap.html'],['Đăng ký','dang-nhap.html?mode=register'],['Fresh','index.html'],['Future','future.html']];
-const groups=hub?[['Chuyên mục',links('#mrlee27Hub .mr27-cards a')],['Lối tắt',links('#mrlee27Hub .mr27-cta a,#mrlee27Hub .mr27-shortcuts a')]]:[['Học tập',courses],['Học nhanh',fast],['Tiện ích',[...games,...extra]]];
-if(home)groups[0][1]=[...courses,...games,['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Xếp hạng tuần','bang-diem-tuan-v12.html']];
+const groups=hub?[['Chuyên mục',links('#mrlee27Hub .mr27-cards a')],['Lối tắt',[...links('#mrlee27Hub .mr27-cta a,#mrlee27Hub .mr27-shortcuts a'),['Trợ giảng AI','ai-mrlee.html']]]]:[['Học tập',courses],['Học nhanh',fast],['Tiện ích',[...games,...extra]]];
+if(home)groups[0][1]=[...courses,...games,['Trợ giảng AI','ai-mrlee.html'],['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Xếp hạng tuần','bang-diem-tuan-v12.html']];
 if(!groups[0][1].length)return;
 const quest=make('dialog');quest.id='leeTasks';
 function tasks(){

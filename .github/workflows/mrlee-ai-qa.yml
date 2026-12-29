@@ -1,0 +1,29 @@
+
+name: MR LEE AI — scoring and authorization QA
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            functions
+            assets/mrlee-ai/core
+            assets/mrlee-ui2027
+            assets/studio
+            assets/branding
+            ai-mrlee.html
+            topik-12-ky.html
+            tools/verify-mrlee-ai.mjs
+            tools/browser-mrlee-ai.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/verify-mrlee-ai.mjs
+      - run: npm install --no-save playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/browser-mrlee-ai.cjs
