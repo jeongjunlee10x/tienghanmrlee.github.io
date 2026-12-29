@@ -1,0 +1,22 @@
+
+name: MR LEE AI — scoring and authorization QA
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            functions
+            assets/mrlee-ai/core
+            ai-mrlee.html
+            topik-12-ky.html
+            tools/verify-mrlee-ai.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/verify-mrlee-ai.mjs
