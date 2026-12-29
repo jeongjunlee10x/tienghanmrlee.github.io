@@ -247,6 +247,7 @@
   }
   function tick() {
     const t = Math.max(0, Math.ceil((active.until - Date.now()) / 1000));
+    window.MRLeeMotion?.clock($("clock"),t);
     msg(
       "clock",
       [Math.floor(t / 60), t % 60]
@@ -401,6 +402,7 @@
     document.querySelectorAll("#attempt audio").forEach(a => a.pause());
     $("attempt").hidden = true;
     box.hidden = false;
+    window.MRLeeMotion?.complete();
     add(box, "div", "ĐÃ LƯU BÀI · " + $("code").textContent, "eyebrow");
     add(box, "h2", "Kết quả theo kỹ năng");
     for (const [label, n, max] of [

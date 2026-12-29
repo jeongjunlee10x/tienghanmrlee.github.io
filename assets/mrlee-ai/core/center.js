@@ -11,8 +11,8 @@ function clearVoice(){clearTimeout(timer);if(recorder?.state==='recording')recor
 observeAuth(u=>{if(uid&&u?.uid!==uid){serial++;clearVoice();refFor.clear();tutorCache.clear();for(const name of ['text','prompt','answer','voicePrompt'])$(name).value='';for(const name of ['tutorResult','writeResult','voiceResult','results'])$(name).textContent='';}uid=u?.uid||'';});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{for(const n of document.querySelectorAll('[data-tab]')){n.setAttribute('aria-pressed',String(n===b));$(n.dataset.tab).hidden=n!==b;}if(b.dataset.tab==='history')load();});
 async function perform(form,status,buttonWork){
- const button=form.querySelector('button.primary'),current=serial;button.disabled=true;$(status).textContent='Đang xử lý…';
- try{await buttonWork(current);if(serial===current)$(status).textContent='';}catch(e){if(serial===current)$(status).textContent=errors(e);}finally{button.disabled=false;}
+ const button=form.querySelector('button.primary'),current=serial;form.setAttribute('aria-busy','true');button.disabled=true;$(status).textContent='Đang xử lý…';
+ try{await buttonWork(current);if(serial===current)$(status).textContent='';}catch(e){if(serial===current)$(status).textContent=errors(e);}finally{form.removeAttribute('aria-busy');button.disabled=false;}
 }
 $('tutorForm').onsubmit=e=>{e.preventDefault();perform(e.currentTarget,'tutorStatus',async n=>{
  $('speak').hidden=true;
@@ -45,7 +45,7 @@ $('record').onclick=async()=>{try{
   media.getTracks().forEach(t=>t.stop());if(rec!==recorder)return;
   clearTimeout(timer);stream=null;$('record').disabled=false;$('stop').disabled=true;
   if(current!==serial||$('voiceFile').files.length)return;blob=new Blob(chunks,{type:rec.mimeType});previewURL=URL.createObjectURL(blob);$('preview').src=previewURL;$('preview').hidden=false;$('voiceFile').value='';
- };recorder.start();$('record').disabled=true;$('stop').disabled=false;timer=setTimeout(()=>$('stop').click(),50000)
+ };recorder.start();window.MRLeeMotion?.record($('stop'),recorder);$('record').disabled=true;$('stop').disabled=false;timer=setTimeout(()=>$('stop').click(),50000)
  }catch(e){clearVoice();$('voiceStatus').textContent='Không mở được micro. Bạn có thể tải bản ghi âm.'}};
 $('stop').onclick=()=>{if(recorder?.state==='recording')recorder.stop()};
 $('voiceFile').onchange=()=>{clearVoice();};
