@@ -277,6 +277,10 @@ const workers=Array.from({length:16},async()=>{
     next=next.replace(/<script[^>]+assets\/mrlee-score-v12\/widget\.js[^>]*><\/script>/g,'')
       .replace('</body>','<script type="module" src="assets/quest/quest.js"></script></body>');
   }
+  if(item.ext==='.html'&&!item.rel.includes('/')&&!/^(admin|google|404|dang-nhap|auth-|reset-|oauth)/.test(item.rel)&&next.includes('</head>')&&next.includes('</body>')){
+    next=next.replace('</head>','<link rel="stylesheet" href="assets/compact/menu.css"></head>')
+      .replace('</body>','<script defer src="assets/compact/menu.js"></script></body>');
+  }
   next=enhanceSeoHead(next,item.rel);
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);
@@ -299,6 +303,7 @@ await writeFile(join(out,'_redirects'),
 // Browser caching is limited to non-sensitive media. HTML and JS/CSS retain
 // Cloudflare Pages' ETag revalidation, avoiding stale website updates.
 await writeFile(join(out,'_headers'),
+  '/admin*\n  Cache-Control: private, no-store\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: frame-ancestors \'none\'\n'+
   '# Only cache public media in the visitor browser for one hour\n'+
   '/images/*\n  Cache-Control: public, max-age=3600, must-revalidate\n'+
   '/MRLEE_AUDIO/*\n  Cache-Control: public, max-age=3600, must-revalidate\n'+

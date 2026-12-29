@@ -55,7 +55,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
 <link rel="stylesheet" href="assets/v31/admin-inbox.css?v=31.0"><link rel="stylesheet" href="assets/mrlee-ui2027/workspaces-v3.css?v=20261103-density-v9"><link rel="stylesheet" href="assets/mrlee-admin/layout-v4.css?v=20261105-admin4"><script defer src="assets/mrlee-ui2027/workspaces-v3.js?v=20261101-p3"></script>
 <link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1">
 <script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261122-ui-v3" data-mrlee-v3-runtime="1"></script>
-</head>
+<link rel="stylesheet" href="assets/mrlee-admin/compact.css"></head>
 <body>
 <section id="authWrap" class="auth-wrap">
   <div class="auth-card">
@@ -183,7 +183,10 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
   // Public client configuration only. Supabase RLS + Admin user table enforce access.
   const DEFAULT_URL='https://pkxqsboyotlyoizzxizb.supabase.co', DEFAULT_KEY='sb_publishable_3BacezFjGR1-l6-1_E5tRg_o2qauZIz';
   let client=null, account=null, students=[], scores=[], activities=[], lastSync=null, modalType='', editingId=null, view='overview';
-  let recoveryMode=false;
+  let recoveryMode=false,studentPanel;
+  const panelReady=import('./assets/mrlee-admin/student-panel.js').then(m=>studentPanel=m.setup({
+    db:()=>client,list:()=>students,active:()=>account,lock:()=>{if(account)$('logout').click()}
+  }));
   const levels=['Sơ cấp 1','Sơ cấp 2','Trung cấp 1','Trung cấp 2','Cao cấp 1','Cao cấp 2','TOPIK I','TOPIK II','Khác'];
   const statuses=['Đang học','Tạm nghỉ','Hoàn thành'];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,12 +271,13 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
     }catch(err){authError('Chưa cập nhật mật khẩu: '+String(err?.message||'Liên kết không hợp lệ'))}
     finally{btn.disabled=false}
   });
-  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}account=user;void import('./assets/quest/manage.js').then(m=>m.mount(client));$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
+  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}await panelReady;account=user;studentPanel.begin();void import('./assets/quest/manage.js?v=compact').then(m=>m.mount(client,uid=>studentPanel.byUid(uid)));$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
   const names = new Map();
   const pages = {student:0, score:0, activity:0};
   const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').trim();
   let loadVersion = 0;
   function clearAdmin(){
+    studentPanel?.erase();
     loadVersion++;
     account=null; students=[]; scores=[]; activities=[]; lastSync=null; names.clear();
     for(const key of Object.keys(pages)){
@@ -288,7 +292,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
     showAuth('login');
   }
   function visibleRows(key,rows,render){
-    const size=50, total=Math.max(1,Math.ceil(rows.length/size));
+    const size=Math.max(3,Math.min(10,Math.floor((innerHeight-350)/65))), total=Math.max(1,Math.ceil(rows.length/size));
     const page=pages[key]=Math.max(0,Math.min(total-1,pages[key]));
     let bar=$(key+'Pager');
     if(!bar){
@@ -337,7 +341,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
   }catch(e){if(version!==loadVersion || !account)return;$('connection').textContent='● Lỗi truy vấn';$('connection').classList.add('off');const health=$('mrleeAdminHealth');if(health){health.classList.add('warning');health.textContent='Không thể xác minh dữ liệu Admin: '+String(e.message||e);}toast('Không đọc được dữ liệu: '+(e.message||e),true);throw e}}
   function navigate(to){view=to;document.querySelectorAll('[data-nav]').forEach(el=>el.classList.toggle('active',el.dataset.nav===to));document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!=='page-'+to);$('pageTitle').textContent=({overview:'Tổng quan',students:'Quản lý học viên',scores:'Kết quả học tập',activity:'Hoạt động học tập',settings:'Cấu hình hệ thống',rewards:'Phiếu nhận thưởng'})[to]||'Quản trị';if(to==='rewards')loadRewardClaims()}
   document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));
-  $('logout').addEventListener('click',async()=>{clearAdmin();const result=await client?.auth.signOut();if(result?.error)authError('Chưa thể kết thúc phiên. Vui lòng kiểm tra kết nối và thử lại.')});
+  $('logout').addEventListener('click',async()=>{clearAdmin();const result=await client?.auth.signOut();if(!result?.error)location.reload();if(result?.error)authError('Chưa thể kết thúc phiên. Vui lòng kiểm tra kết nối và thử lại.')});
   $('refresh').addEventListener('click',async()=>{try{await loadAll();toast('Đã cập nhật dữ liệu');void inspectRewardModule()}catch{}});
   $('reconfigure').addEventListener('click',async()=>{await client?.auth.signOut();client=null;account=null;let c=readConfig();$('cfgUrl').value=c.url;$('cfgKey').value=c.key;showAuth('setup')});
   function nameById(id){return names.get(id)||'Học viên không tồn tại'}
@@ -346,7 +350,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
   function renderAdminHealth(){const panel=$('mrleeAdminHealth');if(!panel)return;const ts=lastSync?.finished_at?new Date(lastSync.finished_at).getTime():NaN;const gap=Number.isFinite(ts)?(Date.now()-ts)/3600000:Infinity;panel.classList.toggle('warning',gap>6);panel.textContent='✓ Đã đọc dữ liệu Supabase · '+fmtNum(students.length)+' hồ sơ (mẫu tối đa 1.000) · '+fmtNum(scores.length)+' kết quả (mẫu tối đa 2.000) · '+fmtNum(activities.length)+' sự kiện (mẫu tối đa 1.000). '+(Number.isFinite(ts)?'Đồng bộ Firebase gần nhất: '+localDate(lastSync.finished_at)+(gap>6?' · ⚠ Quá 6 giờ, hãy kiểm tra GitHub Actions.':' · Đúng chu kỳ dự kiến.'):'⚠ Chưa có bản ghi đồng bộ thành công.');}
   function renderOverview(){let active=students.filter(s=>s.last_activity_at&&new Date(s.last_activity_at).getTime()>=Date.now()-7*86400000).length;const scored=scores.filter(s=>Number(s.max_score)>0&&Number.isFinite(Number(s.score)));let avg=scored.length?scored.reduce((sum,s)=>sum+Number(s.score)/Number(s.max_score)*100,0)/scored.length:null;$('kpiStudents').textContent=fmtNum(students.length);$('kpiActive').textContent=fmtNum(active);$('kpiScores').textContent=fmtNum(scores.length);$('kpiAvg').textContent=avg===null?'—':avg.toFixed(1).replace('.',',')+'%';$('levelBars').innerHTML=levels.map(l=>{let n=students.filter(s=>s.level===l).length;return `<div><div class="level-line"><span>${esc(l)}</span><span>${n}</span></div><div class="meter"><div style="width:${students.length?n/students.length*100:0}%"></div></div></div>`}).join('');$('recentResults').innerHTML=scores.length?scores.slice(0,5).map(s=>`<div class="recent-item"><div><strong>${esc(nameById(s.student_id))}</strong><br><span>${esc(s.exam_title)} · ${esc(date(s.exam_date))}</span></div><b>${Number(s.score)}/${Number(s.max_score)}</b></div>`).join(''):'<div class="empty">Chưa có kết quả được nhập.</div>'}
   function pill(s){return `<span class="pill ${s==='Đang học'?'green':s==='Tạm nghỉ'?'yellow':s==='Hoàn thành'?'gray':''}">${esc(s)}</span>`}
-  function renderStudents(){let q=fold($('studentSearch').value),f=$('studentFilter').value;let filtered=students.filter(s=>(f==='all'||s.status===f)&&[s.full_name,s.email,s.phone,s.level].some(x=>fold(x).includes(q)));$('studentsTbody').innerHTML=visibleRows('student',filtered,renderStudents).map(s=>`<tr><td><div class="cell-main">${esc(s.full_name)}</div><div class="muted">${esc(s.email)}</div>${s.firebase_uid?'<span class="sync-tag">Firebase</span>':'<span class="sync-tag">Thủ công</span>'}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.level)}${s.firebase_learning_level&&s.firebase_learning_level!==s.level?`<span class="mini-time">Đã luyện: ${esc(s.firebase_learning_level)}</span>`:''}</td><td>${pill(s.status)}</td><td>${s.last_activity_at?esc(localDate(s.last_activity_at)):'—'}</td><td>${esc(date(s.joined_at))}</td><td class="td-actions"><button class="btn sm soft" data-action="edit-student" data-id="${s.id}">Sửa</button><button class="btn sm danger" data-action="delete-student" data-id="${s.id}">Xóa</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Chưa có học viên phù hợp.</td></tr>';$('studentCount').textContent=`Tìm thấy ${filtered.length}/${students.length} hồ sơ. Học viên Firebase có nhãn riêng; hồ sơ thủ công không bị xóa.`}
+  function renderStudents(){let q=fold($('studentSearch').value),f=$('studentFilter').value;let filtered=students.filter(s=>(f==='all'||s.status===f)&&[s.full_name,s.email,s.phone,s.level].some(x=>fold(x).includes(q)));$('studentsTbody').innerHTML=visibleRows('student',filtered,renderStudents).map(s=>`<tr data-learner="${esc(s.id)}"><td><button type="button" class="leeLearner">${esc(s.full_name)}</button><div class="muted">${esc(s.email)}</div>${s.firebase_uid?'<span class="sync-tag">Firebase</span>':'<span class="sync-tag">Thủ công</span>'}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.level)}${s.firebase_learning_level&&s.firebase_learning_level!==s.level?`<span class="mini-time">Đã luyện: ${esc(s.firebase_learning_level)}</span>`:''}</td><td>${pill(s.status)}</td><td>${s.last_activity_at?esc(localDate(s.last_activity_at)):'—'}</td><td>${esc(date(s.joined_at))}</td><td class="td-actions"><button class="btn sm soft" data-action="edit-student" data-id="${s.id}">Sửa</button><button class="btn sm danger" data-action="delete-student" data-id="${s.id}">Xóa</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Chưa có học viên phù hợp.</td></tr>';$('studentCount').textContent=`Tìm thấy ${filtered.length}/${students.length} hồ sơ. Học viên Firebase có nhãn riêng; hồ sơ thủ công không bị xóa.`}
   function scorePercent(s){const max=Number(s.max_score),value=Number(s.score);return max>0&&Number.isFinite(value)&&value>=0&&value<=max?(value/max*100).toFixed(1)+'%':'—'}
   function renderScores(){let q=fold($('scoreSearch').value);let filtered=scores.filter(s=>[s.exam_title,nameById(s.student_id)].some(x=>fold(x).includes(q)));$('scoresTbody').innerHTML=visibleRows('score',filtered,renderScores).map(s=>`<tr><td><div class="cell-main">${esc(nameById(s.student_id))}</div></td><td>${esc(s.exam_title)}</td><td><b>${Number(s.score)} / ${Number(s.max_score)}</b></td><td>${scorePercent(s)}</td><td>${s.source_kind==='firebase_practice'?'<span class="sync-tag">Firebase · Luyện tập</span>':'Thủ công'}</td><td>${esc(date(s.exam_date))}</td><td class="td-actions"><button class="btn sm soft" data-action="edit-score" data-id="${s.id}">Sửa</button><button class="btn sm danger" data-action="delete-score" data-id="${s.id}">Xóa</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Chưa có kết quả phù hợp.</td></tr>';$('scoreCount').textContent=`Tìm thấy ${filtered.length}/${scores.length} kết quả. Điểm Firebase là điểm luyện tập tự chấm, không phải điểm thi chính thức.`}
   function localDate(v){try{return new Date(v).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'})}catch{return '—'}}

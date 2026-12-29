@@ -97,5 +97,31 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
   await context.close();
  }
 }
+// Exercise the compact Cloudflare layer with the original routing and login widget.
+for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844],['index.html',360,640],['hoc-tieng-han.html',390,844],['kiem-tra-topik.html',360,640]]){
+ const page=await browser.newPage({viewport:{width,height}});
+ await page.addInitScript(v=>{localStorage.setItem('MRLEE.THEME.V1',v);sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',v)},file==='future.html'?'future':'fresh');
+ await page.goto(pageUrl.replace('index.html',file),{waitUntil:'domcontentloaded'});
+ const home=['index.html','future.html'].includes(file);
+ if(home)await page.locator('#mrleeQuest article').waitFor({timeout:16000});
+ if(!await page.locator('lee-menu').count()){
+  await page.addStyleTag({path:'assets/compact/menu.css'});
+  await page.addScriptTag({path:'assets/compact/menu.js'});
+ }
+ const menu=page.locator('lee-menu');
+ await menu.locator('section a').first().waitFor({timeout:5000});
+ assert.equal(await menu.locator('section img').count(),0);
+ const box=await menu.locator('main').evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth]);
+ assert.ok(Math.max(...box)<=2,file+' '+width+' menu overflow '+JSON.stringify(box));
+ if(home){
+  assert.equal(await menu.locator('section a').first().getAttribute('href'),'hoc-tieng-han.html');
+  await menu.getByText('Học nhanh',{exact:true}).click();
+  await menu.locator('section a[href="bang-chu-cai.html"]').waitFor();
+  await menu.getByRole('button',{name:/Nhiệm vụ/}).click();
+  await page.locator('#leeTasks #mrleeQuest article').waitFor({timeout:4000});
+  await page.locator('#leeTasks>button').click();
+ }else if(file==='hoc-tieng-han.html')assert.equal(await menu.locator('section a').first().getAttribute('href'),'bang-chu-cai.html');
+ console.log('PASS compact',file,width,height);await page.close();
+}
 await browser.close();
 await (await import('./check-quest-3d.cjs')).default();
