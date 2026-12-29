@@ -16,3 +16,5 @@
 @media(max-height:420px){#prize{height:100px}#prize canvas{max-height:100px}.celebrate strong{font-size:21px}}
 
 #prize:has(canvas) .icon{display:none}
+
+.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}

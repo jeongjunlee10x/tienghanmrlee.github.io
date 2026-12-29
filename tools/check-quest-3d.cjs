@@ -37,6 +37,16 @@ await l('summary').click();await l('[data-a=gift]').click();await page.waitForTi
 await l('.celebrate').screenshot({path:'artifacts/fallback.png'});assert(await l('.icon').isVisible());await l('.celebrate').click();
 await page.emulateMedia({reducedMotion:'reduce'});await l('[data-a=medal]').click();assert.equal(await l('.celebrate canvas,.celebrate i').count(),0);await l('.celebrate').click();
 await page.emulateMedia({reducedMotion:'no-preference'});
-await page.goto('http://localhost/bang-chu-cai.html');assert.equal(await l('#face').evaluate(e=>getComputedStyle(e).animationName),'leePageIn');await l('#face').click();await page.waitForTimeout(400);assert.match(await l('.studyTurn').evaluate(e=>getComputedStyle(e).transform),/^matrix3d/);await page.waitForTimeout(700);assert.equal(await l('#face').getAttribute('aria-pressed'),'true');await l('#next').click();assert.equal(await l('#face').getAttribute('aria-pressed'),'false');console.log('PASS')
+await page.goto('http://localhost/bang-chu-cai.html');assert.equal(await l('#face').evaluate(e=>getComputedStyle(e).animationName),'leePageIn');await l('#face').click();await page.waitForTimeout(400);assert.match(await l('.studyTurn').evaluate(e=>getComputedStyle(e).transform),/^matrix3d/);await page.waitForTimeout(700);assert.equal(await l('#face').getAttribute('aria-pressed'),'true');await l('#next').click();assert.equal(await l('#face').getAttribute('aria-pressed'),'false');await page.setContent('<link rel="stylesheet" href="/assets/studio/motion.css"><section id="lessonVocab"><div class="leeDeck" data-turn="true"><button class="leeFace"></button></div></section><section id="flashCards"><div class="flash-wrap"><button id="revealFlash"></button></div></section>');
+for(const selector of ['.leeFace','#revealFlash']){
+ const card=l(selector);
+ await card.evaluate(e=>{e.innerHTML='<span class="studyTurn"><span class="studySide studyFront">한</span><span class="studySide studyBack">Hàn</span></span>'});
+ await page.waitForTimeout(550);
+ await card.evaluate(e=>e.setAttribute('aria-pressed','true'));
+ await page.waitForTimeout(350);
+ assert.match(await card.locator('.studyTurn').evaluate(e=>getComputedStyle(e).transform),/^matrix3d/);
+ assert.equal(await card.locator('.studyBack').evaluate(e=>getComputedStyle(e).backfaceVisibility),'hidden');
+}
+console.log('PASS reward queue, previews, fallback, reduced motion, Hangul, lesson and review cards')
 }finally{await b.close()}
 }

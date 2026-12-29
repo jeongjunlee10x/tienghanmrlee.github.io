@@ -272,9 +272,9 @@ html body #lessonVocab .leeDeck .leeRow button.leeMotion[aria-pressed=true]{
 
 /* Give the incoming page its own axis, leaving the two-sided flip intact. */
 @media (prefers-reduced-motion:no-preference){
- html body :is(#lessonVocab,.leeDeck) .leeDeck[data-turn=true] .leeFace,
- html body .leeDeck[data-turn=true] button.leeFace,
- html body #flashCards:not([hidden]) .flash-wrap{
+ html body #lessonVocab .leeDeck[data-turn=true] button.leeFace,
+ html body .leeDeck[data-turn=true] button#face.leeFace,
+ html body #flashCards:not([hidden]) .flash-wrap:has(#revealFlash){
    transform-origin:12% center;
    animation:leePageIn .46s cubic-bezier(.2,.75,.25,1) both;
  }

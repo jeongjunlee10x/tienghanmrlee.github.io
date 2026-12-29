@@ -39,7 +39,8 @@ function showNext(){
  el.innerHTML='<div id="prize"><span class="icon">'+(kind==='cup'?'🏆':kind==='gift'?'🎁':'🏅')+'</span></div><strong>'+(points==null?'Xem thử 3D':points?'+'+points+' điểm':'Thành tựu mới')+'</strong>'+esc(message)+'<p><small>Chạm để đóng</small></p>';
  if(motion){
  import('./prize.js').then(m=>{if(el.isConnected)m.prize(el.querySelector('#prize'),kind)}).catch(()=>{});
- for(let i=0;i<24;i++){let piece=document.createElement('i');piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffc342','#82ffe3','#ff8da1'][i%3]+';animation-delay:'+Math.random()+'s';el.append(piece)}
+ const rain=document.createElement("span");rain.className="rain";el.append(rain);
+ for(let i=0;i<24;i++){let piece=document.createElement('i');piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffc342','#82ffe3','#ff8da1'][i%3]+';animation-delay:'+Math.random()+'s';rain.append(piece)}
  }
  if(get('sound')==='on')try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(600,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,ctx.currentTime+.13);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);o.start();o.stop(ctx.currentTime+.26);o.onended=()=>ctx.close()}catch{}
  if(get('buzz')==='on')try{navigator.vibrate?.(40)}catch{}
