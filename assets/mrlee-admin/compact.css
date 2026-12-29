@@ -1,0 +1,20 @@
+#app .sidebrand img,#app .side-menu button>b,#app .admin-nav-label,#pageSubtitle{display:none!important}
+html body #app .side-menu button,#leeStudent button,#app .leeLearner{font:600 14px/1.25 system-ui!important;cursor:pointer;min-height:40px;border-radius:9px!important;padding:9px 12px!important}
+html body #app .side-menu button{width:100%;text-align:left}
+#app .side-menu .admin-nav-group{display:grid;gap:3px;margin:0}
+#app .sidebar{padding:12px!important;overflow:auto}
+#app .main-pad{padding:12px!important}
+#app .topbar{min-height:56px!important;padding:8px 16px!important}
+#app .leeLearner,#leeStudent button{border:1px solid #b8d3d1;background:#edf7f6;color:#075e52}
+#app tr[data-learner]{cursor:pointer}
+#leeStudent{width:min(780px,95vw);max-height:92dvh;border:0;border-radius:18px;color:#173833;background:#fff;padding:clamp(14px,3vw,28px);font:15px/1.45 system-ui;overflow:auto;overflow-wrap:anywhere}
+#leeStudent::backdrop{background:#06262799}
+#leeStudent header,#leeStudent nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#leeStudent header{justify-content:space-between}
+#leeStudent h2{margin:0;font-size:21px}
+#leeStudent button[aria-pressed=true],#leeStudent button:hover{background:#086455;color:white}
+#leeStudent dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
+#leeStudent dd{margin:0;font-weight:600}
+#leeStudent .leeRecord{display:grid;grid-template-columns:96px 1fr auto;gap:8px;border-top:1px solid #dce9e7;padding:12px 0}
+@media(min-width:960px){html body #app.layout:not(.hidden){height:100dvh;overflow:hidden}#app .main-pad{overflow:auto;max-height:calc(100dvh - 78px)}}
+@media(max-width:640px){#leeStudent .leeRecord{grid-template-columns:1fr auto}#leeStudent time{grid-column:1/-1}#app .side-menu .admin-nav-group{display:contents}html body #app .side-menu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}

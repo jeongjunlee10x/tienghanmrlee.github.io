@@ -201,7 +201,9 @@ for(const mediaPath of ['/images/*','/MRLEE_AUDIO/*','/MRLEE_PRO_AUDIO/*',
  assert(headers.includes(mediaPath+'\n  Cache-Control: public, max-age=3600, must-revalidate'),
   'Missing safe browser cache headers: '+mediaPath);
 }
-assert(!headers.includes('/admin')&&!headers.includes('/*.html')&&
+const adminRule="/admin*\n  Cache-Control: private, no-store\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: frame-ancestors 'none'\n";
+assert(headers.startsWith(adminRule+'# Only cache'),'Admin responses must be private, uncached and isolated');
+assert(!headers.slice(adminRule.length).includes('/admin')&&!headers.includes('/*.html')&&
  !headers.includes('/assets/*')&&!headers.includes('immutable'),
  'Refuse to cache private/admin routes or all application scripts');
 assert(redirects.includes('/tienghanmrlee.github.io/* /:splat 301'),

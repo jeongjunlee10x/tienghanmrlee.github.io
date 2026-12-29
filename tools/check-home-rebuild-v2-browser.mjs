@@ -97,5 +97,50 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
   await context.close();
  }
 }
+// Exercise the compact Cloudflare layer with the original routing and login widget.
+for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844],['index.html',360,640],['hoc-tieng-han.html',390,844],['kiem-tra-topik.html',360,640]]){
+ const page=await browser.newPage({viewport:{width,height}});
+ await page.addInitScript(v=>{localStorage.setItem('MRLEE.THEME.V1',v);sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',v)},file==='future.html'?'future':'fresh');
+ // Local fixture only. Use the same verified UI state as other protected page tests.
+ await page.route('**/auth-guard.js',route=>route.fulfill({contentType:'text/javascript',body:"document.documentElement.dataset.mrleeAuth='verified';document.getElementById('mrlee-auth-hide')?.remove()"}));
+ await page.goto(pageUrl.replace('index.html',file),{waitUntil:'domcontentloaded'});
+ const home=['index.html','future.html'].includes(file);
+ if(home)await page.locator('#mrleeQuest article').waitFor({timeout:16000});
+ if(!await page.locator('lee-menu').count()){
+  await page.addStyleTag({path:'assets/compact/menu.css'});
+  await page.addScriptTag({path:'assets/compact/menu.js'});
+ }
+ const menu=page.locator('lee-menu');
+ await menu.locator('section a').first().waitFor({timeout:5000});
+ assert.equal(await menu.locator('section img').count(),0);
+ const box=await menu.locator('main').evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth]);
+ assert.ok(Math.max(...box)<=2,file+' '+width+' menu overflow '+JSON.stringify(box));
+ if(home){
+  assert.equal(await menu.locator('section a').first().getAttribute('href'),'hoc-tieng-han.html');
+  await menu.getByText('Học nhanh',{exact:true}).click();
+  await menu.locator('section a[href="bang-chu-cai.html"]').waitFor();
+  await menu.getByRole('button',{name:/Nhiệm vụ/}).click();
+  await page.locator('#leeTasks #mrleeQuest article').waitFor({timeout:4000});
+  await page.locator('#leeTasks>button').click();
+ }else if(file==='hoc-tieng-han.html')assert.equal(await menu.locator('section a').first().getAttribute('href'),'bang-chu-cai.html');
+ console.log('PASS compact',file,width,height);await page.close();
+}
+{
+ const p=await browser.newPage();
+ await p.route('http://127.0.0.1:8765/admin-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><table><tr data-learner="a"><td><button>Học viên</button></td></tr></table>'}));
+ await p.goto('http://127.0.0.1:8765/admin-fixture');
+ await p.evaluate(async()=>{
+  const panel=await import('/assets/mrlee-admin/student-panel.js');
+  const fake={rpc:async(name,payload)=>({data:payload.section==='summary'?{points:71,streak:4}:Array.from({length:7},(_,i)=>({t:'2026-12-28',label:'Bài '+(i+payload.start_at+1),val:'1 điểm'}))})};
+  panel.setup({db:()=>fake,list:()=>[{id:'a',full_name:'Lớp A',firebase_uid:'qa'}],active:()=>({id:'admin'}),lock(){}});
+ });
+ await p.locator('tr[data-learner] button').click({timeout:4000});
+ await p.getByText('71',{exact:true}).waitFor({timeout:4000});
+ await p.getByText('Bài đã học').click();
+ await p.getByText('Sau',{exact:true}).click();
+ await p.getByText('Bài 7',{exact:true}).waitFor({timeout:4000});
+ await p.getByText('Đóng').click();
+ await p.close();console.log('PASS admin fixture and learner pagination');
+}
 await browser.close();
 await (await import('./check-quest-3d.cjs')).default();
