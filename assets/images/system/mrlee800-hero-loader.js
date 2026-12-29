@@ -48,7 +48,8 @@ async function updateHero(){
  // Use the format shipped for each slot instead of probing absent files.
  const id=Number(slot.slice(0,2));
  const vector=id>=11 || (t==='future' ? [2,9].includes(id) : id===10);
- const uri=heroURL(t,vector?'svg':'webp');
+ let uri=heroURL(t);
+ if(vector)uri=heroURL(t,'svg');
  if(!(await valid(uri))||token!==applyToken)return;
  const home=page==='index.html';
  if(home){
