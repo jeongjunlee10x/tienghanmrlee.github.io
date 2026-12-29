@@ -28,6 +28,9 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
   });
   await page.route(url=>url.origin!==web&&!url.hostname.endsWith('gstatic.com')&&!url.hostname.endsWith('supabase.co'),r=>r.abort());
   await page.goto(web+'/ai-mrlee.html');
+  await page.locator('#text').fill('안녕하세요 nghĩa là gì?');await page.locator('#tutorForm button.primary').click();
+  await page.waitForFunction(()=>document.getElementById('tutorResult').textContent.includes('Xin chào'));
+  assert.match(await page.locator('#tutorResult').innerText(),/TRA CỨU MIỄN PHÍ/);
   await page.locator('#text').fill('학교에 갑니다.');await page.locator('#tutorConsent').check();await page.locator('#tutorForm button.primary').click();
   await page.waitForFunction(()=>document.getElementById('tutorResult').textContent.includes('Giải thích'));
   assert.equal(await page.locator('#tutorResult script').count(),0);
@@ -41,4 +44,5 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
  assert.equal(submits,2);
  } finally {await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
+
 

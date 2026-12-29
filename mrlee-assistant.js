@@ -24,7 +24,7 @@ function render(items){results.replaceChildren();if(!items.length){results.appen
  if(rec.ko&&/[\uac00-\ud7af]/.test(rec.ko)){const b=el('button','','🔊 Nghe');b.type='button';b.addEventListener('click',()=>window.MRLEE_AUDIO_PLUS?.speak(rec.ko));foot.append(b)}
  card.append(foot);results.append(card)}}
 async function answerOnline(question,found){
- if(location.hostname!=='mrlee-b6a.pages.dev'){
+ if(!['mrlee-b6a.pages.dev','jeongjunlee10x.github.io'].includes(location.hostname)){
   online.textContent='AI trực tuyến dùng website Cloudflare chính thức. Tra cứu giáo trình vẫn dùng được.';return
  }
  if(!confirm('Gửi câu hỏi và tối đa 3 kết quả tra cứu giáo trình tới Workers AI? Không gửi thông tin cá nhân.')){online.textContent='Chưa gửi AI. Kết quả tra cứu vẫn hiển thị.';return}
@@ -68,3 +68,4 @@ try{
  if(data.length<2000)throw Error('Dữ liệu giáo trình chưa đầy đủ.');
  status.textContent='Sẵn sàng tra cứu '+data.length.toLocaleString('vi-VN')+' mục từ 90 bài học thực tế.';
 }catch(err){data=[];status.textContent='Không thể nạp kho bài học: '+String(err.message||err).slice(0,110)}
+

@@ -1,13 +1,14 @@
 
 import {call,grade,history,appeal,resultText,jpeg,wav,site,observeAuth} from './client.js';
+import {localAnswer} from './local.js';
 const $=id=>document.getElementById(id);
 let korean='',page=0,blob=null,recorder=null,stream=null,timer=null,previewURL='',uid='',serial=0;
 const errors=e=>e?.message||'Chưa xử lý được yêu cầu.';
-const refFor=new Map();
+const refFor=new Map(),tutorCache=new Map();
 function ref(key,body){const signature=JSON.stringify(body),old=refFor.get(key);if(old?.signature===signature)return old.id;const id=crypto.randomUUID();refFor.set(key,{signature,id});return id}
 const element=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 function clearVoice(){clearTimeout(timer);if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;blob=null;if(previewURL)URL.revokeObjectURL(previewURL);previewURL='';$('preview').removeAttribute('src');$('preview').hidden=true;}
-observeAuth(u=>{if(uid&&u?.uid!==uid){serial++;clearVoice();refFor.clear();for(const name of ['text','prompt','answer','voicePrompt'])$(name).value='';for(const name of ['tutorResult','writeResult','voiceResult','results'])$(name).textContent='';}uid=u?.uid||'';});
+observeAuth(u=>{if(uid&&u?.uid!==uid){serial++;clearVoice();refFor.clear();tutorCache.clear();for(const name of ['text','prompt','answer','voicePrompt'])$(name).value='';for(const name of ['tutorResult','writeResult','voiceResult','results'])$(name).textContent='';}uid=u?.uid||'';});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{for(const n of document.querySelectorAll('[data-tab]')){n.setAttribute('aria-pressed',String(n===b));$(n.dataset.tab).hidden=n!==b;}if(b.dataset.tab==='history')load();});
 async function perform(form,status,buttonWork){
  const button=form.querySelector('button.primary'),current=serial;button.disabled=true;$(status).textContent='Đang xử lý…';
@@ -15,8 +16,21 @@ async function perform(form,status,buttonWork){
 }
 $('tutorForm').onsubmit=e=>{e.preventDefault();perform(e.currentTarget,'tutorStatus',async n=>{
  $('speak').hidden=true;
- const data=await call(site('api/ai-learn'),{mode:$('mode').value,level:$('level').value,text:$('text').value.trim(),consent:true});
- if(n!==serial)return;$('tutorResult').textContent=data.answer;korean=data.korean;$('speak').hidden=!korean||!window.speechSynthesis;
+ const mode=$('mode').value,level=$('level').value,text=$('text').value.trim();
+ let data=await localAnswer(mode,text);
+ if(n!==serial)return;
+ if(!data){
+  if(!$('tutorConsent').checked)throw Error('Đánh dấu đồng ý để dùng AI trực tuyến, hoặc chọn Tra cứu miễn phí.');
+  const key=JSON.stringify([mode,level,text]);
+  data=tutorCache.get(key);
+  if(!data){
+   data=await call(site('api/ai-learn'),{mode,level,text,consent:true});
+   if(n!==serial)return;
+   if(tutorCache.size>=24)tutorCache.delete(tutorCache.keys().next().value);
+   tutorCache.set(key,data);
+  }
+ }
+ if(n!==serial)return;$('tutorResult').textContent=(data.source==='local'?'TRA CỨU MIỄN PHÍ · Không gọi AI\n\n':'TRỢ GIẢNG AI · Ước tính/giải thích\n\n')+data.answer;korean=data.korean;$('speak').hidden=!korean||!window.speechSynthesis;
 })};
 $('speak').onclick=()=>{const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ko'));if(!voice){$('tutorStatus').textContent='Thiết bị chưa cài giọng tiếng Hàn.';return}speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(korean);utter.voice=voice;utter.lang='ko-KR';utter.rate=.87;speechSynthesis.speak(utter)};
 $('writeForm').onsubmit=e=>{e.preventDefault();perform(e.currentTarget,'writeStatus',async n=>{
@@ -53,3 +67,4 @@ async function load(){
 }
 $('previous').onclick=()=>{if(page){page--;load()}};$('next').onclick=()=>{page++;load()};$('refresh').onclick=load;
 window.addEventListener('pagehide',clearVoice);
+
