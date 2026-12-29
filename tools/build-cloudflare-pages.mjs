@@ -287,6 +287,10 @@ const workers=Array.from({length:16},async()=>{
     next=next.replace('</head>','<link rel="stylesheet" href="assets/compact/menu.css"></head>')
       .replace('</body>','<script defer src="assets/compact/menu.js"></script></body>');
   }
+  // One shared controller per HTML page. Leave verification documents untouched.
+  if(item.ext==='.html'&&!item.rel.includes('/')&&/<head[\s>]/i.test(next)&&/<body[\s>]/i.test(next)&&!next.includes('assets/mrlee-motion/core.js')){
+    next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="assets/mrlee-motion/motion.css?v=20261230"><script defer src="assets/mrlee-motion/core.js?v=20261230"></script></head>');
+  }
   next=enhanceSeoHead(next,item.rel);
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);

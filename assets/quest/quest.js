@@ -29,7 +29,7 @@ function showNext(){
  const {message,kind,points}=notices.shift();
  const panel=$('#messages'),el=document.createElement('div');
  el.className='toast';el.textContent=message;panel.replaceChildren(el);
- const motion=get('motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(kind){
  el.classList.add('celebrate');
  el.dataset.kind=kind;
@@ -40,17 +40,20 @@ function showNext(){
  if(motion){
  import('./prize.js').then(m=>{if(el.isConnected)m.prize(el.querySelector('#prize'),kind)}).catch(()=>{});
  const rain=document.createElement("span");rain.className="rain";el.append(rain);
- for(let i=0;i<24;i++){let piece=document.createElement('i');piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffc342','#82ffe3','#ff8da1'][i%3]+';animation-delay:'+Math.random()+'s';rain.append(piece)}
+ for(let i=0;i<24;i++){let piece=document.createElement('i');piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffc342','#82ffe3','#ff8da1'][i%3]+';animation-delay:'+(Math.random()*.18)+'s';rain.append(piece)}
  }
  if(get('sound')==='on')try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(600,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,ctx.currentTime+.13);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);o.start();o.stop(ctx.currentTime+.26);o.onended=()=>ctx.close()}catch{}
  if(get('buzz')==='on')try{navigator.vibrate?.(40)}catch{}
  }else if(motion)el.animate([{bottom:'4px'},{bottom:'28px'}],{duration:360});
  if(el.showPopover){el.popover='manual';try{el.showPopover()}catch{el.removeAttribute('popover')}}
  el.onclick=()=>{if(!el.isConnected)return;clearTimeout(timer);el.remove();showing=false;showNext()};
- timer=setTimeout(()=>el.click(),kind?3500:1900)
+ timer=setTimeout(()=>el.click(),kind?1000:1900)
 }
 document.addEventListener('visibilitychange',showNext);
 function accept(data){
+ const oldRow=$('.row.me[data-place]');
+ const oldY=oldRow?.getBoundingClientRect().top;
+ const sameWeek=state.week===data.week;
  const prev=state.me;state=data;lastDay=data.today;loading=false;error='';
  const m=data.me;
  if(m){
@@ -60,6 +63,9 @@ function accept(data){
  let seen;
  try{seen=JSON.parse(sessionStorage.getItem(seenKey))}catch{}
  const history=m.history||[];
+ if(Array.isArray(seen)){
+   for(let i=n.length-1;i>=0;i--)if(n[i].key&&seen.includes(n[i].key))n.splice(i,1);
+ }
  if(Array.isArray(seen)){
    for(const x of history)if(['lesson','quest','login','refund'].includes(x.type)&&!seen.includes(x.key)&&!n.some(y=>y.key===x.key))
      n.push({key:x.key,type:x.type,title:x.name,points:x.delta});
@@ -73,10 +79,21 @@ function accept(data){
    const login=n.some(x=>x.type==='login'),weekly=n.some(x=>x.type==='quest'&&/^w/.test(x.key));
    const title=goal?'Chạm mốc 101 điểm!':top?'Bạn đã vào TOP 3!':weekly?'Hoàn thành nhiệm vụ tuần!':n.some(x=>x.type==='quest')?'Hoàn thành nhiệm vụ!':login?'🔥 Chuỗi '+m.streak+' ngày':n.length?'Hoàn thành bài học':'Mở khóa huy hiệu';
    const kind=goal||top||weekly?'cup':login?'gift':'medal';
-   notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
+   if(window.MRLeeMotion && points>0 && kind==='medal' && !badges.length){
+     window.MRLeeMotion.reward(points,title);
+   }else notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
  }
  }
- if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]'))render()
+ if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]')){
+   render();
+   const row=$('.row.me[data-place]');
+   if(sameWeek&&oldRow&&row&&row.dataset.place!==oldRow.dataset.place&&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const dy=oldY-row.getBoundingClientRect().top;
+     if(dy)row.animate?.([{translate:'0 '+Math.max(-160,Math.min(160,dy))+'px'},{translate:'0 0'}],
+       {duration:1000,easing:'cubic-bezier(.22,.75,.3,1)'});
+   }
+ }
 }
 async function api(action,p={}){
  const who=user,token=who?await who.getIdToken():'';if(who!==user)return;
@@ -131,7 +148,7 @@ function rankings(){
  const a=state.rows,filtered=a.filter(r=>(!only||r.eligible)&&r.name.toLowerCase().includes(filter.toLowerCase()));
  pg=Math.max(0,Math.min(pg,Math.ceil(filtered.length/20)-1));
  return '<p>Tuần từ '+state.week+' · '+a.length+' học viên · '+a.filter(r=>r.eligible).length+' đủ điều kiện</p><div class="podium">'+[1,0,2].filter(i=>a[i]).map(i=>'<div class="'+(i===0?'winner':'')+'"><strong>'+['🥇','🥈','🥉'][i]+'</strong>'+esc(a[i].name)+'<br><b>'+a[i].points+' điểm</b></div>').join('')+'</div><nav><input id="find" placeholder="Tìm họ tên" value="'+esc(filter)+'"><button data-a="only" class="'+(only?'on':'')+'">Đủ điều kiện</button><button data-a="mine">Hạng của tôi</button></nav>'+
- (filtered.slice(pg*20,pg*20+20).map(r=>'<div class="row '+(r.me?'me':'')+'"><b>#'+r.rank+'</b><div>'+esc(r.name)+(r.me?' · Bạn':'')+'<br><small>'+r.lessons+' bài · '+(r.eligible?'Đủ điều kiện':'Chưa đủ điều kiện')+'</small></div><b>'+r.points+' điểm</b></div>').join('')||'<p>Chưa có kết quả.</p>')+
+ (filtered.slice(pg*20,pg*20+20).map(r=>'<div data-place="'+Number(r.rank)+'" class="row '+(r.me?'me':'')+'"><b>#'+r.rank+'</b><div>'+esc(r.name)+(r.me?' · Bạn':'')+'<br><small>'+r.lessons+' bài · '+(r.eligible?'Đủ điều kiện':'Chưa đủ điều kiện')+'</small></div><b>'+r.points+' điểm</b></div>').join('')||'<p>Chưa có kết quả.</p>')+
  '<nav><button data-a="prev" '+(!pg?'disabled':'')+'>← Trước</button> Trang '+(pg+1)+' <button data-a="next" '+((pg+1)*20>=filtered.length?'disabled':'')+'>Sau →</button></nav>'
 }
 function content(m){
@@ -153,7 +170,7 @@ function render(){
  (error?'<p role="alert">'+esc(error)+' · '+queue.size+' lượt chờ đồng bộ</p>':'')+(loading?'Đang tải…':content(m))+
  '<details><summary>Thể lệ và cài đặt</summary><p>Tuần mới bắt đầu lúc 00:00 thứ Hai theo giờ Việt Nam. Mỗi hoạt động hoàn thành được +1 một lần mỗi tuần. Đăng nhập nhận 5 điểm, ngày 4 và 7 mỗi chu kỳ nhận 10 điểm. Xét thưởng từ 101 điểm, 30 hoạt động, 5 ngày học và không gian lận.</p>'+
  (m?'<label><input type="checkbox" id="consent" '+(m.consent?'checked':'')+'> Đồng ý công khai họ tên đã đăng ký trên bảng xếp hạng. Nếu chưa đủ tuổi, cần có sự đồng ý của người giám hộ.</label>':'')+
- '<nav><button data-a="gift">Thử hộp quà</button><button data-a="medal">Thử huy chương</button><button data-a="cup">Thử cúp</button></nav><nav>'+['motion','sound','buzz'].map((k,i)=>'<button data-a="'+k+'">'+['Hiệu ứng','Âm thanh','Rung'][i]+': '+(enabled(k)?'Bật':'Tắt')+'</button>').join('')+'</nav></details></article>';
+ '<nav><button data-a="gift">Thử hộp quà</button><button data-a="medal">Thử huy chương</button><button data-a="cup">Thử cúp</button></nav><nav>'+['sound','buzz'].map((k,i)=>'<button data-a="'+k+'">'+['Âm thanh','Rung'][i]+': '+(enabled(k)?'Bật':'Tắt')+'</button>').join('')+'</nav></details></article>';
  $('#view').innerHTML=inline?out:open?'<div class="panel">'+out+'</div>':'<button class="float" data-a="open">🎯 Nhiệm vụ '+(queue.size?'· '+queue.size+' chờ':'')+'</button>';
  tick();
  if($('#find'))$('#find').oninput=e=>{filter=e.target.value;pg=0;render();$('#find').focus();$('#find').setSelectionRange(filter.length,filter.length)};
@@ -163,7 +180,7 @@ function render(){
  if(strip&&home){for(const [id,sign] of [['rankPrev',-1],['rankNext',1]]){const b=document.getElementById(id);if(b)b.onclick=()=>strip.scrollBy({left:sign*260,behavior:'smooth'})}}
  if(strip&&home)strip.innerHTML=state.rows.slice(0,10).map(r=>'<a style="margin:6px;display:inline-block;padding:12px" href="'+link('bang-diem-tuan-v12.html')+'">#'+r.rank+' '+esc(r.name)+' · '+r.points+' điểm</a>').join('')||'Chưa có điểm tuần này.';
 }
-function enabled(k){return get(k)==='on'||k==='motion'&&get(k)!=='off'}
+function enabled(k){return get(k)==='on'}
 $('#view').onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
  if(['cup','gift','medal'].includes(a)){notify('Chế độ xem thử · Không cộng điểm',a,null);return}
@@ -172,8 +189,8 @@ $('#view').onclick=e=>{
  if(a==='prev')pg--;if(a==='next')pg++;if(a==='only'){only=!only;pg=0}
  if(a==='mine'){filter='';only=false;pg=Math.floor(((state.me?.rank||1)-1)/20)}
  if(a==='report'){const body=prompt('Mô tả điểm cần kiểm tra. Không gửi thông tin nhạy cảm.');if(body?.trim())serial(async()=>{await api('request',{body});notify('Đã gửi yêu cầu kiểm tra điểm.')})}
- if(['motion','sound','buzz'].includes(a))set(a,enabled(a)?'off':'on');
- render();if(['motion','sound','buzz'].includes(a))$('details').open=true;
+ if(['sound','buzz'].includes(a))set(a,enabled(a)?'off':'on');
+ render();if(['sound','buzz'].includes(a))$('details').open=true;
  if(a==='mine')$('.me')?.scrollIntoView({block:'center'})
 };
 setInterval(tick,1000);render();

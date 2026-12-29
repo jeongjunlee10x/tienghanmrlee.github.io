@@ -89,7 +89,7 @@
        if(!session||session.index!==index||session.answered)return;
        session.answered=true;session.total++;
        markSeen(q,session.historyKey);
-       const ok=i===q.answer;if(ok)session.correct++;
+       const ok=i===q.answer;window.MRLeeMotion?.answer(ok);if(ok)session.correct++;
        choices.querySelectorAll('button').forEach((b,j)=>{
         b.disabled=true;if(j===q.answer)b.classList.add('wb10k-correct');
         else if(j===i)b.classList.add('wb10k-wrong')
@@ -104,7 +104,7 @@
    container.append(choices,feedback,advance);
  }
  function finish(){
-  const {questions,correct,total}=session;if(total===questions.length&&total>0)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'extra',key:cap.value+'.'+lesson.value,answers:questions.map(q=>q.id)}}));session=null;area.replaceChildren();
+  const {questions,correct,total}=session;window.MRLeeMotion?.complete(correct,total);if(total===questions.length&&total>0)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'extra',key:cap.value+'.'+lesson.value,answers:questions.map(q=>q.id)}}));session=null;area.replaceChildren();
   area.append(make('h3','','Hoàn thành lượt luyện mở rộng'),
    make('p','wb10k-result','Đúng '+correct+'/'+total+' câu. Được ghi nhận một lần cho mỗi bài trong tuần.'));
   const again=make('button','wb10k-next','Luyện lượt mới');
@@ -127,7 +127,7 @@
     const unseen=(pack.lessons[lesson.value]||[]).filter(q=>!getSeen().has(q.id));
     if(!unseen.length){message('Đã luyện hết bộ câu hỏi của bài này. Có thể mở vòng mới khi muốn ôn lại.');return}
     const list=choose(unseen,Math.min(requested,unseen.length));
-    session={questions:list,index:0,correct:0,total:0,answered:false,historyKey:historyKey()};
+    window.MRLeeMotion?.resetStreak();session={questions:list,index:0,correct:0,total:0,answered:false,historyKey:historyKey()};
     area.hidden=false;area.scrollIntoView({behavior:'smooth',block:'start'});
     message('Đang luyện '+list.length+' câu mới; đáp án lấy từ nội dung bài học hiện tại.');
     next();

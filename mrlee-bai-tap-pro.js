@@ -20,7 +20,7 @@ function refresh(){const d=current(),history=read();selected=null;progress=0;sta
  for(const unit of d.exercises){const b=document.createElement('button');b.type='button';b.className='pro-work-item';const saved=history[unit.id];b.innerHTML=`<strong>${enc(String(unit.number).padStart(2,'0'))}. ${enc(unit.title)}</strong><small>${unit.questions.length} câu · ${saved?`Điểm tốt nhất ${saved.best}/${unit.questions.length}`:'Chưa làm'}</small>`;b.onclick=()=>start(unit);box.append(b)}
  $('workGame').innerHTML='<h2>Sẵn sàng luyện</h2><p>Chọn một trong 15 bộ bài tập bên trên. Mỗi bộ có kết quả độc lập.</p>';
 }
-function start(unit){selected=unit;progress=0;stats={correct:0,wrong:0,skipped:0};attemptReview=[];attemptStart=Date.now();$('workGame').scrollIntoView({behavior:'smooth',block:'start'});show()}
+function start(unit){window.MRLeeMotion?.resetStreak();selected=unit;progress=0;stats={correct:0,wrong:0,skipped:0};attemptReview=[];attemptStart=Date.now();$('workGame').scrollIntoView({behavior:'smooth',block:'start'});show()}
 function show(){const game=$('workGame');if(!selected)return;if(progress>=selected.questions.length){finish();return}
  const q=selected.questions[progress];answered=false;audioReady=!q.audio;
  const template=`<p><span class="pro-tag">Bộ ${selected.number}/15</span><span class="pro-tag">${enc(q.type)}</span><strong>Câu ${progress+1}/${selected.questions.length}</strong></p><div class="pro-progress"><div style="width:${100*progress/selected.questions.length}%"></div></div>${q.passage?`<div class="pro-passage" lang="ko">${enc(q.passage)}</div>`:''}<p class="pro-question">${enc(q.prompt)}</p>${q.audio?`<audio id="unitPlayer" class="pro-player" controls preload="metadata"></audio><p id="workAudioStatus">Đang kiểm tra tệp nghe...</p>`:''}<div id="workChoices" class="pro-choices">${q.options.map((x,i)=>`<button type="button" data-answer="${i}" ${q.audio?'disabled':''}>${'ABCD'[i]}. ${enc(x)}</button>`).join('')}</div><div id="workFeedback" class="pro-feedback" hidden></div><div class="pro-footeractions"><button id="workSkip" type="button">Bỏ qua</button><button id="workNext" type="button" class="pro-primary" hidden>${progress+1===selected.questions.length?'Xem kết quả':'Câu tiếp theo →'}</button></div>`;
@@ -33,7 +33,7 @@ function show(){const game=$('workGame');if(!selected)return;if(progress>=select
 }
 function answer(choice){if(answered||!selected||!audioReady)return;answered=true;const q=selected.questions[progress],ok=choice===q.answer;
  attemptReview.push({question:String((q.passage||'')+'\n'+q.prompt).slice(0,500),choices:q.options.slice(0,8),selectedIndex:choice,correctIndex:q.answer,explanation:String(q.explain||'').slice(0,700),lessonNumber:Number(les.value),type:String(q.type||'workbook')});
- if(ok)stats.correct++;else stats.wrong++;
+ window.MRLeeMotion?.answer(ok);if(ok)stats.correct++;else stats.wrong++;
  $('workChoices').querySelectorAll('[data-answer]').forEach(b=>{b.disabled=true;const idx=Number(b.dataset.answer);if(idx===q.answer)b.classList.add('right');else if(idx===choice)b.classList.add('wrong')});
  const fb=$('workFeedback');fb.hidden=false;fb.textContent=(ok?'✓ Chính xác.':'✗ Chưa đúng.')+'\nĐáp án: '+q.options[q.answer]+'\n'+(q.explain||'');
  $('workSkip').hidden=true;$('workNext').hidden=false;

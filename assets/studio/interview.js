@@ -308,7 +308,7 @@
         finish(s);
         complete(s);
       };
-      recorder.start();
+      recorder.start();window.MRLeeMotion?.record(el('stopRecordBtn'),recorder);
       label.textContent = target?'Đang bật nhận diện…':'Đang ghi âm…';
       s.limit = setTimeout(()=>finish(s),target?60000:mode.value==='free'?180000:29500);
       if (target) recognize(s);

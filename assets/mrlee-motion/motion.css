@@ -1,0 +1,109 @@
+/* All overlay geometry stays outside the layout and hit testing. */
+html body .ml-response{
+ position:fixed!important;inset:50vh auto auto 50vw!important;top:50dvh!important;translate:-50% -50%!important;margin:0!important;width:max-content!important;
+ max-width:min(86vw,360px)!important;height:fit-content!important;max-height:92dvh;
+ box-sizing:border-box;display:grid!important;justify-items:center;gap:6px;
+ padding:22px 32px;border:1px solid #ffffff80;border-radius:28px;
+ color:white;background:linear-gradient(145deg,#076a58,#103b46);
+ box-shadow:0 18px 62px #07242f38;pointer-events:none!important;user-select:none;
+ z-index:2147483647;text-align:center;font:500 15px/1.4 system-ui,sans-serif;
+ isolation:isolate;overflow:hidden;overflow-wrap:anywhere;
+}
+html body .ml-response *{pointer-events:none!important;color:inherit}
+.ml-response::backdrop{background:none;pointer-events:none}
+html body .ml-response[data-kind=incorrect]{background:linear-gradient(145deg,#982947,#471a31)}
+html[data-mrlee-theme=future] body .ml-response{border-color:#77ffe4;box-shadow:0 0 25px #43f2ce45,0 16px 50px #05123188}
+html[data-mrlee-theme=future] body .ml-response[data-kind=incorrect]{border-color:#ffa4b5}
+html body .ml-response strong{font:800 clamp(20px,4vw,26px)/1.25 system-ui,sans-serif}
+html body .ml-response span{font:500 15px/1.4 system-ui,sans-serif}
+html body .ml-symbol{width:clamp(56px,14vw,82px);aspect-ratio:1;display:grid;place-items:center;
+ background:#7bffcc;color:#044d42;border-radius:50%;font-size:38px;box-shadow:0 0 0 6px #ffffff15;margin:6px auto 10px}
+html body .ml-response[data-kind=incorrect] .ml-symbol{background:#e51940;color:white}
+html body .ml-response[data-kind=reward] .ml-symbol{background:#ffda76;color:#744308}
+.ml-symbol svg{width:76%;height:auto}
+html body .ml-response i{position:absolute;width:4px;height:8px;left:50%;top:36%;border-radius:4px;
+ background:#ffe098;opacity:0;z-index:-1}
+html body .ml-response i:nth-child(odd){background:#81efdc}
+html body .ml-ripple{position:fixed;aspect-ratio:1;border-radius:50%;background:#31b798;
+ z-index:2147483646;translate:-50% -50%;pointer-events:none!important}
+html body :is(.leeFace,#revealFlash){touch-action:pan-y pinch-zoom}
+html body :is(.leeFace,#revealFlash) .studySide{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
+html body :is(#timer,#v10-clock,#v11Clock,#clock,#v8-timer){font-variant-numeric:tabular-nums}
+html body [data-remaining=warn]{background:#fff3c3!important;color:#705004!important}
+html body [data-remaining=low]{background:#ffdfbc!important;color:#862d02!important}
+html body [data-remaining=urgent]{background:#ad1c3a!important;color:white!important}
+html body .ml-recording{background:#ac1838!important;color:white!important}
+html body .ml-recording::after{content:' · ' attr(data-elapsed);font-variant-numeric:tabular-nums}
+html body audio.ml-playing{outline:2px solid #14aa8e;outline-offset:2px}
+html body :is(.v10-choice,.v9-choice):has(input:checked){outline:2px solid #17997d;outline-offset:-2px}
+html body :is(.v10-choice,.v9-choice):has(input:focus-visible){outline:3px solid #287ad3}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:mlLeave .2s ease-out both}
+ ::view-transition-new(root){animation:mlEnter .5s ease-out both}
+ html body .ml-response{animation:mlPop 1s both}
+ html body .ml-symbol path{stroke-dasharray:1;animation:mlDraw .25s .15s both}
+ html body [data-kind=incorrect] .ml-symbol{animation:mlShake .28s .37s}
+ html body .ml-response i{animation:mlRain .55s .35s both}
+ html body :is(#lessonVocab .leeDeck[data-turn],.leeDeck[data-turn],#flashCards) :is(button.leeFace,#revealFlash) .studyTurn{
+  transition:transform 1000ms cubic-bezier(.42,0,.58,1)!important;
+ }
+ html body :is(.leeFace,#revealFlash) .studyTurn{transform-style:preserve-3d}
+ html body :is(.leeFace,#revealFlash) .studySide{box-shadow:0 10px 22px #17234412}
+ html:not([data-mrlee-v3-scope=game]) body :is(button:enabled:not(.leeFace,#revealFlash),summary):active{scale:.96;transition:scale .15s}
+ html body :is(details[open]>nav,[role=menu]:not([hidden])){animation:mlEnter .3s ease-out}
+ html body :is(dialog[open],.arena-room-section:not([hidden]),#roomFrameLoading:not([hidden])){animation:mlEnter .4s ease-out}
+ html body :is(#page-scores,.page[id^=page-],#v10-room .v10-card,.v9-lesson,.v10-reveal,.wb10k-feedback,#writeResult,#voiceResult,#mockGrade,#azureReview):not([hidden]):not(:empty){animation:mlEnter .35s ease-out}
+ html body :is(.wb10k-wrong,#workChoices .wrong){animation:mlShake .28s}
+ html:not([data-motion-lite]) body :is(.ml-recording,audio.ml-playing,[data-remaining=urgent]){animation:mlPulse 1s ease-in-out infinite}
+ html body :is(#writeForm,#voiceForm,#tutorForm)[aria-busy=true] button.primary::after{
+  content:'…';display:inline-block;animation:mlWait .85s ease-in-out infinite
+ }
+ html body .v10-choice:has(input:checked),html body .v9-choice:has(input:checked){animation:mlPick .2s}
+ html body :is(.mr27-grid,.mr27-section,.site-top) a:focus-visible{transition:outline-color .2s}
+ html:not([data-motion-lite]) body :is(.site-logo,.brand) img[src*="logo-mrlee"]{animation:mlBrand .5s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #lessonVocab .leeDeck[data-turn] button.leeFace .studyTurn,
+ html body .leeDeck[data-turn] button#face.leeFace .studyTurn,
+ html body #flashCards #revealFlash .studyTurn{transition:none!important;animation:none!important}
+}
+@keyframes mlEnter{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes mlLeave{to{opacity:0}}
+@keyframes mlPop{0%{opacity:0;scale:.72}15%{opacity:1;scale:1.04}25%,76%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
+@keyframes mlDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mlShake{25%,75%{translate:-3px 0}50%{translate:3px 0}}
+@keyframes mlRain{0%{opacity:0;transform:rotate(var(--angle)) translateY(-38px)}28%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-97px)}}
+@keyframes mlPulse{0%,100%{box-shadow:0 0 0 0 currentColor}55%{box-shadow:0 0 0 5px #d25a6a38}}
+@keyframes mlWait{50%{translate:0 -3px}}
+@keyframes mlPick{from{scale:.985}to{scale:1}}
+@keyframes mlBrand{from{opacity:.5;scale:.95}to{opacity:1;scale:1}}
+/* The final statistic remains in the DOM throughout the count. */
+[data-ml-count]{position:relative; -webkit-text-fill-color:transparent}
+[data-ml-count]::after{content:attr(data-ml-count);position:absolute;inset:0;white-space:nowrap;-webkit-text-fill-color:currentColor}
+.ml-speaking::before{content:'▶ ';color:#098367}
+.ml-recording::before{content:'';display:inline-block;width:1.5em;height:.8em;margin-right:.45em;
+ background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);
+ transform:scaleY(calc(.2 + .8 * var(--ml-volume,.45)))}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion-lite]) .ml-speaking::before{display:inline-block;animation:mlWait .8s infinite}
+ #modalBackdrop:not(.hidden)>.modal{animation:mlDrawer .4s ease-out}
+ #page-overview .mrlee-chart-panel svg polyline{animation:mlChart 1s ease-out}
+ #page-overview .mrlee-chart-panel svg rect{transform-box:fill-box;transform-origin:left center;animation:mlBar 1s ease-out}
+ #page-overview .kpi strong,.arena-game-result>h2,.arena-wheel-result:not([hidden]),#outcome:not([hidden])>h2{animation:mlEnter .5s ease-out}
+ :is(#roomLobby,#roomHub,#arenaPvPBoard):not([hidden]) > header{animation:mlEnter .3s ease-out}
+ .v8-feedback,.quizFeedback:not(:empty),.v10-score:not(:empty),#v9-exercises [data-v9-result]:not(:empty){animation:mlEnter .35s ease-out}
+ html:not([data-motion-lite]) .mr27-hero-media{animation:mlCover .6s ease-out}
+ html:not([data-motion-lite]) .mr27-hero-copy{animation:mlEnter .5s ease-out}
+ .mr27-hero-media{position:relative;isolation:isolate}
+ html:not([data-motion-lite]) .mr27-hero-media>.ml-shine{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,#fff3 50%,transparent 70%) 180% 0/220% 100%;
+  animation:mlSweep 1s .12s both}
+ html[data-mrlee-theme=future]:not([data-motion-lite]) .mr27-hero-media>.ml-shine{
+  background-image:linear-gradient(110deg,transparent 30%,#57fbff30 47%,#b391ff47 52%,transparent 70%)}
+}
+@keyframes mlCover{from{opacity:.65;scale:.99}to{opacity:1;scale:1}}
+@keyframes mlSweep{from{background-position:150% 0;opacity:0}40%{opacity:1}to{background-position:-50% 0;opacity:0}}
+@keyframes mlDrawer{from{opacity:0;translate:18px 0}}
+@keyframes mlBar{from{scale:0 1}to{scale:1 1}}
+@keyframes mlChart{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.ml-wave{position:fixed;top:0;left:0;height:12px;max-width:100vw;pointer-events:none;z-index:2}

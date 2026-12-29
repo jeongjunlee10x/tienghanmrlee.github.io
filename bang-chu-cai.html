@@ -129,9 +129,7 @@ try{
 }catch{warning()}
 const known=(d,i)=>state.known.includes(d+'-'+i),count=d=>deck[d].filter((_,i)=>known(d,i)).length;
 let back=false,round=null;
-const motionKey='mrlee.flashcard.motion.v1';
-let rotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-try{const pref=localStorage.getItem(motionKey);if(pref!==null)rotate=pref==='on'}catch{}
+
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{warning()}
  $('#total').textContent=deck.reduce((sum,_,d)=>sum+count(d),0)+' / '+deck.flat().length+' thẻ đã thuộc';
@@ -153,8 +151,8 @@ function card(){
  const d=state.part,items=deck[d],i=state.pos[d],n=items.length,[q,a,note,sound]=items[i];
  view.innerHTML=`<div class="row"><h2>${titles[d]}</h2><small>${count(d)}/${n} đã thuộc</small></div>
  <progress aria-label="Đã thuộc" max="${n}" value="${count(d)}"></progress>
- <div class="row"><select aria-label="Chọn thẻ">${items.map(([x],j)=>`<option value="${j}" ${i===j?'selected':''}>${known(d,j)?'✓ ':''}Thẻ ${j+1}/${n} · ${x.slice(0,13)}</option>`).join('')}</select><button id="motion" class="leeMotion" aria-label="Lật thẻ 3D trong một giây"></button></div>
- <div class="leeDeck" data-turn="${rotate}">
+ <div class="row"><select aria-label="Chọn thẻ">${items.map(([x],j)=>`<option value="${j}" ${i===j?'selected':''}>${known(d,j)?'✓ ':''}Thẻ ${j+1}/${n} · ${x.slice(0,13)}</option>`).join('')}</select></div>
+ <div class="leeDeck" data-turn="true">
  <button id="face" class="face leeFace" aria-pressed="false">
  <span class="studyTurn">
  <span class="studySide studyFront" aria-hidden="false"><span class="tag">${titles[d].toUpperCase()}</span><strong class="${q.length<=2?'big':''}">${q}</strong><small>Chạm để xem giải thích</small></span>
@@ -164,12 +162,6 @@ function card(){
  <div id="notice" role="status" class="muted"></div>
  ${count(d)===n?`<div class="tools"><button id="advance">Tiếp theo · ${titles[d+1]} →</button></div>`:''}
  ${d===0?'<footer><a href="https://m.hangeul.go.kr/lang/en/html/traceHangeul/traceHangeul1List.do" target="_blank" rel="noopener">Tìm hiểu thêm tại Bảo tàng Hangul Quốc gia ↗</a></footer>':''}`;
- function motion(){
- $('.leeDeck').dataset.turn=String(rotate);
- $('#motion').setAttribute('aria-pressed',String(rotate));
- $('#motion').textContent=rotate?'Lật 3D · 1 giây':'Bật lật 3D · 1 giây';
- }
- motion();$('#motion').onclick=()=>{rotate=!rotate;motion();try{localStorage.setItem(motionKey,rotate?'on':'off')}catch{}};
  function flip(){
  $('#face').setAttribute('aria-pressed',String(back));
  $('.studyFront').setAttribute('aria-hidden',String(back));
@@ -205,7 +197,7 @@ function prepare(){
 function quiz(){
  const r=round,n=r.tasks.length,x=r.tasks[r.index];
  if(!x){
- const score=n-r.miss.length;
+ const score=n-r.miss.length;window.MRLeeMotion?.complete(score,n);
  if(!r.retry){window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'mix',key:'1',answers:r.tasks}}));state.best=Math.max(state.best,score);save()}
  view.innerHTML=`<h2>${r.retry?'Kết quả ôn lại':'Kết quả ghép âm'}</h2><div class="panel"><strong>${score}/${n}</strong>câu đúng ngay lần đầu</div>${r.miss.length?'<p>Các chữ cần ôn</p>'+r.miss.map(y=>'<p>'+formula(y)+'</p>').join(''):'<p>Bạn đã ghép đúng tất cả các chữ ngay lần đầu.</p>'}<div class="tools">${r.miss.length?'<button id="retry">Ôn câu sai</button>':''}<button class="primary" id="fresh">Luyện 12 câu mới</button></div><footer><a href="hoc-theo-bai.html?cap=1&amp;bai=1">Sang Bài 1 →</a></footer>`;
  if($('#retry'))$('#retry').onclick=()=>start(r.miss);$('#fresh').onclick=()=>start();return
@@ -221,6 +213,7 @@ function quiz(){
  view.querySelectorAll('[data-slot]').forEach(btn=>btn.onclick=()=>{let {slot,letter}=btn.dataset;r.selected[slot]=letter;r.feedback='';quiz();view.querySelectorAll('fieldset')[slot].querySelector('[aria-pressed=true]').focus({preventScroll:true})});
  $('#check').onclick=()=>{
  if(r.done){stop();r.index++;prepare();return}
+ window.MRLeeMotion?.answer(actual===x);
  if(actual===x){r.done=true;r.feedback='Chính xác! '+formula(x)}
  else{
  const j=split(x).findIndex((y,i)=>y!==r.selected[i]);
