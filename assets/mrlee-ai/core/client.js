@@ -5,12 +5,23 @@ import {firebaseConfig} from '../../../firebase-config.js';
 export const auth=getAuth(getApps()[0]||initializeApp(firebaseConfig));
 export const edge='https://pkxqsboyotlyoizzxizb.supabase.co/functions/v1/mrlee-grade';
 export const base=new URL('../../../',import.meta.url);
-export const site=p=>new URL(p,base).href;
+export const site=p=>p==='api/ai-learn'&&base.origin==='https://jeongjunlee10x.github.io'?'https://mrlee-b6a.pages.dev/api/ai-learn':new URL(p,base).href;
 export function observeAuth(fn){return onAuthStateChanged(auth,fn);}
 export async function call(url,body){
  const u=auth.currentUser;if(!u?.emailVerified)throw Error('Vui lòng đăng nhập bằng tài khoản đã xác minh.');
  const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+await u.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(135000),cache:'no-store'});
- if(!r.ok)throw Error(([401,403].includes(r.status)?'Phiên đăng nhập hoặc quyền truy cập không hợp lệ.':r.status===429?'Đã hết lượt AI hôm nay. Hãy thử lại sau.':r.status===413?'Tệp quá lớn. Hãy chọn ảnh hoặc ghi âm ngắn hơn.':r.status===422||r.status===400?'Dữ liệu chưa đầy đủ hoặc không đúng định dạng.':'Dịch vụ chưa sẵn sàng. Hãy thử lại sau.'));
+ if(!r.ok){
+  const detail=await r.json().catch(()=>({}));
+  const specific={
+   'provider-quota':'AI trực tuyến đã hết tài nguyên miễn phí hôm nay. Bạn vẫn có thể dùng Tra cứu miễn phí.',
+   'provider-busy':'Mô hình AI đang bận. Hãy thử lại sau hoặc tra cứu miễn phí.',
+   'auth-service':'Máy chủ chưa xác minh được kết nối Firebase. Hãy thử lại sau.',
+   'model-unavailable':'Mô hình AI chưa trả lời được. Hãy thử lại hoặc dùng Tra cứu miễn phí.',
+   'invalid-output':'AI trả kết quả không đúng định dạng. Hãy thử câu hỏi ngắn hơn.',
+   'offline':'Cloudflare chưa kết nối mô hình AI. Tra cứu miễn phí vẫn hoạt động.'
+  };
+  throw Error(specific[detail.error]||([401,403].includes(r.status)?'Phiên đăng nhập hoặc quyền truy cập không hợp lệ.':r.status===429?'Đã hết lượt AI hôm nay. Hãy thử lại sau.':r.status===413?'Tệp quá lớn. Hãy chọn ảnh hoặc ghi âm ngắn hơn.':r.status===422||r.status===400?'Dữ liệu chưa đầy đủ hoặc không đúng định dạng.':'Dịch vụ chưa sẵn sàng. Hãy thử lại sau.'));
+ }
  if(auth.currentUser?.uid!==u.uid)throw Error('Phiên đăng nhập đã thay đổi.');
  return r.json();
 }
@@ -46,3 +57,4 @@ export async function wav(blob){
   const bytes=new Uint8Array(b);let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw);
  }finally{await ctx.close()}
 }
+

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {parseGrade,parseTutor,buildGrade,validateTutor,rubric,tutorMessages,gradeVoice} from '../functions/_grading/engine.js';
 import {onRequestPost as grade,onRequestGet as status} from '../functions/api/grade-work.js';
-import {onRequestPost as tutor} from '../functions/api/ai-learn.js';
+import {onRequestPost as tutor,onRequestOptions as options} from '../functions/api/ai-learn.js';
+import {localAnswer} from '../assets/mrlee-ai/core/local.js';
 import {readFileSync} from 'node:fs';
 const obj={readable:true,uncertain:false,scores:[7,6,13],feedback:'Nội dung phù hợp. 학생입니다.'};
 assert.equal(parseGrade('53',obj).score,26);
@@ -46,18 +47,44 @@ try {
  const unsure=await gradeVoice({AI:{run:async()=>({text:'학교에 갑니다.',segments:[{avg_logprob:-2}]})}},'speech',{prompt:'한국어',audio:fakeAudio},2);
  assert.equal(unsure.score,undefined);
  assert.equal((await status({env:{}})).status,200);
- const h={Origin:'https://example.test',Authorization:'Bearer aaaa.bbbb.cccc'};
+ const h={Origin:'https://example.test'};
  assert.equal((await tutor({request:req(learn,p),env:{AI:ai}})).status,403);
- assert.equal((await tutor({request:req(learn,p,{Origin:'https://example.test'}),env:{AI:ai}})).status,401);
- globalThis.fetch=async()=>new Response('{}',{status:429});
- assert.equal((await tutor({request:req(learn,p,h),env:{AI:ai}})).status,429);assert.equal(charges,1);
- globalThis.fetch=async(u,o)=>{assert.equal(o.headers.Authorization,h.Authorization);return Response.json({ok:true})};
- const good=await tutor({request:req(learn,p,h),env:{AI:{run:async()=>({response:'{"answer":"Đúng ngữ pháp","korean":"학교에 갑니다."}'})}}});
+ assert.equal((await tutor({request:req(learn,p,h),env:{AI:ai}})).status,401);
+ const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:Uint8Array.of(1,0,1)},true,['sign','verify']);
+ const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);jwk.kid='synthetic-key';jwk.alg='RS256';jwk.use='sig';
+ const now=Math.floor(Date.now()/1000),claims={sub:'synthetic-user',aud:'tieng-han-mr-lee',iss:'https://securetoken.google.com/tieng-han-mr-lee',iat:now-1,exp:now+300,auth_time:now-20,email_verified:true,firebase:{sign_in_provider:'password'}};
+ const enc=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+ async function signed(c){
+  const payload=enc({alg:'RS256',kid:jwk.kid})+'.'+enc(c);
+  return 'Bearer '+payload+'.'+Buffer.from(await crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},key.privateKey,new TextEncoder().encode(payload))).toString('base64url');
+ }
+ let publicKeyCalls=0;
+ globalThis.fetch=async(u)=>{assert.match(String(u),/^https:\/\/www\.googleapis\.com\//);publicKeyCalls++;return Response.json({keys:[jwk]},{headers:{'Cache-Control':'public, max-age=300'}})};
+ const authHeaders={...h,Authorization:await signed(claims)};
+ const model={AI:{run:async()=>({response:'{"answer":"Đúng ngữ pháp","korean":"학교에 갑니다."}'})}};
+ const good=await tutor({request:req(learn,p,authHeaders),env:model});
  assert.equal(good.status,200);assert.equal((await good.json()).korean,'학교에 갑니다.');
- assert.equal((await tutor({request:req(learn,{...p,consent:false},h),env:{AI:ai}})).status,400);
+ assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,exp:now-5})}),env:model})).status,401);
+ assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,aud:'different-project'})}),env:model})).status,401);
+ assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,email_verified:false})}),env:model})).status,401);
+ assert.equal((await tutor({request:req(learn,p,{...h,Authorization:authHeaders.Authorization.split('.').slice(0,2).join('.')+'.'+Buffer.alloc(256).toString('base64url')}),env:model})).status,401);
+ for(let i=0;i<10;i++)assert.equal((await tutor({request:req(learn,p,authHeaders),env:model})).status,200);
+ assert.equal(publicKeyCalls,1);
+ const quota=await tutor({request:req(learn,p,authHeaders),env:{AI:{run:async()=>{throw Error('3036: daily free allocation')}}}});
+ assert.equal(quota.status,429);assert.equal((await quota.json()).error,'provider-quota');
+ assert.equal((await tutor({request:req(learn,{...p,consent:false},authHeaders),env:model})).status,400);
+ const opt=options({request:new Request('https://mrlee-b6a.pages.dev/api/ai-learn',{method:'OPTIONS',headers:{Origin:'https://jeongjunlee10x.github.io'}})});
+ assert.equal(opt.status,204);assert.equal(opt.headers.get('Access-Control-Allow-Origin'),'https://jeongjunlee10x.github.io');
+ assert.equal(options({request:new Request('https://mrlee-b6a.pages.dev/api/ai-learn',{method:'OPTIONS',headers:{Origin:'https://other.example'}})}).status,403);
+ assert.match((await localAnswer('tutor','안녕하세요 nghĩa là gì? Giải thích ngắn gọn.')).answer,/Xin chào/);
+ assert.equal(await localAnswer('tutor','학교에 갑니다.'),null);
+ assert.equal(await localAnswer('conversation','안녕하세요'),null);
+ assert.match((await localAnswer('translate','Xin chào')).answer,/안녕하세요/);
+
 } finally{globalThis.fetch=actualFetch;}
 const page=readFileSync(new URL('../ai-mrlee.html',import.meta.url),'utf8');
 assert.ok(page.includes('auth-guard.js')&&page.includes('writeConsent')&&page.includes('voiceConsent'));
 const topik=readFileSync(new URL('../topik-12-ky.html',import.meta.url),'utf8');
 assert.ok(topik.includes("grade(kind,{exam:examId,picks},ref)")&&topik.includes('promptPage(url'));
 console.log('MR LEE AI: validation, deterministic rubric bounds, auth, quota, claimed work, no invented pronunciation score PASS');
+

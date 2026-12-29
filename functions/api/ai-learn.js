@@ -1,20 +1,41 @@
-
 import {parseTutor,runAI,tutorMessages,validateTutor,smallJson} from '../_grading/engine.js';
-const base='https://pkxqsboyotlyoizzxizb.supabase.co/functions/v1/mrlee-grade';
-const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
-export function onRequestGet({env}){return reply({available:!!env.AI,version:1});}
+import {authenticate} from '../_grading/firebase.js';
+const legacy='https://jeongjunlee10x.github.io';
+const production='https://mrlee-b6a.pages.dev';
+const allowed=request=>{const origin=request.headers.get('Origin');return origin===new URL(request.url).origin||origin===legacy&&new URL(request.url).origin===production;};
+const reply=(request,data,status=200)=>{
+ const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Vary':'Origin'};
+ if(allowed(request))headers['Access-Control-Allow-Origin']=request.headers.get('Origin');
+ return Response.json(data,{status,headers});
+};
+export function onRequestGet({request,env}){return reply(request,{available:!!env.AI,version:2,basicDailyCap:null,provider:'workers-ai'});}
+export function onRequestOptions({request}){
+ if(!allowed(request))return reply(request,{},403);
+ return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':request.headers.get('Origin'),'Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Max-Age':'600','Vary':'Origin'}});
+}
+function providerError(error){
+ const code=String(error?.code||'')+' '+String(error?.message||'');
+ if(/3036|daily free allocation|account limited/i.test(code))return ['provider-quota',429];
+ if(/3040|capacity temporarily exceeded/i.test(code))return ['provider-busy',503];
+ return ['model-unavailable',502];
+}
 export async function onRequestPost({request,env}){
- if(request.headers.get('Origin')!==new URL(request.url).origin)return reply({},403);
- if(!env.AI)return reply({error:'offline'},503);
- const token=request.headers.get('Authorization')||'';
- if(!/^Bearer [A-Za-z0-9_.-]{10,6500}$/.test(token))return reply({},401);
+ const respond=(data,status)=>reply(request,data,status);
+ if(!allowed(request))return respond({error:'origin'},403);
+ if(!env.AI)return respond({error:'offline'},503);
+ let p;try{p=await smallJson(request,16000)}catch{return respond({error:'invalid-input'},400)}
+ if(!validateTutor(p))return respond({error:'invalid-input'},400);
+ // Tutor does not write scores or use the grading reservation RPC. Firebase
+ // verification at this boundary is mandatory; Workers Free enforces its own
+ // account-wide free neuron allocation. No fixed per-student daily chat cap.
+ const auth=await authenticate(request.headers.get('Authorization'));
+ if(!auth.ok)return respond({error:auth.status===503?'auth-service':'auth'},auth.status);
  try{
-  if(Number(request.headers.get('content-length'))>16000)return reply({},413);
-  const p=await smallJson(request,16000);if(!validateTutor(p))return reply({},400);
-  const r=await fetch(base,{method:'POST',redirect:'error',headers:{Authorization:token,'Content-Type':'application/json'},body:JSON.stringify({action:'reserve'}),signal:AbortSignal.timeout(8000)});
-  if(!r.ok)return reply({error:r.status===429?'quota':'unavailable'},[401,429].includes(r.status)?r.status:503);
-  if(!(await r.json()).ok)return reply({},503);
-  const result=parseTutor(await runAI(env,tutorMessages(p),1200));
-  return result?reply(result):reply({error:'invalid-output'},502);
- }catch{return reply({error:'unavailable'},502);}
+  const result=parseTutor(await runAI(env,tutorMessages(p),1400));
+  return result?respond(result):respond({error:'invalid-output'},502);
+ }catch(error){
+  const [code,status]=providerError(error);
+  console.warn('mrlee-ai tutor',code); // Do not log prompts, tokens, or identities.
+  return respond({error:code},status);
+ }
 }
