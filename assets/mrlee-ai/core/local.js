@@ -29,7 +29,16 @@ async function lessons(){
  }).catch(()=>[]);
  return lessonIndex;
 }
+// A narrow, verified answer for a common elementary question. Restrict the
+// match to explicit comparisons, not translations or exercises with other text.
+function basicParticleComparison(mode,text){
+ if(!['tutor','grammar','lookup'].includes(mode))return null;
+ const question=norm(text);
+ if(!/^(?:phân biệt|so sánh|sự khác biệt giữa)\s+(?:은\s*[/·,]\s*는|이\s*[/·,]\s*가)\s+(?:và|với)\s+(?:은\s*[/·,]\s*는|이\s*[/·,]\s*가)(?:\s+(?:bằng|với|kèm|cho)\s+(?:(?:hai|2|một|1)\s+)?ví dụ(?:\s+tiếng hàn)?|\s+như thế nào)?$/.test(question)||!question.includes('은')||!question.includes('이'))return null;
+ return {answer:'은/는 và 이/가\n\n• 은/는: đánh dấu chủ đề của câu, thường để nói về điều đã biết hoặc đối chiếu. Có 받침 dùng 은 (책은, 학생은); không có 받침 dùng 는 (저는, 학교는).\n• 이/가: đánh dấu chủ ngữ, thường dùng khi xác định ai/cái gì thực hiện hành động hoặc đưa thông tin mới. Có 받침 dùng 이 (책이, 학생이); không có 받침 dùng 가 (학교가).\n\nVí dụ 1: 누가 왔어요? 민수가 왔어요. — Ai đã đến? Minsu đã đến. 가 xác định chủ ngữ được hỏi.\nVí dụ 2: 민수는 한국어를 공부해요. — Còn Minsu thì học tiếng Hàn. 는 đặt Minsu làm chủ đề.\n\nLưu ý: Sự khác nhau giữa hai nhóm là chức năng và ngữ cảnh, không đơn giản là điều đã biết/mới. Cả hai nhóm đều có dạng dành cho từ có và không có 받침.\nNguồn: kiến thức ngữ pháp tiếng Hàn cơ bản MR LEE.',korean:'누가 왔어요? 민수가 왔어요. 민수는 한국어를 공부해요.',source:'local'};
+}
 export async function localAnswer(mode,text){
+ const verified=basicParticleComparison(mode,text);if(verified)return verified;
  if(!['lookup','translate','vocabulary','grammar','tutor'].includes(mode))return null;
  const explicit=mode!=='tutor'&&mode!=='grammar'||/nghĩa là gì|là gì|^dịch|^giải nghĩa/i.test(text);
  if(!explicit)return null;

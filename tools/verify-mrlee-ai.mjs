@@ -84,6 +84,12 @@ try {
  assert.equal(options({request:new Request('https://mrlee-b6a.pages.dev/api/ai-learn',{method:'OPTIONS',headers:{Origin:'https://other.example'}})}).status,403);
  assert.match((await localAnswer('tutor','안녕하세요 nghĩa là gì? Giải thích ngắn gọn.')).answer,/Xin chào/);
  assert.equal(await localAnswer('tutor','학교에 갑니다.'),null);
+ const particles=await localAnswer('tutor','Phân biệt 은/는 và 이/가 bằng hai ví dụ tiếng Hàn.');
+ assert.equal(particles.source,'local');assert.match(particles.answer,/Có 받침 dùng 은/);assert.match(particles.answer,/Có 받침 dùng 이/);
+ assert.match(particles.answer,/민수가 왔어요/);assert.match(particles.answer,/민수는 한국어를 공부해요/);
+ assert.equal(await localAnswer('grammar','Phân biệt 은/는 và 이/가 rồi chấm bài học viên'),null);
+ assert.equal(await localAnswer('translate','Phân biệt 은/는 và 이/가'),null);
+ assert.match(tutorMessages(p)[0].content,/학생, 책 có 받침/);
  assert.equal(await localAnswer('conversation','안녕하세요'),null);
  assert.match((await localAnswer('translate','Xin chào')).answer,/안녕하세요/);
 
