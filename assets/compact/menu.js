@@ -1,7 +1,8 @@
 (()=>{
 'use strict';
 const q=s=>document.querySelector(s),home=q('#mrleeNewHome'),hub=q('#mrlee27Hub');
-const full=!!(home||hub)&&!location.hash;
+const cover=home?.querySelector('.mr27-hero');
+const full=!!cover||!!hub&&!location.hash;
 const root=document.createElement('lee-menu'),ui=root.attachShadow({mode:'open'});
 const style=document.createElement('style');
 style.textContent=`
@@ -28,12 +29,27 @@ dialog::backdrop{background:#10271fb0}dialog main{height:auto;max-height:94dvh}
 #launch{position:fixed;bottom:12px;left:12px;z-index:10002;font-size:13px}
 @media(max-width:600px),(max-height:550px){.wrap{gap:12px}a,button{font-size:13px;padding:8px}section{gap:8px}section>*{font-size:14px}header{padding-bottom:9px}nav{gap:5px}}
 @media(max-height:480px){main{padding:6px 12px}.wrap{gap:6px}header{padding:0;border:0}section>*{min-height:42px}a,button{min-height:34px;padding:5px}}
+:host([inline]) .menuBody{height:auto;overflow:visible;padding:0;background:transparent}
+:host([inline]) .wrap{width:100%;gap:14px}
+:host([inline]) header{justify-content:flex-start;flex-wrap:wrap;border:0;padding:0}
+:host([inline]) h2{font-size:clamp(18px,2vw,24px);margin:0 auto 0 0;letter-spacing:-.025em}
+:host([inline]) section>*{min-height:clamp(56px,8vh,74px);font-size:clamp(15px,1.3vw,18px);font-weight:600}
+:host([inline]) :is(a,button){min-height:44px;transition:background .16s,border-color .16s}
+:host([inline]) a:hover{background:var(--base);box-shadow:none}
+@media(max-width:640px){
+ :host([inline]) h2{width:100%}
+ :host([inline]) nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ :host([inline]) header>*:not(h2){flex:1;padding:6px}
+ :host([inline]) section>*{font-size:14px;padding:8px 4px}
+}
+@media(prefers-reduced-motion:reduce){:host([inline]) :is(a,button){transition:none}}
 `;
 ui.append(style);
+if(cover)root.setAttribute('inline','');
 const make=(tag,str)=>{const e=document.createElement(tag);if(str)e.textContent=str;return e};
 const btn=(str,click)=>{const b=make('button',str);b.onclick=click;return b};
-const main=make('main'),wrap=make('div'),head=make('header'),tabs=make('nav'),grid=make('section'),foot=make('footer');
-wrap.className='wrap';wrap.append(head,tabs,grid,foot);main.append(wrap);
+const main=make(cover?'div':'main'),wrap=make('div'),head=make('header'),tabs=make('nav'),grid=make('section'),foot=make('footer');
+main.className='menuBody';wrap.className='wrap';wrap.append(head,tabs,grid,foot);main.append(wrap);
 const dialog=make('dialog');
 if(full)ui.append(main);else{
  ui.append(dialog);dialog.append(main);
@@ -47,7 +63,7 @@ const games=[['Game Arena','mrlee-game-arena.html'],['Game Zone','tro-choi-tieng
 const fast=[['Trợ giảng AI','ai-mrlee.html'],['Bảng chữ cái','bang-chu-cai.html'],['Học theo bài','hoc-theo-bai.html'],['Lộ trình cá nhân','lo-trinh-1-6.html#study-path'],['5 mốc kiểm tra','moc-kiem-tra.html'],['Sơ cấp 1','hoc-theo-bai.html?cap=1'],['Sơ cấp 2','hoc-theo-bai.html?cap=2'],['Luyện nghe nói','hoi-thoai-tap-noi.html'],['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Kiểm tra online','kiem-tra-online.html'],['Hướng dẫn học','huong-dan-hoc-tieng-han.html']];
 const extra=[['Xếp hạng tuần','bang-diem-tuan-v12.html'],['Quy tắc điểm','quy-tac-diem-mrlee.html'],['Tuyển sinh','tuyen-sinh.html'],['Học bổng','hoc-bong-han-quoc.html'],['Đăng ký tư vấn','dang-ky-tu-van.html'],['Tài khoản','dang-nhap.html'],['Đăng ký','dang-nhap.html?mode=register'],['Fresh','index.html'],['Future','future.html']];
 const groups=hub?[['Chuyên mục',links('#mrlee27Hub .mr27-cards a')],['Lối tắt',[...links('#mrlee27Hub .mr27-cta a,#mrlee27Hub .mr27-shortcuts a'),['Trợ giảng AI','ai-mrlee.html']]]]:[['Học tập',courses],['Học nhanh',fast],['Tiện ích',[...games,...extra]]];
-if(home)groups[0][1]=[...courses,...games,['Trợ giảng AI','ai-mrlee.html'],['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Xếp hạng tuần','bang-diem-tuan-v12.html']];
+if(home)groups[0][1]=[...courses,...games,['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Xếp hạng tuần','bang-diem-tuan-v12.html']];
 if(!groups[0][1].length)return;
 const quest=make('dialog');quest.id='leeTasks';
 function tasks(){
@@ -58,15 +74,15 @@ function tasks(){
  const open=el.shadowRoot?.querySelector('[data-a="open"]');
  if(open){el.style.position='relative';el.style.zIndex='2147482001';dialog.close();open.click()}else{dialog.close();el.scrollIntoView()}
 }
-const title=make('h1',hub?.getAttribute('aria-label')||'Tiếng Hàn Mr Lee');
+const title=cover?make('h2','Khám phá chương trình học'):make('h1',hub?.getAttribute('aria-label')||'Tiếng Hàn Mr Lee');
 head.append(title);
 if(!home){const back=make('a','Trang chủ');back.href='index.html';head.append(back)}
 if(!full)head.append(btn('Đóng',()=>dialog.close()));
-else if(home){const acct=make('a','Tài khoản');acct.href='trung-tam-hoc-vien.html';head.append(acct);const b=btn('Nhiệm vụ',tasks);b.className='primary';head.append(b)}
+else if(home){const ai=make('a','Trợ giảng AI');ai.href='ai-mrlee.html';head.append(ai);const acct=make('a','Tài khoản');acct.href='trung-tam-hoc-vien.html';head.append(acct);const b=btn('Nhiệm vụ',tasks);b.className='primary';head.append(b)}
 let current=0,page=0;
 function render(){
  const cols=innerWidth<550?2:innerWidth<900?3:4;
- const count=cols*Math.max(1,Math.min(6,Math.floor((innerHeight-235)/Math.max(62,Math.min(102,innerHeight*.1+12)))));
+ const count=cover?(cols===2?6:12):cols*Math.max(1,Math.min(6,Math.floor((innerHeight-235)/Math.max(62,Math.min(102,innerHeight*.1+12)))));
  grid.style.setProperty('--cols',cols);
  const items=groups[current][1],total=Math.ceil(items.length/count);
  page=Math.min(page,Math.max(0,total-1));
@@ -81,7 +97,10 @@ if(hub&&full)tabs.append(btn('Xem thêm',()=>{root.remove();document.documentEle
 if(home&&full)tabs.append(btn('Liên hệ',()=>{const d=q('#contactDialog');if(d&&!d.open)d.showModal();else if(!d)location.assign('dang-ky-tu-van.html')}));
 function theme(){root.toggleAttribute('dark',document.documentElement.dataset.mrleeTheme==='future'||location.pathname.includes('future'))}
 theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-mrlee-theme']});
-render();window.addEventListener('resize',render);document.body.prepend(root);
+render();window.addEventListener('resize',render);if(cover){
+ cover.after(root);
+ home.setAttribute('data-inline-menu','');
+}else document.body.prepend(root);
 if(full){
  if(home){
   const placeholder=q('#mrleeQuest')||q('#questHome');
@@ -110,7 +129,7 @@ if(full){
    const widget=q('#mrleeQuest');if(widget)widget.style.zIndex='2147482001';
    tabs.append(btn('Nhiệm vụ',tasks))
  }
- document.documentElement.dataset.leeMenu='active';
+ if(!cover)document.documentElement.dataset.leeMenu='active';
 }
 for(const list of document.querySelectorAll('#lessonGrid,#topics.cards,.destination-grid')){
  let index=0;
