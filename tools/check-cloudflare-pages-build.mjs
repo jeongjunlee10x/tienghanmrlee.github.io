@@ -118,6 +118,12 @@ const publicGuidePages=[
 assert(sitemapUrls.length>=21,'Public sitemap lost core SEO landing pages');
 // Number of sitemap URLs is now governed by public accessibility, not private lesson links.
 const publicTopicGuides=[
+ 'bang-chu-cai-tieng-han-hangul.html',
+ 'so-dem-tieng-han.html',
+ 'phan-biet-e-va-eseo.html',
+ 'topik-ii-viet-cau-53.html',
+ 'topik-ii-viet-cau-54.html',
+ 'gioi-thieu-ban-than-phong-van-tieng-han.html',
  'huong-dan-on-thi-topik-i.html','huong-dan-on-thi-topik-ii.html',
  'ngu-phap-tieng-han-co-ban.html','cau-hoi-phong-van-du-hoc-han-quoc.html'
 ];
