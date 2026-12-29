@@ -28,7 +28,7 @@ html body .ml-ripple{position:fixed;aspect-ratio:1;border-radius:50%;background:
  z-index:2147483646;translate:-50% -50%;pointer-events:none!important}
 html body :is(.leeFace,#revealFlash){touch-action:pan-y pinch-zoom}
 html body :is(.leeFace,#revealFlash) .studySide{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
-html body :is(#timer,#v10-clock,#v11Clock){font-variant-numeric:tabular-nums}
+html body :is(#timer,#v10-clock,#v11Clock,#clock,#v8-timer){font-variant-numeric:tabular-nums}
 html body [data-remaining=warn]{background:#fff3c3!important;color:#705004!important}
 html body [data-remaining=low]{background:#ffdfbc!important;color:#862d02!important}
 html body [data-remaining=urgent]{background:#ad1c3a!important;color:white!important}
@@ -38,7 +38,6 @@ html body audio.ml-playing{outline:2px solid #14aa8e;outline-offset:2px}
 html body :is(.v10-choice,.v9-choice):has(input:checked){outline:2px solid #17997d;outline-offset:-2px}
 html body :is(.v10-choice,.v9-choice):has(input:focus-visible){outline:3px solid #287ad3}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
  ::view-transition-old(root){animation:mlLeave .2s ease-out both}
  ::view-transition-new(root){animation:mlEnter .5s ease-out both}
  html body .ml-response{animation:mlPop 1s both}
@@ -78,3 +77,32 @@ html body :is(.v10-choice,.v9-choice):has(input:focus-visible){outline:3px solid
 @keyframes mlWait{50%{translate:0 -3px}}
 @keyframes mlPick{from{scale:.985}to{scale:1}}
 @keyframes mlBrand{from{opacity:.5;scale:.95}to{opacity:1;scale:1}}
+/* The final statistic remains in the DOM throughout the count. */
+[data-ml-count]{position:relative; -webkit-text-fill-color:transparent}
+[data-ml-count]::after{content:attr(data-ml-count);position:absolute;inset:0;white-space:nowrap;-webkit-text-fill-color:currentColor}
+.ml-speaking::before{content:'▶ ';color:#098367}
+.ml-recording::before{content:'';display:inline-block;width:1.5em;height:.8em;margin-right:.45em;
+ background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px);
+ transform:scaleY(calc(.2 + .8 * var(--ml-volume,.45)))}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion-lite]) .ml-speaking::before{display:inline-block;animation:mlWait .8s infinite}
+ #modalBackdrop:not(.hidden)>.modal{animation:mlDrawer .4s ease-out}
+ #page-overview .mrlee-chart-panel svg polyline{animation:mlChart 1s ease-out}
+ #page-overview .mrlee-chart-panel svg rect{transform-box:fill-box;transform-origin:left center;animation:mlBar 1s ease-out}
+ #page-overview .kpi strong,.arena-game-result>h2,.arena-wheel-result:not([hidden]),#outcome:not([hidden])>h2{animation:mlEnter .5s ease-out}
+ :is(#roomLobby,#roomHub,#arenaPvPBoard):not([hidden]) > header{animation:mlEnter .3s ease-out}
+ .v8-feedback,.quizFeedback:not(:empty),.v10-score:not(:empty),#v9-exercises [data-v9-result]:not(:empty){animation:mlEnter .35s ease-out}
+ html:not([data-motion-lite]) .mr27-hero-media{animation:mlCover .6s ease-out}
+ html:not([data-motion-lite]) .mr27-hero-copy{animation:mlEnter .5s ease-out}
+ .mr27-hero-media{position:relative;isolation:isolate}
+ html:not([data-motion-lite]) .mr27-hero-media>.ml-shine{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,#fff3 50%,transparent 70%) 180% 0/220% 100%;
+  animation:mlSweep 1s .12s both}
+ html[data-mrlee-theme=future]:not([data-motion-lite]) .mr27-hero-media>.ml-shine{
+  background-image:linear-gradient(110deg,transparent 30%,#57fbff30 47%,#b391ff47 52%,transparent 70%)}
+}
+@keyframes mlCover{from{opacity:.65;scale:.99}to{opacity:1;scale:1}}
+@keyframes mlSweep{from{background-position:150% 0;opacity:0}40%{opacity:1}to{background-position:-50% 0;opacity:0}}
+@keyframes mlDrawer{from{opacity:0;translate:18px 0}}
+@keyframes mlBar{from{scale:0 1}to{scale:1 1}}
+@keyframes mlChart{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}

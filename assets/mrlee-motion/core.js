@@ -9,6 +9,13 @@
   const light = navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
   const root = document.documentElement;
   if (light) root.dataset.motionLite = '1';
+  const hero=document.querySelector('#mrleeNewHome .mr27-hero-media');
+  if(hero && !light && !reduce.matches){
+    const shine=document.createElement('span');
+    shine.className='ml-shine';shine.setAttribute('aria-hidden','true');
+    hero.append(shine);
+    setTimeout(()=>shine.remove(),1200);
+  }
   const deck = '.leeFace, #revealFlash';
   const locks = new WeakMap();
   const managed = new Set();
@@ -22,9 +29,17 @@
   function arrive(node, ms=duration.tab) {
     return animate(node,[{opacity:.44,translate:'0 6px'},{opacity:1,translate:'0 0'}],ms);
   }
+  // Animate only the incoming content. Redirects and auth checks stay native.
+  function transition(update, target) {
+    if (!document.startViewTransition || reduce.matches || light || document.hidden) {
+      update();arrive(target);return;
+    }
+    const change=document.startViewTransition(update);
+    change.ready.catch(()=>arrive(target));
+  }
   const badges = new Map([[3,'🔥'],[5,'⚡'],[10,'🌟'],[15,'💎'],[20,'👑']]);
   let streak=0, active, timeout, queue=[];
-  const timed = () => !!document.querySelector('#v11Clock, #v10-room #v10-submit-exam:enabled, #exam-view:not(.hidden) #timer, #attempt:not([hidden]) #clock');
+  const timed = () => !!document.querySelector('#v8-timer, #v11Clock, #v10-room #v10-submit-exam:enabled, #exam-view:not(.hidden) #timer, #attempt:not([hidden]) #clock');
   function clear() {
     clearTimeout(timeout);
     active?.remove();
@@ -37,7 +52,7 @@
   }
   addEventListener('pagehide',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
-  reduce.addEventListener('change',reset);
+  reduce.addEventListener('change',()=>{if(reduce.matches)for(const a of managed)a.cancel()});
   function show(kind, label, note='', onShow) {
     if(document.hidden || !document.body) return;
     if(active) {
@@ -103,15 +118,89 @@
     const state=seconds<=0?'done':seconds<60?'urgent':seconds<300?'low':seconds<900?'warn':'normal';
     if(node.dataset.remaining!==state)node.dataset.remaining=state;
   }
+  // Animate a visual copy only. Other modules always read the final value.
+  const counters=new WeakMap();
+  function count(node,value,format=String) {
+    counters.get(node)?.();
+    if(!node || !Number.isFinite(value)||value<=0||reduce.matches||light||document.hidden)return;
+    const start=performance.now();
+    let frame,previous;
+    function stop(){
+      cancelAnimationFrame(frame);
+      counters.delete(node);
+      delete node.dataset.mlCount;
+      document.removeEventListener('visibilitychange',stop);
+    }
+    function draw(now){
+      const t=Math.min(1,Math.max(0,(now-start)/duration.result));
+      if(t>=1||!node.isConnected||reduce.matches||document.hidden)return stop();
+      const text=format(value*(1-(1-t)**3));
+      if(previous!==text)node.dataset.mlCount=previous=text;
+      frame=requestAnimationFrame(draw);
+    }
+    counters.set(node,stop);
+    document.addEventListener('visibilitychange',stop,{once:true});
+    draw(start);
+  }
+  function score(node,row){
+    const value=row.teacher?.at(-1)?.score??row.result?.score;
+    if(!node||!Number.isFinite(value)||node.firstChild?.nodeType!==Node.TEXT_NODE)return;
+    const line=node.textContent.split('\n')[1];
+    const token=String(value)+'/';
+    if(!line?.includes(token))return;
+    const text=node.firstChild;
+    const offset=text.data.indexOf(line)+line.indexOf(token);
+    const digits=text.splitText(offset);
+    digits.splitText(String(value).length);
+    const mark=document.createElement('strong');
+    digits.replaceWith(mark);mark.append(digits);
+    count(mark,value,n=>String(Math.round(n*10)/10));
+  }
+  for(const node of document.querySelectorAll('.kpi strong[id^=kpi]')){
+    let last=node.textContent;
+    new MutationObserver(()=>{
+      const value=node.textContent.trim();
+      if(last===value)return;
+      last=value;
+      const percent=value.endsWith('%');
+      const n=Number(value.replace(/\./g,'').replace(',','.').replace('%',''));
+      count(node,n,v=>percent?v.toFixed(1).replace('.',',')+'%':Math.round(v).toLocaleString('vi-VN'));
+    }).observe(node,{childList:true,characterData:true,subtree:true});
+  }
   function record(btn,recorder){
-    if(!btn||!recorder)return;
+    if(!btn||!recorder||typeof recorder.addEventListener!=='function')return;
     const start=performance.now();
     btn.classList.add('ml-recording');
     const tick=()=>{btn.dataset.elapsed=Math.floor((performance.now()-start)/1000)+'s'};
     tick();
     const timer=setInterval(tick,1000);
+    // Read only the existing recorder stream. Never ask for microphone access here.
+    let context,frame;
+    if(!light&&!reduce.matches&&recorder.stream?.getAudioTracks().length&&window.AudioContext){
+      try{
+        context=new AudioContext();
+        const analyser=context.createAnalyser();
+        analyser.fftSize=256;
+        context.createMediaStreamSource(recorder.stream).connect(analyser);
+        const buffer=new Uint8Array(analyser.fftSize);
+        let last=0;
+        const meter=now=>{
+          if(!document.hidden&&!reduce.matches&&now-last>=50){
+            last=now;analyser.getByteTimeDomainData(buffer);
+            let max=0;
+            for(const n of buffer)max=Math.max(max,Math.abs(n-128));
+            btn.style.setProperty('--ml-volume',Math.min(1,max/70).toFixed(2));
+          }
+          frame=requestAnimationFrame(meter);
+        };
+        frame=requestAnimationFrame(meter);
+      }catch{ /* The recording timer also works without Web Audio. */ }
+    }
     function stop(){
       clearInterval(timer);
+      cancelAnimationFrame(frame);
+      if(context&&context.state!=='closed')context.close().catch(()=>{});
+      btn.style.removeProperty('--ml-volume');
       btn.classList.remove('ml-recording');
       delete btn.dataset.elapsed;
       window.removeEventListener('pagehide',stop);
@@ -121,7 +210,8 @@
   }
   window.MRLeeMotion=Object.freeze({duration,answer,correct:()=>answer(true),incorrect:()=>answer(false),
     celebrate:()=>show('celebration','Chúc mừng!'),complete,levelUp:()=>show('level','Lên cấp!'),
-    reward,flip,clock,record,arrive,resetStreak:()=>{streak=0}});
+    reward,flip,clock,record,arrive,score,transition,resetStreak:()=>{streak=0}});
+  // Keep navigation and quiz feedback out of unfinished timed exams.
   const finished=new WeakSet();
   addEventListener('mrlee:practice-finished',({detail:d})=>{
     if(!d||typeof d!=='object'||finished.has(d)||!Number.isInteger(d.total)||d.total<1)return;
@@ -173,6 +263,10 @@
     if(a)a.finished.then(()=>wave.remove(),()=>wave.remove());else wave.remove();
   },true);
   if(root.dataset.mrleeV3Scope!=='game'){
+    const main=document.querySelector('main');
+    if(main && !hero && !document.getElementById('mrlee-auth-hide') && !light) {
+      animate(main,[{opacity:.5},{opacity:1}],duration.page);
+    }
     new MutationObserver(()=>arrive(document.querySelector('main'),duration.theme))
       .observe(root,{attributes:true,attributeFilter:['data-mrlee-theme']});
   }

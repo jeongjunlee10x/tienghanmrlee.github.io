@@ -16,6 +16,14 @@ try {
  await page.route('**/*',route=>{
    const url=new URL(route.request().url()),f=url.pathname.slice(1),file=resolve(base,f);
    if(url.origin!==origin||!file.startsWith(base+sep)||route.request().method()!=='GET')return route.abort();
+   if(f==='assets/mrlee-ai/core/client.js'){
+     const client=read(f);
+     const result=client.slice(client.indexOf('export function resultText'),client.indexOf('export async function jpeg'));
+     return route.fulfill({contentType:'text/javascript',body:result+`
+       export const observeAuth=()=>{},call=()=>{},history=()=>{},appeal=()=>{},jpeg=()=>{},wav=()=>{},site=()=>{};
+       export const grade=kind=>new Promise(done=>{window.gradeFixture=()=>done({kind,status:'review',result:{score:7}})});
+     `});
+   }
    if(f==='auth-guard.js')return route.fulfill({contentType:'text/javascript',body:"document.documentElement.dataset.mrleeAuth='verified';document.getElementById('mrlee-auth-hide')?.remove()"});
    if(f==='assets/quest/quest.js')return route.fulfill({contentType:'text/javascript',body:read(f)
      .replace(/^import .*$/gm,'').replace('const endpoint=',"const getAuth=()=>null,getApps=()=>[{name:'[DEFAULT]'}],onAuthStateChanged=()=>{};const endpoint=")+'\nwindow.fixtureAccept=accept;'});
@@ -70,4 +78,56 @@ try {
  await l('.ml-response').waitFor({state:'detached'});
  assert.deepEqual(errors,[]);
  console.log('Reward replay and reduced motion passed');
+ // Simulated services only. Use the actual controls of the built exam room.
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.setViewportSize({width:1366,height:800});
+ await go('topik-phong-luyen-v10.html');
+ await l('#v10-start-exam:enabled').click();
+ await l('#v10-room .v10-choice').first().click();
+ assert.equal(await l('.ml-response').count(),0);
+ await page.evaluate(()=>MRLeeMotion.answer(true));
+ assert.equal(await l('.ml-response').count(),0);
+ await l('#v10-submit-exam').click();
+ await expectFx('result');
+ console.log('Exam stays quiet until submission');
+ await go('admin.html');
+ await page.evaluate(()=>{
+   const kpi=document.getElementById('kpiStudents');
+   kpi.textContent='128';
+   const output=document.createElement('p');output.id='testScore';
+   output.textContent='Điểm luyện tập\n76/100';document.body.append(output);
+   MRLeeMotion.score(output,{result:{score:76}});
+   const clock=document.createElement('b');clock.id='testClock';document.body.append(clock);
+   MRLeeMotion.clock(clock,48);
+   const button=document.createElement('button');button.id='testMic';document.body.append(button);
+   window.mockRecorder=new EventTarget();
+   MRLeeMotion.record(button,window.mockRecorder);
+ });
+ assert.equal(await l('#testClock').getAttribute('data-remaining'),'urgent');
+ assert.ok(await l('#testMic').evaluate(e=>e.classList.contains('ml-recording')));
+ await page.evaluate(()=>window.mockRecorder.dispatchEvent(new Event('stop')));
+ assert.equal(await l('#testMic').getAttribute('data-elapsed'),null);
+ assert.equal(await l('#kpiStudents').textContent(),'128');
+ assert.equal(await l('#testScore strong').textContent(),'76');
+ assert.equal(await l('[data-ml-count]').count(),2);
+ await page.waitForTimeout(1150);
+ assert.equal(await l('[data-ml-count]').count(),0);
+ assert.equal(await l('#testScore').textContent(),'Điểm luyện tập\n76/100');
+ console.log('Recording, clock and counters cleaned up');
+ await go('ai-mrlee.html');
+ await l('[data-tab="writing"]').click();
+ await l('#prompt').fill('예문');
+ await l('#answer').fill('학교에 가요.');
+ await l('#writeConsent').check();
+ await l('#writeForm button.primary').click();
+ assert.equal(await l('#writeForm').getAttribute('aria-busy'),'true');
+ await page.evaluate(()=>window.gradeFixture());
+ await l('#writeResult strong').waitFor();
+ assert.ok((await l('#writeResult').textContent()).includes('Ước tính: 7/10'));
+ assert.equal(await l('#writeForm').getAttribute('aria-busy'),null);
+ console.log('AI tab and simulated grade passed');
+ await go('future.html');
+ await page.evaluate(()=>MRLeeMotion.celebrate());
+ await expectFx('celebration');
+ assert.deepEqual(errors,[]);
 }finally{await browser.close()}

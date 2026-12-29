@@ -16,7 +16,7 @@ html[data-mrlee-v3-ui] body :is(button,a[href],summary,input,select,textarea,[ro
 body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation}
 @media (prefers-reduced-motion:no-preference) {
  html[data-mrlee-v3-scope]:not([data-mrlee-v3-scope=game]) body :is(button,summary,nav a,a[data-scene],a[class*=btn],a[class*=card],.mr27-actions a,.mr27-tile,.mr-new-btn,[role=button]):not(:disabled,[aria-disabled=true]) {
-  transition:translate .16s var(--action-ease),scale .13s ease-out,box-shadow .18s,border-color .16s,background-color .16s,color .16s,transform .18s var(--action-ease);
+  transition:translate .2s var(--action-ease),scale .13s ease-out,box-shadow .18s,border-color .16s,background-color .16s,color .16s,transform .18s var(--action-ease);
  }
  :is(a,button) :is(h2,h3,strong,.mr27-tile-arrow,img.nav-art,.nav-lesson-art),.mr27-tile>img {
   transition:translate .2s var(--action-ease),scale .24s var(--action-ease),text-shadow .2s,transform .24s;
@@ -24,7 +24,7 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
  .mr27-tile-copy strong{display:block}
  @media(hover:hover) and (pointer:fine) {
   html:is([data-mrlee-v3-scope=site],[data-mrlee-v3-scope=admin]) body :is(button:enabled,summary,nav a,a[data-scene],a[class*=btn],a[class*=card],.mr27-actions a,.mr27-tile,[role=button]):not([aria-disabled=true],#revealFlash,.leeFace):hover {
-   translate:0 -2px; box-shadow:var(--action-shadow);border-color:var(--action-light);
+   translate:0 -3px; box-shadow:var(--action-shadow);border-color:var(--action-light);
   }
   html[data-mrlee-v3-scope=site] body :is(a[href],button:enabled,summary):not([aria-disabled=true]):hover {
    text-shadow:0 2px 9px color-mix(in srgb,currentColor 23%,transparent)!important;
@@ -37,7 +37,7 @@ body :is(button:enabled,summary,[role=button],a[href]){touch-action:manipulation
   .studySide:hover{border-color:var(--action-light)}
  }
  html[data-mrlee-v3-scope]:not([data-mrlee-v3-scope=game]) body :is(button:enabled,summary,nav a,.mr27-actions a,a[data-scene],a[class*=btn],a[class*=card],[role=button]):not([aria-disabled=true]):active {
-  scale:.975;translate:0 1px;transition-duration:65ms;
+  scale:.975;translate:0 1px;transition-duration:150ms;
  }
  html[data-mrlee-v3-scope=site] :is(.mr27-hero-copy,.mr27-hero-media,.leeDeck .leeFace,.leeDeck h4,#flashCards:not([hidden]) .flash-wrap,details[open]>:not(summary),#practice [role=status]:not(:empty)) {
   animation:studyArrive .28s var(--action-ease);
@@ -145,10 +145,6 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
  }
 }
 
-@media(max-width:480px){
- #lessonVocab .leeDeck .leeRow:has(.leeMotion){gap:4px;font-size:12px}
- html body #lessonVocab .leeDeck .leeRow button.leeMotion{padding:6px}
-}
 @media(prefers-reduced-motion:no-preference){
  .roomNav a,#syntax a{position:relative}
  :is(.roomNav,#syntax) a[aria-current]::after{
@@ -245,7 +241,7 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
    --finish:inset 0 2px 4px var(--key-base);
    --lift:0 1px 2px var(--key-ambient);
    --ring:0 0 0 1px var(--key-halo);
-   transition-duration:70ms!important;
+   transition-duration:150ms!important;
   }
   &:focus-visible{
    outline:3px solid var(--key-focus)!important;
@@ -255,7 +251,7 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
  }
 }
 
-/* Give the incoming page its own axis, leaving the two-sided flip intact. */
+/* Fade the stationary button. Only the inner plane rotates. */
 @media (prefers-reduced-motion:no-preference){
  html body #lessonVocab .leeDeck[data-turn=true] button.leeFace,
  html body .leeDeck[data-turn=true] button#face.leeFace,
@@ -265,6 +261,6 @@ html[data-mrlee-theme=future] :is(#lessonVocab,#flashCards) .studyTurn>.studyBac
  }
 }
 @keyframes leePageIn{
- from{transform:perspective(1300px) rotateY(-64deg);opacity:.45}
- to{transform:perspective(1300px) rotateY(0);opacity:1}
+ from{opacity:.45}
+ to{opacity:1}
 }
