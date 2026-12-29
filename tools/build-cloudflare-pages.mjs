@@ -121,6 +121,12 @@ function addBrandStructuredData(html,pathname){
 // Editorial pages are public HTML (not login-gated lessons). Describe their
 // real content without claiming courses, reviews, dates or search enhancements.
 const articleGuides=new Set([
+ 'bang-chu-cai-tieng-han-hangul.html',
+ 'so-dem-tieng-han.html',
+ 'phan-biet-e-va-eseo.html',
+ 'topik-ii-viet-cau-53.html',
+ 'topik-ii-viet-cau-54.html',
+ 'gioi-thieu-ban-than-phong-van-tieng-han.html',
  'huong-dan-hoc-tieng-han.html',
  'lo-trinh-so-cap-1.html','lo-trinh-so-cap-2.html',
  'lo-trinh-trung-cap-1.html','lo-trinh-trung-cap-2.html',
