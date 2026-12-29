@@ -193,16 +193,16 @@ async function promptPage(url,number){
 handIn.onclick=async()=>{
  if(!ready||skill!==2)return;
  const text=draft.value.trim(),files=[...$('#writeImages').files],kind=question.value,k=key()+kind,examId=Number(exam.value),url=pack.urls[2];
- if(!$('#writeConsent').checked){$('#writeResult').textContent='Hãy đồng ý gửi bài để AI chấm.';return}
+ const n=text.length,completed=n>=(kind==='54'?600:kind==='53'?200:4)&&/[가-힣]/.test(text);
+ if(completed)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'write',key:examId+'.'+kind,count:n}}));
+ if(!$('#writeConsent').checked){$('#writeResult').textContent=completed?'Đã hoàn thành bài viết. Chưa gửi cho AI vì bạn chưa đồng ý.':'Hãy viết đủ bài hoặc đồng ý gửi ảnh/bài làm để AI chấm.';return}
  if((!text&&!files.length)||files.length>2){$('#writeResult').textContent='Nhập bài làm hoặc chọn tối đa 2 ảnh.';return}
  handIn.disabled=true;$('#writeResult').textContent='Đang chuẩn bị đề và bài làm…';
- const n=text.length;
  try{
  const paper=await promptPage(url,+kind>=53?2:1),images=await Promise.all(files.map(jpeg)),work={exam:examId,prompt:'TOPIK II kỳ '+examId+', chỉ chấm câu '+kind+' tương ứng trên ảnh đề.',answer:text,paper,images};
  const signature=JSON.stringify(work),prior=writeRefs.get(k),ref=prior?.signature===signature?prior.ref:crypto.randomUUID();
  writeRefs.set(k,{signature,ref});
  const row=await grade(kind,work,ref);
- if(row.id&&n>=(kind==='54'?600:kind==='53'?200:4)&&/[가-힣]/.test(text))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'write',key:examId+'.'+kind,count:n}}));
  if(key()+question.value===k)$('#writeResult').textContent=resultText(row);
  }catch(e){if(key()+question.value===k)$('#writeResult').textContent=e.message||'Chưa chấm được bài.'}
  finally{handIn.disabled=false;}
