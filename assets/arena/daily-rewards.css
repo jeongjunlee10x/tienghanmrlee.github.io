@@ -23,7 +23,7 @@
 .arena-daily-primary:disabled{opacity:1;color:#fff;background:#9aa9ba;cursor:default}
 .arena-daily-checkin>small,.arena-daily-spin>small{display:block;min-height:22px;margin-top:8px;font-size:10px;font-weight:800;color:#375778;line-height:1.5}
 .arena-wheel-container{position:relative;aspect-ratio:1;width:min(338px,100%);margin:7px auto 16px;flex-shrink:0}
-.arena-wheel-disk{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:8px solid #f5d17b;box-shadow:0 0 0 4px #fff1b0,0 8px 18px #0e193b44;transition:transform 5s cubic-bezier(.1,.75,.15,1)}
+.arena-wheel-disk{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:8px solid #f5d17b;box-shadow:0 0 0 4px #fff1b0,0 8px 18px #0e193b44}
 .arena-wheel-pointer{position:absolute;left:50%;top:-5px;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:31px solid #f23848;filter:drop-shadow(0 3px 2px #14234383)}
 .arena-wheel-label{position:absolute;display:block;min-width:36px;text-align:center;color:#fff;white-space:nowrap;font-size:clamp(10px,1.4vw,14px);line-height:1.3;font-weight:900;text-shadow:0 1px 3px #000a,0 0 5px #0c183b;pointer-events:none}
 .arena-wheel-hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-content:center;width:22%;aspect-ratio:1;border:5px solid #f0c96c;border-radius:50%;background:radial-gradient(circle,#fffcef,#dfb85d);color:#5b3916;font-size:clamp(9px,1.5vw,16px);font-weight:1000;line-height:1.05;box-shadow:0 3px 12px #10214280}
@@ -42,15 +42,26 @@ html[data-mrlee-theme="future"] .arena-daily-close{background:#24415e;border-col
 @media(max-width:650px){.arena-daily-dialog{width:calc(100vw - 12px);border-radius:14px;max-height:94dvh}.arena-daily-grid{grid-template-columns:1fr;gap:9px}.arena-daily-shell{padding:12px}.arena-daily-checkin,.arena-daily-spin{padding:12px}.arena-daily-gift{font-size:31px}.arena-daily-award{font-size:20px}.arena-daily-award span{display:inline;font-size:11px}.arena-daily-checkin h3,.arena-daily-spin h3{margin:2px 0}.arena-daily-checkin p,.arena-daily-spin p{margin:4px 0 8px}.arena-wheel-container{width:min(290px,77vw)}.arena-wheel-label{font-size:11px}.arena-daily-heading h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.arena-wheel-disk{transition:none}}
 
-/* MR LEE prize wheel V3: server-selected outcome, 4.8 s real multi-turn spin.
+/* MR LEE prize wheel V4: server-selected outcome, 5 s real multi-turn spin.
    The pointer ticks visually; no result is shown before rotation completes. */
-.arena-wheel-container{isolation:isolate;filter:drop-shadow(0 8px 18px #5b2d5a42)}
+.arena-wheel-container{perspective:850px;isolation:isolate;filter:drop-shadow(0 8px 18px #5b2d5a42)}
 .arena-wheel-container::before{content:"";position:absolute;inset:-12px;z-index:-1;border-radius:50%;
  background:conic-gradient(from 45deg,#fffbd9,#ffb866,#fff7b6,#a76fe9,#fffbd9);
  box-shadow:0 0 17px #ffe5ad87;animation:mrlee-wheel-halo 9s linear infinite}
-.arena-wheel-container::after{content:"";position:absolute;inset:7px;z-index:1;pointer-events:none;border-radius:50%;
+.arena-wheel-stage{position:absolute;inset:0;transform-style:preserve-3d}
+.arena-wheel-stage::before{content:"";position:absolute;inset:-7px;border-radius:50%;transform:translateZ(-15px);
+ background:linear-gradient(105deg,#81431e,#f9bb54 24%,#a55b20 53%,#ffdd79 80%,#77401c);
+ box-shadow:0 0 0 2px #ffdb81,0 10px 20px #29154370}
+.arena-wheel-stage::after{content:"";position:absolute;inset:7px;transform:translateZ(1px);z-index:1;pointer-events:none;border-radius:50%;
  border:2px dashed #fff8b474;box-shadow:inset 0 0 9px #0005}
-.arena-wheel-disk,#arenaWheelDisk{transition:transform 4800ms cubic-bezier(.09,.83,.16,1);transform-origin:center}
+#arenaWheelDisk{box-sizing:border-box;transition:none;transform-origin:center;transform-style:preserve-3d}
+#arenaWheelDisk .arena-wheel-hub{translate:0 0 13px}
+.arena-wheel-rolling .arena-wheel-stage,.arena-wheel-rolling #arenaWheelDisk{will-change:transform}
+.arena-wheel-stage{background:#b17429;border-radius:50%;box-shadow:0 0 0 7px #daa044}
+.arena-wheel-stage:before{border:2px solid #fff1a8}
+.arena-wheel-stage .arena-wheel-edge{
+ content:"";position:absolute;inset:-7px;border-radius:50%;background:linear-gradient(100deg,#9b531e,#ffd56a,#955123,#ffe093,#9a511d);transform:translateZ(-5px)}
+.arena-wheel-stage .arena-wheel-edge+.arena-wheel-edge{transform:translateZ(-10px)}
 .arena-wheel-disk{border:9px solid #ffd978!important;box-shadow:0 0 0 4px #ffedc8,0 0 0 8px #c68539,0 14px 23px #1e153e70!important}
 .arena-wheel-hub{background:radial-gradient(circle at 35% 27%,#fff0ab,#e8a72e 64%,#ae6722)!important;
  border-color:#fff2bc!important;color:#4d2c15!important;box-shadow:0 0 16px #fff5b789,0 4px 11px #0006!important}
