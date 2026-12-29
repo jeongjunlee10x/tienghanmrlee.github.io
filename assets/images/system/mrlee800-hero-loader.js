@@ -45,8 +45,10 @@ function valid(url){
 let applyToken=0;
 async function updateHero(){
  const token=++applyToken,t=theme();
- let uri=heroURL(t);
- if(!(await valid(uri)))uri=heroURL(t,'svg');
+ // Use the format shipped for each slot instead of probing absent files.
+ const id=Number(slot.slice(0,2));
+ const vector=id>=11 || (t==='future' ? [2,9].includes(id) : id===10);
+ const uri=heroURL(t,vector?'svg':'webp');
  if(!(await valid(uri))||token!==applyToken)return;
  const home=page==='index.html';
  if(home){
