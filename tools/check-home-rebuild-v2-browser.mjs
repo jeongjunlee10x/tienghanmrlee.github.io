@@ -127,14 +127,14 @@ for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844
 }
 {
  const p=await browser.newPage();
- await p.route('http://127.0.0.1:8765/admin-fixture',r=>r.fulfill({contentType:'text/html',body:'<table><tr data-learner="a"><td><button>Học viên</button></td></tr></table>'}));
+ await p.route('http://127.0.0.1:8765/admin-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><table><tr data-learner="a"><td><button>Học viên</button></td></tr></table>'}));
  await p.goto('http://127.0.0.1:8765/admin-fixture');
  await p.evaluate(async()=>{
   const panel=await import('/assets/mrlee-admin/student-panel.js');
   const fake={rpc:async(name,payload)=>({data:payload.section==='summary'?{points:71,streak:4}:Array.from({length:7},(_,i)=>({t:'2026-12-28',label:'Bài '+(i+payload.start_at+1),val:'1 điểm'}))})};
   panel.setup({db:()=>fake,list:()=>[{id:'a',full_name:'Lớp A',firebase_uid:'qa'}],active:()=>({id:'admin'}),lock(){}});
  });
- await p.getByText('Học viên').click();
+ await p.locator('tr[data-learner] button').click({timeout:4000});
  await p.getByText('71',{exact:true}).waitFor({timeout:4000});
  await p.getByText('Bài đã học').click();
  await p.getByText('Sau',{exact:true}).click();
