@@ -39,7 +39,7 @@ export function parseGrade(kind,obj){
 }
 export const pending=(kind,feedback)=>({version:'lee-1',kind,valid:false,feedback});
 export async function runAI(env,messages,max=1200){
- const raw=await env.AI.run(model,{messages,temperature:0,max_tokens:max,response_format:{type:'json_object'}});
+ const raw=await env.AI.run(model,{messages,temperature:0,max_completion_tokens:max,reasoning_effort:'low',store:false,response_format:{type:'json_object'}});
  return parseObject(raw?.choices?.[0]?.message?.content??raw?.response);
 }
 const jpeg=v=>typeof v==='string'&&v.length<1250000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/=]+$/.test(v);
