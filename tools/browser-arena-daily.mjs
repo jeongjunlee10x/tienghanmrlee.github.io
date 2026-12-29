@@ -62,8 +62,26 @@ try{
    await page.waitForFunction(()=>document.getElementById("arenaDailyBalance")?.textContent==="1K G");
    assert.equal(await page.locator("#arenaDailyCheckButton").isDisabled(),true);
    assert.equal((await page.locator("#arenaDailyPoints").textContent()).trim(),"1");
+   const start=Date.now();
    await page.locator("#arenaDailySpinButton").click();
+   const wheel=page.locator("#arenaWheelDisk");
+   await page.waitForFunction(()=>document.querySelector("#arenaWheelDisk")?.getAttribute("aria-busy")==="true",null,{timeout:4000});
+   await page.waitForTimeout(950);
+   const motion=await wheel.evaluate(d=>[d,d.parentElement].map(el=>({
+    ms:el.getAnimations()[0]?.effect.getTiming().duration,transform:getComputedStyle(el).transform
+   })));
+   assert.deepEqual(motion.map(x=>x.ms),[5000,5000]);
+   assert.match(motion[1].transform,/^matrix3d/);
+   assert.equal(await page.locator("#arenaWheelResult").isVisible(),false);
+   assert.equal(await page.locator("#arenaDailySpinButton").isDisabled(),true);
+   assert.equal(await page.locator("#arenaDailyBalance").textContent(),"1K G");
    await page.locator("#arenaWheelResult").waitFor({state:"visible",timeout:9000});
+   assert.ok(Date.now()-start>=4950,"Prize was shown too early");
+   const landing=await wheel.evaluate(d=>{
+    const disk=d.getBoundingClientRect(),win=[...d.querySelectorAll(".arena-wheel-label")].find(el=>el.textContent==="1.5K G").getBoundingClientRect();
+    return Math.abs(win.x+win.width/2-disk.x-disk.width/2)<2&&win.y<disk.y+disk.height*.3;
+   });
+   assert.ok(landing,"Pointer must land on server prize");
    assert.match((await page.locator("#arenaWheelResult").textContent())||"",/1.5K G/);
    assert.equal((await page.locator("#arenaDailyBalance").textContent()).trim(),"2.5K G");
    assert.equal(await page.locator("#arenaDailySpinButton").isDisabled(),true);

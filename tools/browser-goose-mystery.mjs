@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+
 import {chromium} from 'playwright';
 
-const url=pathToFileURL(resolve('game-goose-mystery.html')).href;
+// Give the shared navigation module a same-origin base URL, without a live server.
+const origin='http://127.0.0.1:8765';
+const url=origin+'/game-goose-mystery.html';
 const folder=resolve('artifacts/goose-mystery');
 await mkdir(folder,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -13,6 +15,11 @@ const failures=[];
 const check=(condition,msg)=>assert.ok(condition,msg);
 async function inspect(page,name){
  page.on('pageerror',err=>failures.push(name+': '+err.message));
+ await page.route(origin+'/**',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  if(path!=='/game-goose-mystery.html'&&!path.startsWith('/assets/'))return route.fulfill({status:404});
+  await route.fulfill({path:resolve('.'+path)}).catch(()=>route.fulfill({status:404}));
+ });
  await page.goto(url,{waitUntil:'load'});
  await page.waitForTimeout(150);
  check(await page.locator('#stage').isVisible(),name+': game canvas missing');

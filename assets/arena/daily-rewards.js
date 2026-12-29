@@ -15,6 +15,27 @@ export function prizeLayout(){
  const flipped=crypto.getRandomValues(new Uint32Array(1))[0]%2;
  return Array.from({length:10},(_,i)=>(i+flipped)%2?high[Math.floor(i/2)]:low[Math.floor(i/2)]);
 }
+const SPIN_MS=5000;
+async function turnWheel(disk,stop){
+ const end="rotateZ("+stop+"deg)";
+ const stage=disk.parentElement;
+ const from=disk.style.transform||"rotateZ(0deg)";
+ disk.style.transform=end;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!disk.animate)return;
+ const effects=[];
+ try{
+  effects.push(disk.animate([{transform:from},{transform:"rotateZ("+(2880+stop)+"deg)"}],
+   {duration:SPIN_MS,easing:"cubic-bezier(.22,.04,.18,1)"}));
+  const poses=[[0,0,0,0],[.19,29,-12,-48],[.46,21,13,-43],[.76,10,-4,-23],[1,0,0,0]];
+  effects.push(stage.animate(poses.map(([offset,x,y,z])=>({
+   offset,transform:"translateZ("+z+"px) rotateX("+x+"deg) rotateY("+y+"deg)",easing:"ease-in-out"
+  })),{duration:SPIN_MS}));
+  await Promise.all(effects.map(effect=>effect.finished));
+ }catch{
+  // An interrupted animation must never discard a confirmed server award.
+  effects.forEach(effect=>effect.cancel());
+ }
+}
 export function mountDailyRewards(){
  const trigger=$("arenaDailyOpen")||$("mzDailyOpen");if(!trigger)return null;
  const dialog=document.createElement("dialog");dialog.className="arena-daily-dialog";dialog.id="arenaDailyDialog";
@@ -33,8 +54,8 @@ export function mountDailyRewards(){
   '<section class="arena-daily-spin"><h3>🎡 Vòng quay may mắn</h3>',
   '<p>10 ô thưởng xếp xen kẽ ngẫu nhiên, từ 100G đến 5.000G</p>',
   '<div class="arena-wheel-container"><div class="arena-wheel-pointer" aria-hidden="true"></div>',
-  '<div id="arenaWheelDisk" class="arena-wheel-disk" role="img" aria-label="Vòng quay 10 ô thưởng từ 100 đến 5000 vàng">',
-  '<div id="arenaWheelLabels" class="arena-wheel-labels"></div><div class="arena-wheel-hub">MR<br>LEE</div></div>',
+  '<div class="arena-wheel-stage"><span class="arena-wheel-edge"></span><span class="arena-wheel-edge"></span><div id="arenaWheelDisk" class="arena-wheel-disk" role="img" aria-label="Vòng quay 10 ô thưởng từ 100 đến 5000 vàng">',
+  '<div id="arenaWheelLabels" class="arena-wheel-labels"></div><div class="arena-wheel-hub">MR<br>LEE</div></div></div>',
   '<div id="arenaWheelResult" class="arena-wheel-result" role="status" aria-live="polite" hidden></div></div>',
   '<button type="button" id="arenaDailySpinButton" class="arena-daily-primary" disabled>🎯 QUAY NGAY</button>',
   '<small id="arenaDailySpinStatus"></small></section></div>',
@@ -46,7 +67,7 @@ export function mountDailyRewards(){
   '</div>'
  ].join("");
  document.body.append(dialog);
- let daily=null,busy=false,rolling=false;
+ let daily=null,busy=false,rolling=false,revision=0;
  const layout=prizeLayout(),disk=$("arenaWheelDisk"),labels=$("arenaWheelLabels");
  const btnCheck=$("arenaDailyCheckButton"),btnSpin=$("arenaDailySpinButton");
  const angle=360/layout.length;
@@ -57,7 +78,7 @@ export function mountDailyRewards(){
   label.textContent=formatG(value);
   label.style.left=(50+33*Math.cos(radians))+"%";
   label.style.top=(50+33*Math.sin(radians))+"%";
-  label.style.transform="translate(-50%,-50%) rotate("+(-deg)+"deg)";
+  label.style.transform="translate(-50%,-50%) rotate("+deg+"deg)";
   labels.append(label);
  });
  function updateWallet(wallet){
@@ -74,7 +95,7 @@ export function mountDailyRewards(){
   $("arenaDailyCheckStatus").textContent=daily.checkedIn?"Hẹn gặp lại ngày mai!":"Chưa điểm danh hôm nay";
   btnSpin.disabled=busy||rolling||daily.spun;
   btnSpin.textContent=rolling?"🎡 Đang quay...":daily.spun?"✓ Đã quay hôm nay":"🎯 QUAY NGAY";
-  $("arenaDailySpinStatus").textContent=rolling?"🎡 Vòng quay đang chạy · kết quả sau 4,8 giây":
+  $("arenaDailySpinStatus").textContent=rolling?"🎡 Vòng quay đang chạy · kết quả sau 5 giây":
    daily.spun?"Hôm nay đã trúng "+formatG(daily.spinGold)+" · Mai quay tiếp":
    "Bạn có một lượt quay miễn phí hôm nay";
   $("arenaDailyDay").textContent="📅 "+daily.day.split("-").reverse().join("/");
@@ -85,20 +106,23 @@ export function mountDailyRewards(){
   const node=$("arenaDailyError");node.textContent=message||"";node.hidden=!message;
  }
  function show(){if(!dialog.open)dialog.showModal();}
- async function refresh(auto=false){
+ async function refresh(auto=false,recover=false){
+  if(busy&&!recover)return;
+  const request=++revision;
   try{
    const result=await roomRequest("daily",{},"GET");
-   daily=result.daily;updateWallet(result.wallet);update();error("");
+   if(request!==revision)return;
+   daily=result.daily;updateWallet(result.wallet);update();if(!recover)error("");
    // Screenshot-style Game Arena shows daily rewards directly in its hero.
    // Preserve the automatic modal on Game Zone, but do not obscure Arena lobby.
    if(auto&&(!daily.checkedIn||!daily.spun)&&!document.documentElement.classList.contains("arena-reference-v1"))show();
   }catch(err){
-   if(!auto){show();error(err.message||"Không kết nối được máy chủ.");}
+   if(request===revision&&!auto){show();error(err.message||"Không kết nối được máy chủ.");}
   }
  }
  async function claim(kind){
   if(!daily||busy||rolling)return;
-  busy=true;update();error("");
+  revision++;busy=true;update();error("");
   try{
    const result=await roomRequest(kind==="spin"?"daily_spin":"daily_checkin",{});
    daily=result.daily;
@@ -111,15 +135,11 @@ export function mountDailyRewards(){
     if(!PRIZES.includes(amount))throw Error("Mức thưởng từ máy chủ không hợp lệ.");
     if(!result.reward.already){
      rolling=true;update();$("arenaWheelResult").hidden=true;
-     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-     const index=layout.indexOf(amount);
      const diskContainer=disk.closest(".arena-wheel-container");
-     const rotations=2880+((360-(index+.5)*angle)%360+360)%360;
-     disk.style.transitionDuration=reduced?"0ms":"4800ms";
-     diskContainer?.classList.add("arena-wheel-rolling");
+     const stop=360-(layout.indexOf(amount)+.5)*angle;
+     diskContainer.classList.add("arena-wheel-rolling");
      disk.setAttribute("aria-busy","true");
-     disk.style.transform="rotate("+rotations+"deg)";
-     await new Promise(done=>setTimeout(done,reduced?0:4850));
+     await turnWheel(disk,stop);
      diskContainer?.classList.remove("arena-wheel-rolling");
      diskContainer?.classList.add("arena-wheel-won");
      disk.setAttribute("aria-busy","false");
@@ -132,13 +152,13 @@ export function mountDailyRewards(){
    }else if(!result.reward.already){
     $("arenaDailyCheckStatus").textContent="🎉 Đã nhận 1.000G và 1 điểm!";
    }
-  }catch(e){error(e.message||"Lỗi nhận thưởng.");await refresh();}
+  }catch(e){error(e.message||"Lỗi nhận thưởng.");await refresh(false,true);}
   finally{busy=false;rolling=false;update();}
  }
  trigger.addEventListener("click",()=>{show();void refresh();});
- $("arenaDailyClose").addEventListener("click",()=>{if(!rolling)dialog.close();});
- dialog.addEventListener("cancel",e=>{if(rolling)e.preventDefault();});
- dialog.addEventListener("click",e=>{if(e.target===dialog&&!rolling)dialog.close();});
+ $("arenaDailyClose").addEventListener("click",()=>{if(!busy)dialog.close();});
+ dialog.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
+ dialog.addEventListener("click",e=>{if(e.target===dialog&&!busy)dialog.close();});
  btnCheck.addEventListener("click",()=>void claim("checkin"));
  btnSpin.addEventListener("click",()=>void claim("spin"));
  void refresh(true);
