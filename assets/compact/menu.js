@@ -78,7 +78,7 @@ function render(){
 }
 groups.forEach(([name,items],i)=>{const el=btn(name,()=>{current=i;page=0;render()});el.setAttribute('aria-pressed','false');tabs.append(el)});
 if(hub&&full)tabs.append(btn('Xem thêm',()=>{root.remove();document.documentElement.removeAttribute('data-lee-menu');const b=q('#mrlee27HubExpand');if(b?.getAttribute('aria-expanded')==='false')b.click()}));
-if(home&&full)tabs.append(btn('Liên hệ',()=>q('#contactDialog')?.showModal()));
+if(home&&full)tabs.append(btn('Liên hệ',()=>{const d=q('#contactDialog');if(d&&!d.open)d.showModal();else if(!d)location.assign('dang-ky-tu-van.html')}));
 function theme(){root.toggleAttribute('dark',document.documentElement.dataset.mrleeTheme==='future'||location.pathname.includes('future'))}
 theme();new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-mrlee-theme']});
 render();window.addEventListener('resize',render);document.body.prepend(root);

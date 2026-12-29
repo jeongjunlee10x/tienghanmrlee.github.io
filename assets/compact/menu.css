@@ -13,7 +13,7 @@ html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-n
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid)>:is(a,button) :is(h2,h3,strong){font-size:16px!important;line-height:1.35!important;margin:0!important}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid)>:is(a,button) :is(p,.description){display:none!important}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid)[hidden]{display:none!important}
-html body [data-lee-skip]{display:none!important}
+html body :is(#lessonGrid,#topics,.destination-grid)>:is(a,button)[data-lee-skip]:not([hidden]){display:none!important}
 .leePager{display:flex;justify-content:center;align-items:center;gap:12px;margin:10px}
 .leePager button{cursor:pointer;border-radius:10px;background:#075f51;color:white;border:none;padding:10px 16px}
 .leePager button:disabled{opacity:.45}
