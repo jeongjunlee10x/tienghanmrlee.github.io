@@ -1,6 +1,6 @@
 {
- "version": "9.0.0",
- "updated": "2026-10-18",
+ "version": "9.0.1",
+ "updated": "2026-12-30",
  "notice": "Giáo trình và câu hỏi tự biên soạn theo dạng thi công khai, không phải đề TOPIK chính thức. Dữ liệu chỉ lưu trong trình duyệt người học.",
  "level1": 30,
  "level2": 60,
@@ -3713,7 +3713,7 @@
       "stem": "Ngữ pháp “-에 비해” có chức năng chính nào?",
       "choices": [
        "vì nên, trang trọng",
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại",
        "so với"
       ],
@@ -4541,7 +4541,7 @@
       "choices": [
        "vì nên, trang trọng",
        "càng...càng",
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại"
       ],
       "answer": 0,
@@ -4985,7 +4985,7 @@
       "choices": [
        "cần phải",
        "vì sự việc bất ngờ (tiêu cực)",
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại"
       ],
       "answer": 0,
@@ -5220,7 +5220,7 @@
       "type": "grammar",
       "stem": "Ngữ pháp “-다고 하다” có chức năng chính nào?",
       "choices": [
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại",
        "tường thuật",
        "vì, bởi"
@@ -5813,7 +5813,7 @@
        "trong khi, trái lại",
        "vì sự việc bất ngờ (tiêu cực)",
        "về, liên quan đến",
-       "vì, do"
+       "nêu điều kiện giả định"
       ],
       "answer": 1,
       "explain": "-는 바람에: vì sự việc bất ngờ (tiêu cực). Ví dụ: 버스가 늦는 바람에 지각했다. (Do xe buýt đến muộn nên tôi trễ.)."
@@ -6049,7 +6049,7 @@
       "stem": "Ngữ pháp “-기에” có chức năng chính nào?",
       "choices": [
        "trong khi, trái lại",
-       "vì, do",
+       "nêu điều kiện giả định",
        "nhấn mạnh thời gian",
        "vì, bởi"
       ],
@@ -6814,7 +6814,7 @@
      {
       "id": "v9-2-31-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-기 때문에” có chức năng chính nào?",
+      "stem": "첨삭을 받았기 때문에 같은 실수를 줄일 수 있었다. Trong câu này, “-기 때문에” diễn đạt ý gì?",
       "choices": [
        "được cho thấy là",
        "vì, do",
@@ -6822,7 +6822,7 @@
        "trong khi, trái lại"
       ],
       "answer": 1,
-      "explain": "-기 때문에: vì, do. Ví dụ: 시간이 부족하기 때문에 계획이 필요하다. (Vì thiếu thời gian nên cần kế hoạch.)."
+      "explain": "“-기 때문에” mang nghĩa “vì, do”. Dịch câu trên là “Nhờ được chữa bài, tôi đã bớt mắc lại cùng một lỗi.”"
      }
     ],
     "goal": "Nắm vững chữa lỗi đánh giá giữa kỳ; nhận diện bẫy và giải thích lựa chọn.",
@@ -6921,7 +6921,7 @@
      {
       "id": "v9-2-32-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄴ/는 반면에” có chức năng chính nào?",
+      "stem": "서론은 짧은 반면에 본론은 꽤 길다. Trong câu này, “-(으)ㄴ/는 반면에” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "có thể xem là",
@@ -6929,7 +6929,7 @@
        "được cho thấy là"
       ],
       "answer": 0,
-      "explain": "-(으)ㄴ/는 반면에: trong khi, trái lại. Ví dụ: 도시는 편리한 반면에 시끄럽다. (Thành phố thuận tiện nhưng ồn ào.)."
+      "explain": "“-(으)ㄴ/는 반면에” mang nghĩa “trong khi, trái lại”. Dịch câu trên là “Phần mở bài ngắn, trong khi thân bài khá dài.”"
      }
     ],
     "goal": "Nắm vững chữa câu 51–54 theo cấu trúc; nhận diện bẫy và giải thích lựa chọn.",
@@ -7048,7 +7048,7 @@
      {
       "id": "v9-2-33-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는 것으로 나타나다” có chức năng chính nào?",
+      "stem": "조사 결과 독자들은 첫 문장을 가장 오래 읽는 것으로 나타났다. Trong câu này, “-는 것으로 나타나다” diễn đạt ý gì?",
       "choices": [
        "thông qua",
        "vì, do",
@@ -7056,7 +7056,7 @@
        "được cho thấy là"
       ],
       "answer": 3,
-      "explain": "-는 것으로 나타나다: được cho thấy là. Ví dụ: 응답자의 절반이 동의하는 것으로 나타났다. (Kết quả cho thấy một nửa người trả lời đồng ý.)."
+      "explain": "“-는 것으로 나타나다” mang nghĩa “được cho thấy là”. Dịch câu trên là “Kết quả khảo sát cho thấy người đọc dành nhiều thời gian nhất để đọc câu đầu.”"
      }
     ],
     "goal": "Nắm vững viết câu 54: mở bài đúng đề; nhận diện bẫy và giải thích lựa chọn.",
@@ -7175,7 +7175,7 @@
      {
       "id": "v9-2-34-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-에 따르면” có chức năng chính nào?",
+      "stem": "연구 보고서에 따르면 구체적인 사례가 설득력을 높인다. Trong câu này, “-에 따르면” diễn đạt ý gì?",
       "choices": [
        "vì, do",
        "trong khi, trái lại",
@@ -7183,7 +7183,7 @@
        "có xu hướng"
       ],
       "answer": 2,
-      "explain": "-에 따르면: theo (nguồn/tài liệu). Ví dụ: 조사 결과에 따르면 만족도가 높다. (Theo kết quả khảo sát, mức hài lòng cao.)."
+      "explain": "“-에 따르면” mang nghĩa “theo (nguồn/tài liệu)”. Dịch câu trên là “Theo báo cáo nghiên cứu, ví dụ cụ thể làm tăng sức thuyết phục.”"
      }
     ],
     "goal": "Nắm vững viết câu 54: phát triển luận điểm; nhận diện bẫy và giải thích lựa chọn.",
@@ -7302,15 +7302,15 @@
      {
       "id": "v9-2-35-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-에 비해” có chức năng chính nào?",
+      "stem": "첫 번째 반론에 비해 두 번째 반론이 더 구체적이다. Trong câu này, “-에 비해” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "so với",
        "vì nên, trang trọng",
-       "vì, do"
+       "nêu điều kiện giả định"
       ],
       "answer": 1,
-      "explain": "-에 비해: so với. Ví dụ: 작년에 비해 이용자가 늘었다. (Số người dùng tăng so với năm ngoái.)."
+      "explain": "“-에 비해” mang nghĩa “so với”. Dịch câu trên là “So với ý kiến phản bác đầu tiên, ý kiến thứ hai cụ thể hơn.”"
      }
     ],
     "goal": "Nắm vững viết câu 54: phản biện và kết luận; nhận diện bẫy và giải thích lựa chọn.",
@@ -7434,7 +7434,7 @@
      {
       "id": "v9-2-36-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-뿐만 아니라” có chức năng chính nào?",
+      "stem": "강연에는 학생뿐만 아니라 교사도 참석했다. Trong câu này, “-뿐만 아니라” diễn đạt ý gì?",
       "choices": [
        "không chỉ ... mà còn",
        "trở nên, đi đến kết quả",
@@ -7442,7 +7442,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-뿐만 아니라: không chỉ ... mà còn. Ví dụ: 시간뿐만 아니라 비용도 절약된다. (Không chỉ thời gian mà chi phí cũng được tiết kiệm.)."
+      "explain": "“-뿐만 아니라” mang nghĩa “không chỉ ... mà còn”. Dịch câu trên là “Không chỉ học sinh mà cả giáo viên cũng tham dự buổi nói chuyện.”"
      }
     ],
     "goal": "Nắm vững luyện nghe bài nói dài; nhận diện bẫy và giải thích lựa chọn.",
@@ -7545,7 +7545,7 @@
      {
       "id": "v9-2-37-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-도록” có chức năng chính nào?",
+      "stem": "긴 글의 흐름을 놓치지 않도록 문단마다 요점을 적었다. Trong câu này, “-도록” diễn đạt ý gì?",
       "choices": [
        "thay vì",
        "vì, do",
@@ -7553,7 +7553,7 @@
        "để, nhằm"
       ],
       "answer": 3,
-      "explain": "-도록: để, nhằm. Ví dụ: 실수를 줄이도록 다시 확인해야 한다. (Cần xem lại để giảm lỗi.)."
+      "explain": "“-도록” mang nghĩa “để, nhằm”. Dịch câu trên là “Tôi ghi ý chính của từng đoạn để không bỏ lỡ mạch văn của bài đọc dài.”"
      }
     ],
     "goal": "Nắm vững luyện đọc bài nhiều đoạn; nhận diện bẫy và giải thích lựa chọn.",
@@ -7656,7 +7656,7 @@
      {
       "id": "v9-2-38-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는 데 도움이 되다” có chức năng chính nào?",
+      "stem": "맞춤법을 확인하면 글의 정확성을 높이는 데 도움이 된다. Trong câu này, “-는 데 도움이 되다” diễn đạt ý gì?",
       "choices": [
        "vì, do",
        "trong khi, trái lại",
@@ -7664,7 +7664,7 @@
        "có khả năng"
       ],
       "answer": 2,
-      "explain": "-는 데 도움이 되다: giúp cho việc. Ví dụ: 독서는 사고력을 키우는 데 도움이 된다. (Đọc sách giúp phát triển tư duy.)."
+      "explain": "“-는 데 도움이 되다” mang nghĩa “giúp cho việc”. Dịch câu trên là “Kiểm tra chính tả giúp tăng độ chính xác của bài viết.”"
      }
     ],
     "goal": "Nắm vững sửa câu 53, dùng số liệu chính xác; nhận diện bẫy và giải thích lựa chọn.",
@@ -7783,7 +7783,7 @@
      {
       "id": "v9-2-39-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-다고 볼 수 있다” có chức năng chính nào?",
+      "stem": "문장이 자연스럽게 이어지면 글의 응집성이 높다고 볼 수 있다. Trong câu này, “-다고 볼 수 있다” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "có thể xem là",
@@ -7791,7 +7791,7 @@
        "vì, do"
       ],
       "answer": 1,
-      "explain": "-다고 볼 수 있다: có thể xem là. Ví dụ: 이는 긍정적인 변화라고 볼 수 있다. (Có thể xem đây là thay đổi tích cực.)."
+      "explain": "“-다고 볼 수 있다” mang nghĩa “có thể xem là”. Dịch câu trên là “Nếu các câu nối tiếp tự nhiên thì có thể xem bài viết có tính liên kết cao.”"
      }
     ],
     "goal": "Nắm vững sửa câu 54, liên kết logic; nhận diện bẫy và giải thích lựa chọn.",
@@ -7910,7 +7910,7 @@
      {
       "id": "v9-2-40-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-을/를 통해” có chức năng chính nào?",
+      "stem": "두 번째 평가를 통해 부족한 부분을 파악했다. Trong câu này, “-을/를 통해” diễn đạt ý gì?",
       "choices": [
        "thông qua",
        "liệu, có ... hay không",
@@ -7918,7 +7918,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-을/를 통해: thông qua. Ví dụ: 자료를 통해 변화를 파악할 수 있다. (Có thể nắm bắt biến đổi thông qua dữ liệu.)."
+      "explain": "“-을/를 통해” mang nghĩa “thông qua”. Dịch câu trên là “Qua lần đánh giá thứ hai, tôi nhận ra những phần còn yếu.”"
      }
     ],
     "goal": "Nắm vững đánh giá năng lực lần 2; nhận diện bẫy và giải thích lựa chọn.",
@@ -8021,7 +8021,7 @@
      {
       "id": "v9-2-41-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는 경향이 있다” có chức năng chính nào?",
+      "stem": "사람들은 익숙한 문제점을 지나치는 경향이 있다. Trong câu này, “-는 경향이 있다” diễn đạt ý gì?",
       "choices": [
        "tường thuật",
        "vì, do",
@@ -8029,7 +8029,7 @@
        "có xu hướng"
       ],
       "answer": 3,
-      "explain": "-는 경향이 있다: có xu hướng. Ví dụ: 젊은 층은 온라인을 선호하는 경향이 있다. (Giới trẻ có xu hướng thích trực tuyến.)."
+      "explain": "“-는 경향이 있다” mang nghĩa “có xu hướng”. Dịch câu trên là “Mọi người có xu hướng bỏ qua những vấn đề đã quá quen thuộc.”"
      }
     ],
     "goal": "Nắm vững chữa lỗi năng lực lần 2; nhận diện bẫy và giải thích lựa chọn.",
@@ -8132,15 +8132,15 @@
      {
       "id": "v9-2-42-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)므로” có chức năng chính nào?",
+      "stem": "말투에 따라 속뜻이 달라지므로 대화의 맥락을 살펴야 한다. Trong câu này, “-(으)므로” diễn đạt ý gì?",
       "choices": [
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại",
        "vì nên, trang trọng",
        "càng...càng"
       ],
       "answer": 2,
-      "explain": "-(으)므로: vì nên, trang trọng. Ví dụ: 안전이 중요하므로 규칙을 지켜야 한다. (Vì an toàn quan trọng nên phải tuân thủ quy định.)."
+      "explain": "“-(으)므로” mang nghĩa “vì nên, trang trọng”. Dịch câu trên là “Vì hàm ý thay đổi theo giọng điệu nên cần xem xét ngữ cảnh hội thoại.”"
      }
     ],
     "goal": "Nắm vững nghe ý ngầm, phân biệt lời dẫn; nhận diện bẫy và giải thích lựa chọn.",
@@ -8243,7 +8243,7 @@
      {
       "id": "v9-2-43-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-게 되다” có chức năng chính nào?",
+      "stem": "연구에 참여하면서 자료를 분석하는 방법을 배우게 되었다. Trong câu này, “-게 되다” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "trở nên, đi đến kết quả",
@@ -8251,7 +8251,7 @@
        "vì, do"
       ],
       "answer": 1,
-      "explain": "-게 되다: trở nên, đi đến kết quả. Ví dụ: 한국어를 꾸준히 배우게 되었다. (Tôi đã bắt đầu học tiếng Hàn đều đặn.)."
+      "explain": "“-게 되다” mang nghĩa “trở nên, đi đến kết quả”. Dịch câu trên là “Trong quá trình tham gia nghiên cứu, tôi đã học được cách phân tích dữ liệu.”"
      }
     ],
     "goal": "Nắm vững đọc đoạn dài và lập luận; nhận diện bẫy và giải thích lựa chọn.",
@@ -8354,7 +8354,7 @@
      {
       "id": "v9-2-44-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는 대신에” có chức năng chính nào?",
+      "stem": "주민들은 혼자 문제를 해결하는 대신에 이웃과 함께 대책을 찾았다. Trong câu này, “-는 대신에” diễn đạt ý gì?",
       "choices": [
        "thay vì",
        "thường đương nhiên là",
@@ -8362,7 +8362,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-는 대신에: thay vì. Ví dụ: 자동차를 타는 대신에 지하철을 이용한다. (Thay vì đi ô tô thì đi tàu điện.)."
+      "explain": "“-는 대신에” mang nghĩa “thay vì”. Dịch câu trên là “Thay vì tự giải quyết vấn đề, người dân cùng hàng xóm tìm phương án.”"
      }
     ],
     "goal": "Nắm vững suy luận quan điểm trong bối cảnh; nhận diện bẫy và giải thích lựa chọn.",
@@ -8465,7 +8465,7 @@
      {
       "id": "v9-2-45-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄹ 가능성이 있다” có chức năng chính nào?",
+      "stem": "한 문제에 오래 매달리면 시간이 부족할 가능성이 있다. Trong câu này, “-(으)ㄹ 가능성이 있다” diễn đạt ý gì?",
       "choices": [
        "trong trạng thái",
        "vì, do",
@@ -8473,7 +8473,7 @@
        "có khả năng"
       ],
       "answer": 3,
-      "explain": "-(으)ㄹ 가능성이 있다: có khả năng. Ví dụ: 앞으로 이용이 늘어날 가능성이 있다. (Có khả năng lượng sử dụng tăng trong tương lai.)."
+      "explain": "“-(으)ㄹ 가능성이 있다” mang nghĩa “có khả năng”. Dịch câu trên là “Nếu dành quá lâu cho một câu, bạn có thể thiếu thời gian.”"
      }
     ],
     "goal": "Nắm vững viết câu 51–52 giới hạn thời gian; nhận diện bẫy và giải thích lựa chọn.",
@@ -8596,15 +8596,15 @@
      {
       "id": "v9-2-46-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄹ 필요가 있다” có chức năng chính nào?",
+      "stem": "그래프를 해석하기 전에 단위를 확인할 필요가 있다. Trong câu này, “-(으)ㄹ 필요가 있다” diễn đạt ý gì?",
       "choices": [
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại",
        "cần phải",
        "vì sự việc bất ngờ (tiêu cực)"
       ],
       "answer": 2,
-      "explain": "-(으)ㄹ 필요가 있다: cần phải. Ví dụ: 문제를 해결할 필요가 있다. (Cần giải quyết vấn đề.)."
+      "explain": "“-(으)ㄹ 필요가 있다” mang nghĩa “cần phải”. Dịch câu trên là “Cần kiểm tra đơn vị trước khi phân tích biểu đồ.”"
      }
     ],
     "goal": "Nắm vững viết câu 53 có đồng hồ; nhận diện bẫy và giải thích lựa chọn.",
@@ -8728,7 +8728,7 @@
      {
       "id": "v9-2-47-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는지” có chức năng chính nào?",
+      "stem": "제시한 근거가 주장을 뒷받침하는지 확인했다. Trong câu này, “-는지” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "liệu, có ... hay không",
@@ -8736,7 +8736,7 @@
        "vì, do"
       ],
       "answer": 1,
-      "explain": "-는지: liệu, có ... hay không. Ví dụ: 무엇이 중요한지 생각해야 한다. (Cần nghĩ điều gì quan trọng.)."
+      "explain": "“-는지” mang nghĩa “liệu, có ... hay không”. Dịch câu trên là “Tôi kiểm tra xem căn cứ đã nêu có hỗ trợ cho luận điểm hay không.”"
      }
     ],
     "goal": "Nắm vững viết câu 54 có đồng hồ; nhận diện bẫy và giải thích lựa chọn.",
@@ -8860,15 +8860,15 @@
      {
       "id": "v9-2-48-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-다고 하다” có chức năng chính nào?",
+      "stem": "선생님은 다음 학기부터 평가 기준이 바뀐다고 하셨다. Trong câu này, “-다고 하다” diễn đạt ý gì?",
       "choices": [
        "tường thuật",
        "vì, bởi",
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-다고 하다: tường thuật. Ví dụ: 전문가는 충분한 휴식이 필요하다고 한다. (Chuyên gia nói cần nghỉ ngơi đủ.)."
+      "explain": "“-다고 하다” mang nghĩa “tường thuật”. Dịch câu trên là “Thầy cho biết tiêu chí đánh giá sẽ thay đổi từ học kỳ sau.”"
      }
     ],
     "goal": "Nắm vững chữa bài 53–54 theo rubric; nhận diện bẫy và giải thích lựa chọn.",
@@ -8992,7 +8992,7 @@
      {
       "id": "v9-2-49-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄹ수록” có chức năng chính nào?",
+      "stem": "목표가 구체적일수록 학습 계획을 세우기 쉽다. Trong câu này, “-(으)ㄹ수록” diễn đạt ý gì?",
       "choices": [
        "có ý định, văn viết",
        "vì, do",
@@ -9000,7 +9000,7 @@
        "càng...càng"
       ],
       "answer": 3,
-      "explain": "-(으)ㄹ수록: càng...càng. Ví dụ: 연습할수록 실력이 늘어난다. (Càng luyện tập năng lực càng tăng.)."
+      "explain": "“-(으)ㄹ수록” mang nghĩa “càng...càng”. Dịch câu trên là “Mục tiêu càng cụ thể thì càng dễ lập kế hoạch học tập.”"
      }
     ],
     "goal": "Nắm vững phối hợp nghe, đọc, viết; nhận diện bẫy và giải thích lựa chọn.",
@@ -9103,7 +9103,7 @@
      {
       "id": "v9-2-50-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-아/어도” có chức năng chính nào?",
+      "stem": "최종 평가에서 실수해도 다시 도전할 수 있다. Trong câu này, “-아/어도” diễn đạt ý gì?",
       "choices": [
        "vì, do",
        "trong khi, trái lại",
@@ -9111,7 +9111,7 @@
        "và, đồng thời (văn viết)"
       ],
       "answer": 2,
-      "explain": "-아/어도: dù ... vẫn. Ví dụ: 바빠도 매일 공부한다. (Dù bận tôi vẫn học mỗi ngày.)."
+      "explain": "“-아/어도” mang nghĩa “dù ... vẫn”. Dịch câu trên là “Dù mắc lỗi trong bài đánh giá cuối kỳ, bạn vẫn có thể thử lại.”"
      }
     ],
     "goal": "Nắm vững đánh giá năng lực lần 3; nhận diện bẫy và giải thích lựa chọn.",
@@ -9214,7 +9214,7 @@
      {
       "id": "v9-2-51-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-게 마련이다” có chức năng chính nào?",
+      "stem": "실수의 원인을 모르면 같은 실수를 반복하게 마련이다. Trong câu này, “-게 마련이다” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "thường đương nhiên là",
@@ -9222,7 +9222,7 @@
        "vì, do"
       ],
       "answer": 1,
-      "explain": "-게 마련이다: thường đương nhiên là. Ví dụ: 실수를 통해 배우게 마련이다. (Người ta thường học được từ sai lầm.)."
+      "explain": "“-게 마련이다” mang nghĩa “thường đương nhiên là”. Dịch câu trên là “Nếu không biết nguyên nhân, người ta thường sẽ lặp lại lỗi cũ.”"
      }
     ],
     "goal": "Nắm vững phân tích lỗi đánh giá lần 3; nhận diện bẫy và giải thích lựa chọn.",
@@ -9325,7 +9325,7 @@
      {
       "id": "v9-2-52-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄴ 채로” có chức năng chính nào?",
+      "stem": "학생들은 교재를 덮은 채로 대화를 들었다. Trong câu này, “-(으)ㄴ 채로” diễn đạt ý gì?",
       "choices": [
        "trong trạng thái",
        "trường hợp nếu",
@@ -9333,7 +9333,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-(으)ㄴ 채로: trong trạng thái. Ví dụ: 문을 연 채로 나갔다. (Ra ngoài khi cửa còn mở.)."
+      "explain": "“-(으)ㄴ 채로” mang nghĩa “trong trạng thái”. Dịch câu trên là “Học sinh nghe hội thoại trong khi vẫn để sách đóng.”"
      }
     ],
     "goal": "Nắm vững ôn nghe nhóm lỗi nhiều nhất; nhận diện bẫy và giải thích lựa chọn.",
@@ -9436,15 +9436,15 @@
      {
       "id": "v9-2-53-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-는 바람에” có chức năng chính nào?",
+      "stem": "한 줄을 건너뛰는 바람에 글의 결론을 잘못 이해했다. Trong câu này, “-는 바람에” diễn đạt ý gì?",
       "choices": [
        "về, liên quan đến",
-       "vì, do",
+       "nêu điều kiện giả định",
        "trong khi, trái lại",
        "vì sự việc bất ngờ (tiêu cực)"
       ],
       "answer": 3,
-      "explain": "-는 바람에: vì sự việc bất ngờ (tiêu cực). Ví dụ: 버스가 늦는 바람에 지각했다. (Do xe buýt đến muộn nên tôi trễ.)."
+      "explain": "“-는 바람에” mang nghĩa “vì sự việc bất ngờ (tiêu cực)”. Dịch câu trên là “Vì vô tình bỏ qua một dòng, tôi đã hiểu sai kết luận của bài.”"
      }
     ],
     "goal": "Nắm vững ôn đọc nhóm lỗi nhiều nhất; nhận diện bẫy và giải thích lựa chọn.",
@@ -9547,7 +9547,7 @@
      {
       "id": "v9-2-54-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄹ 뿐이다” có chức năng chính nào?",
+      "stem": "글의 순서만 바꾸었을 뿐이다. Trong câu này, “-(으)ㄹ 뿐이다” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "nhấn mạnh thời gian",
@@ -9555,7 +9555,7 @@
        "vì, do"
       ],
       "answer": 2,
-      "explain": "-(으)ㄹ 뿐이다: chỉ là. Ví dụ: 이는 시작일 뿐이다. (Đây mới chỉ là khởi đầu.)."
+      "explain": "“-(으)ㄹ 뿐이다” mang nghĩa “chỉ là”. Dịch câu trên là “Tôi chỉ thay đổi thứ tự các phần trong bài viết.”"
      }
     ],
     "goal": "Nắm vững tổng ôn mạch viết câu 51–54; nhận diện bẫy và giải thích lựa chọn.",
@@ -9678,15 +9678,15 @@
      {
       "id": "v9-2-55-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-기에” có chức năng chính nào?",
+      "stem": "모의고사 점수가 낮기에 공부 방법을 바꾸었다. Trong câu này, “-기에” diễn đạt ý gì?",
       "choices": [
        "nhấn mạnh thời gian",
        "vì, bởi",
        "trong khi, trái lại",
-       "vì, do"
+       "nêu điều kiện giả định"
       ],
       "answer": 1,
-      "explain": "-기에: vì, bởi. Ví dụ: 날씨가 좋기에 밖에서 운동했다. (Vì thời tiết đẹp nên tôi tập ngoài trời.)."
+      "explain": "“-기에” mang nghĩa “vì, bởi”. Dịch câu trên là “Vì điểm thi thử thấp, tôi đã thay đổi cách học.”"
      }
     ],
     "goal": "Nắm vững đề mô phỏng rút gọn; nhận diện bẫy và giải thích lựa chọn.",
@@ -9805,7 +9805,7 @@
      {
       "id": "v9-2-56-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-고자 하다” có chức năng chính nào?",
+      "stem": "학생들의 의견을 반영하고자 한다. Trong câu này, “-고자 하다” diễn đạt ý gì?",
       "choices": [
        "có ý định, văn viết",
        "được cho thấy là",
@@ -9813,7 +9813,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-고자 하다: có ý định, văn viết. Ví dụ: 이 문제를 분석하고자 한다. (Tôi muốn phân tích vấn đề này.)."
+      "explain": "“-고자 하다” mang nghĩa “có ý định, văn viết”. Dịch câu trên là “Chúng tôi muốn tiếp thu ý kiến của học sinh.”"
      }
     ],
     "goal": "Nắm vững chữa đề và sửa lập luận; nhận diện bẫy và giải thích lựa chọn.",
@@ -9932,7 +9932,7 @@
      {
       "id": "v9-2-57-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)며” có chức năng chính nào?",
+      "stem": "이 전략은 시간을 절약하며 오류도 줄여 준다. Trong câu này, “-(으)며” diễn đạt ý gì?",
       "choices": [
        "theo (nguồn/tài liệu)",
        "vì, do",
@@ -9940,7 +9940,7 @@
        "và, đồng thời (văn viết)"
       ],
       "answer": 3,
-      "explain": "-(으)며: và, đồng thời (văn viết). Ví dụ: 비용이 낮으며 이용이 편리하다. (Chi phí thấp và sử dụng thuận tiện.)."
+      "explain": "“-(으)며” mang nghĩa “và, đồng thời (văn viết)”. Dịch câu trên là “Chiến lược này tiết kiệm thời gian, đồng thời giúp giảm lỗi.”"
      }
     ],
     "goal": "Nắm vững ôn chiến thuật theo kỹ năng; nhận diện bẫy và giải thích lựa chọn.",
@@ -10059,7 +10059,7 @@
      {
       "id": "v9-2-58-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)나” có chức năng chính nào?",
+      "stem": "어휘력은 향상되었으나 듣기는 여전히 약하다. Trong câu này, “-(으)나” diễn đạt ý gì?",
       "choices": [
        "vì, do",
        "trong khi, trái lại",
@@ -10067,7 +10067,7 @@
        "so với"
       ],
       "answer": 2,
-      "explain": "-(으)나: nhưng/tuy nhiên (văn viết). Ví dụ: 장점이 있으나 문제도 존재한다. (Có ưu điểm nhưng vẫn tồn tại vấn đề.)."
+      "explain": "“-(으)나” mang nghĩa “nhưng/tuy nhiên (văn viết)”. Dịch câu trên là “Vốn từ đã tiến bộ nhưng kỹ năng nghe vẫn còn yếu.”"
      }
     ],
     "goal": "Nắm vững luyện nhẹ bài viết yếu nhất; nhận diện bẫy và giải thích lựa chọn.",
@@ -10186,7 +10186,7 @@
      {
       "id": "v9-2-59-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-(으)ㄹ 경우” có chức năng chính nào?",
+      "stem": "시험장을 찾기 어려울 경우 안내 데스크에 문의하세요. Trong câu này, “-(으)ㄹ 경우” diễn đạt ý gì?",
       "choices": [
        "trong khi, trái lại",
        "trường hợp nếu",
@@ -10194,7 +10194,7 @@
        "vì, do"
       ],
       "answer": 1,
-      "explain": "-(으)ㄹ 경우: trường hợp nếu. Ví dụ: 비가 올 경우 행사가 취소된다. (Nếu mưa, sự kiện bị hủy.)."
+      "explain": "“-(으)ㄹ 경우” mang nghĩa “trường hợp nếu”. Dịch câu trên là “Nếu khó tìm phòng thi, hãy hỏi quầy hướng dẫn.”"
      }
     ],
     "goal": "Nắm vững tổng kết chiến thuật vào phòng thi; nhận diện bẫy và giải thích lựa chọn.",
@@ -10305,7 +10305,7 @@
      {
       "id": "v9-2-60-v",
       "type": "vocabulary",
-      "stem": "‘모의시험’의 뜻은 무엇입니까?",
+      "stem": "실제 시험에 앞서 모의시험을 치렀다. Trong câu này, “모의시험” nghĩa là gì?",
       "choices": [
        "phần nghe",
        "phần đọc",
@@ -10313,12 +10313,12 @@
        "thi thử"
       ],
       "answer": 3,
-      "explain": "모의시험 = thi thử. Đáp án này lấy từ từ vựng của ngày học; ôn phát âm và ngữ cảnh."
+      "explain": "“모의시험” nghĩa là thi thử. Câu trên có nghĩa là “Tôi đã thi thử trước kỳ thi thật.” Ba lựa chọn còn lại chỉ từng phần của bài thi."
      },
      {
       "id": "v9-2-60-g",
       "type": "grammar",
-      "stem": "Ngữ pháp “-에 관해/관하여” có chức năng chính nào?",
+      "stem": "수업에서 모의시험의 결과에 관해 논의했다. Trong câu này, “-에 관해/관하여” diễn đạt ý gì?",
       "choices": [
        "về, liên quan đến",
        "để, nhằm",
@@ -10326,7 +10326,7 @@
        "trong khi, trái lại"
       ],
       "answer": 0,
-      "explain": "-에 관해/관하여: về, liên quan đến. Ví dụ: 환경 문제에 관해 논의했다. (Đã thảo luận về vấn đề môi trường.)."
+      "explain": "“-에 관해/관하여” mang nghĩa “về, liên quan đến”. Dịch câu trên là “Trong giờ học, chúng tôi đã thảo luận về kết quả thi thử.”"
      }
     ],
     "goal": "Nắm vững thi thử bộ đề hoàn chỉnh · topik ii; nhận diện bẫy và giải thích lựa chọn.",
