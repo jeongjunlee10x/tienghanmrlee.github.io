@@ -72,7 +72,7 @@ export function setup({db,list,active,lock}){
    if(typeof work.audio==='string'&&/^UklGR[A-Za-z0-9+/=]+$/.test(work.audio)){const audio=document.createElement('audio');audio.controls=true;audio.src='data:audio/wav;base64,'+work.audio;audio.style.maxWidth='100%';content.append(audio)}
    if(!Object.keys(work).length)addText('Bài gốc','Đã hết thời gian lưu bài hoặc chưa có dữ liệu.');
    addText('AI',Number.isFinite(result.score)?result.score+'/'+result.max:'Chưa có điểm tự động');
-   addText('Tiêu chí',(result.criteria||[]).map(c=>c.name+' '+c.score+'/'+c.max).join('\n'));addText('Nhận xét AI',result.feedback);
+   addText('Tiêu chí',(result.criteria||[]).map(c=>c.name+' '+c.score+'/'+c.max).join('\n'));addText('Bản nhận dạng AI (cần đối chiếu âm thanh)',result.transcript);addText('Nhận xét AI',result.feedback);
    if(prior)addText('Duyệt gần nhất',prior.score+' điểm · '+prior.feedback);
    if(data.status==='grading')return;
    const max=({'51':10,'52':10,'53':30,'54':50})[data.kind]||100;

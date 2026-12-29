@@ -1,6 +1,6 @@
 
 import assert from 'node:assert/strict';
-import {parseGrade,parseTutor,buildGrade,validateTutor,rubric,tutorMessages} from '../functions/_grading/engine.js';
+import {parseGrade,parseTutor,buildGrade,validateTutor,rubric,tutorMessages,gradeVoice} from '../functions/_grading/engine.js';
 import {onRequestPost as grade,onRequestGet as status} from '../functions/api/grade-work.js';
 import {onRequestPost as tutor} from '../functions/api/ai-learn.js';
 import {readFileSync} from 'node:fs';
@@ -39,6 +39,12 @@ try {
  globalThis.fetch=async()=>Response.json({ok:true,kind:'speech',work:{audio:'x'}});
  const voice=await (await grade({request:req(url,{id,ticket:id}),env:{AI:ai}})).json();
  assert.equal(voice.valid,false);assert.equal(voice.score,undefined);assert.equal(charges,1);
+ const samples=new Uint8Array(16044);samples.set([82,73,70,70]);for(let i=44;i<samples.length;i+=2){samples[i]=255;samples[i+1]=3}
+ const fakeAudio=btoa(String.fromCharCode(...samples));
+ const heard=await gradeVoice({AI:{run:async m=>m.includes('whisper')?{text:'학교에 갑니다.',segments:[{avg_logprob:-.2,no_speech_prob:.1}]}:{response:JSON.stringify({readable:true,uncertain:false,scores:[30,10,30],feedback:'Mock feedback'})}}},'interview',{prompt:'학교에 왜 갑니까?',audio:fakeAudio},2);
+ assert.equal(heard.score,70);assert.equal(heard.valid,false);assert.equal(heard.transcript,'학교에 갑니다.');assert.match(heard.rubric,/không phải điểm phát âm/);
+ const unsure=await gradeVoice({AI:{run:async()=>({text:'학교에 갑니다.',segments:[{avg_logprob:-2}]})}},'speech',{prompt:'한국어',audio:fakeAudio},2);
+ assert.equal(unsure.score,undefined);
  assert.equal((await status({env:{}})).status,200);
  const h={Origin:'https://example.test',Authorization:'Bearer aaaa.bbbb.cccc'};
  assert.equal((await tutor({request:req(learn,p),env:{AI:ai}})).status,403);

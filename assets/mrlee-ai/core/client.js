@@ -21,7 +21,7 @@ export function resultText(row){
  const r=row.result||{},t=row.teacher?.at(-1);
  const state=({grading:'Đang chấm',review:'Chờ giáo viên kiểm tra',graded:'Điểm luyện tập',approved:'Giáo viên đã duyệt'})[row.status]||'Chưa có kết quả';
  const score=t?.score??r.score,max=r.max??({'51':10,'52':10,'53':30,'54':50}[row.kind]||100);
- return [state,Number.isFinite(score)?score+'/'+max:'Chưa có điểm',r.rubric||(['listen','read'].includes(row.kind)?'Điểm luyện tập: 2 điểm/câu đúng, không quy đổi chính thức TOPIK.':''),...((r.criteria||[]).map(c=>c.name+': '+c.score+'/'+c.max)),r.feedback,t?.feedback?'Giáo viên: '+t.feedback:''].filter(Boolean).join('\n');
+ return [state,Number.isFinite(score)?(row.status==='review'?'Ước tính: ':'')+score+'/'+max:'Chưa có điểm',r.rubric||(['listen','read'].includes(row.kind)?'Điểm luyện tập: 2 điểm/câu đúng, không quy đổi chính thức TOPIK.':''),...((r.criteria||[]).map(c=>c.name+': '+c.score+'/'+c.max)),r.transcript?'Bản nhận dạng: '+r.transcript:'',r.feedback,t?.feedback?'Giáo viên: '+t.feedback:''].filter(Boolean).join('\n');
 }
 export async function jpeg(file){
  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>12000000)throw Error('Chọn ảnh JPG, PNG hoặc WebP dưới 12 MB.');

@@ -79,11 +79,12 @@ Deno.serve(async req=>{
    if(!uuid(p.id)||!uuid(p.ticket))return reply(400,{});
    const {data}=await table().update({ticket:null}).eq('id',p.id).eq('ticket',p.ticket).eq('status','grading').gt('created_at',new Date(Date.now()-90000).toISOString()).select('id,kind,work,owner_uid').maybeSingle();
    if(!data)return reply(403,{});
-   if(!['speech','interview'].includes(data.kind)){
+   const units=['speech','interview'].includes(data.kind)?2:1;
+   for(let i=0;i<units;i++){
     const q=await db().rpc('mrlee_ai_reserve',{uid:data.owner_uid});
     if(q.error||q.data!==true)return reply(429,{});
    }
-   return reply(200,{ok:true,kind:data.kind,work:data.work})
+   return reply(200,{ok:true,kind:data.kind,work:data.work,units})
   }
   const {uid}=await verifiedFirebaseUid(req);
   if(p.action==='reserve'){
