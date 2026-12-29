@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import {chromium} from 'playwright';
 
 fs.mkdirSync('artifacts/lesson-fonts',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
 const checks=[
  {cap:1,bai:1,name:'so-cap-1'},
  {cap:2,bai:1,name:'so-cap-2'},
@@ -120,13 +120,10 @@ try{
     assert(await next.isDisabled(),'Unseen word must be locked');
     const face=deck.locator('.leeFace');
     if(c.cap===1 && size==='mobile'){
-     const toggle=deck.locator('.leeMotion');
+     assert.equal(await deck.locator('.leeMotion').count(),0);
      await page.emulateMedia({reducedMotion:'reduce'});
-     await toggle.click();
-     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
      assert.equal(await face.locator('.studyTurn').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
-     await toggle.click();
-     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+     await page.emulateMedia({reducedMotion:'no-preference'});
     }
     const height=(await face.boundingBox()).height;
     await face.click();
