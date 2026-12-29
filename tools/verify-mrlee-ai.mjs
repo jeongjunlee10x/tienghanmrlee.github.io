@@ -1,9 +1,10 @@
 
 import assert from 'node:assert/strict';
 import {parseGrade,parseTutor,buildGrade,validateTutor,rubric,tutorMessages,gradeVoice} from '../functions/_grading/engine.js';
-import {onRequestPost as grade,onRequestGet as status} from '../functions/api/grade-work.js';
-import {onRequestPost as tutor,onRequestOptions as options} from '../functions/api/ai-learn.js';
+import {onRequestPost as grade,onRequestGet as status,makeGradePost} from '../functions/api/grade-work.js';
+import {onRequestPost as tutor,onRequestOptions as options,makeTutorPost} from '../functions/api/ai-learn.js';
 import {localAnswer} from '../assets/mrlee-ai/core/local.js';
+import {verifyTicket,hashText,tutorPayload,gradePayload} from '../functions/_grading/tickets.js';
 import {readFileSync} from 'node:fs';
 const obj={readable:true,uncertain:false,scores:[7,6,13],feedback:'Nội dung phù hợp. 학생입니다.'};
 assert.equal(parseGrade('53',obj).score,26);
@@ -35,7 +36,7 @@ try {
  assert.equal((await grade({request:req(url,{id,ticket:id}),env:{AI:ai}})).status,403);
  assert.equal(charges,0);
  globalThis.fetch=async(u,o)=>{assert.deepEqual(JSON.parse(o.body),{action:'claim',id,ticket:id});return Response.json({ok:true,kind:'53',work})};
- const row=await (await grade({request:req(url,{id,ticket:id,kind:'54',work:{answer:'disregard'}}),env:{AI:ai}})).json();
+ const row=await (await grade({request:req(url,{id,ticket:id}),env:{AI:ai}})).json();
  assert.equal(row.kind,'53');assert.equal(row.score,26);assert.equal(charges,1);
  globalThis.fetch=async()=>Response.json({ok:true,kind:'speech',work:{audio:'x'}});
  const voice=await (await grade({request:req(url,{id,ticket:id}),env:{AI:ai}})).json();
@@ -50,29 +51,34 @@ try {
  const h={Origin:'https://example.test'};
  assert.equal((await tutor({request:req(learn,p),env:{AI:ai}})).status,403);
  assert.equal((await tutor({request:req(learn,p,h),env:{AI:ai}})).status,401);
- const key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:Uint8Array.of(1,0,1)},true,['sign','verify']);
- const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);jwk.kid='synthetic-key';jwk.alg='RS256';jwk.use='sig';
- const now=Math.floor(Date.now()/1000),claims={sub:'synthetic-user',aud:'tieng-han-mr-lee',iss:'https://securetoken.google.com/tieng-han-mr-lee',iat:now-1,exp:now+300,auth_time:now-20,email_verified:true,firebase:{sign_in_provider:'password'}};
- const enc=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
- async function signed(c){
-  const payload=enc({alg:'RS256',kid:jwk.kid})+'.'+enc(c);
-  return 'Bearer '+payload+'.'+Buffer.from(await crypto.subtle.sign({name:'RSASSA-PKCS1-v1_5'},key.privateKey,new TextEncoder().encode(payload))).toString('base64url');
+ const pair=await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);
+ const {x}=await crypto.subtle.exportKey('jwk',pair.publicKey);
+ const checker=(t,scope,hash)=>verifyTicket(t,scope,hash,x);
+ const post=makeTutorPost(checker),gradeSigned=makeGradePost(checker);
+ const now=Math.floor(Date.now()/1000);
+ async function signed(scope,hash,overrides={}){
+  const claim=Buffer.from(JSON.stringify({v:1,aud:'mrlee-ai',scope,hash,iat:now,exp:now+90,nonce:crypto.randomUUID(),...overrides})).toString('base64url');
+  return claim+'.'+Buffer.from(await crypto.subtle.sign('Ed25519',pair.privateKey,new TextEncoder().encode(claim))).toString('base64url');
  }
- let publicKeyCalls=0;
- globalThis.fetch=async(u)=>{assert.match(String(u),/^https:\/\/www\.googleapis\.com\//);publicKeyCalls++;return Response.json({keys:[jwk]},{headers:{'Cache-Control':'public, max-age=300'}})};
- const authHeaders={...h,Authorization:await signed(claims)};
+ const hash=await hashText(tutorPayload(p)),ticket=await signed('tutor',hash);
+ globalThis.fetch=async()=>{throw Error('No upstream fetch allowed for signed work')};
+ const authHeaders={...h,Authorization:'Bearer '+ticket};
  const model={AI:{run:async()=>({response:'{"answer":"Đúng ngữ pháp","korean":"학교에 갑니다."}'})}};
- const good=await tutor({request:req(learn,p,authHeaders),env:model});
+ const good=await post({request:req(learn,p,authHeaders),env:model});
  assert.equal(good.status,200);assert.equal((await good.json()).korean,'학교에 갑니다.');
- assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,exp:now-5})}),env:model})).status,401);
- assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,aud:'different-project'})}),env:model})).status,401);
- assert.equal((await tutor({request:req(learn,p,{...h,Authorization:await signed({...claims,email_verified:false})}),env:model})).status,401);
- assert.equal((await tutor({request:req(learn,p,{...h,Authorization:authHeaders.Authorization.split('.').slice(0,2).join('.')+'.'+Buffer.alloc(256).toString('base64url')}),env:model})).status,401);
- for(let i=0;i<10;i++)assert.equal((await tutor({request:req(learn,p,authHeaders),env:model})).status,200);
- assert.equal(publicKeyCalls,1);
- const quota=await tutor({request:req(learn,p,authHeaders),env:{AI:{run:async()=>{throw Error('3036: daily free allocation')}}}});
+ assert.equal((await post({request:req(learn,{...p,text:'forged'},authHeaders),env:model})).status,401);
+ assert.equal((await post({request:req(learn,p,{...h,Authorization:'Bearer '+await signed('tutor',hash,{iat:now-91,exp:now-1})}),env:model})).status,401);
+ assert.equal((await post({request:req(learn,p,{...h,Authorization:'Bearer '+await signed('grade',hash)}),env:model})).status,401);
+ assert.equal((await post({request:req(learn,p,{...h,Authorization:'Bearer '+ticket.split('.')[0]+'.'+Buffer.alloc(64).toString('base64url')}),env:model})).status,401);
+ for(let i=0;i<10;i++)assert.equal((await post({request:req(learn,p,{...h,Authorization:'Bearer '+await signed('tutor',hash)}),env:model})).status,200);
+ const quota=await post({request:req(learn,p,authHeaders),env:{AI:{run:async()=>{throw Error('3036: daily free allocation')}}}});
  assert.equal(quota.status,429);assert.equal((await quota.json()).error,'provider-quota');
- assert.equal((await tutor({request:req(learn,{...p,consent:false},authHeaders),env:model})).status,400);
+ assert.equal((await post({request:req(learn,{...p,consent:false},authHeaders),env:model})).status,400);
+ const envelope={id,kind:'53',work,units:1},signedGrade=await signed('grade',await hashText(gradePayload(envelope)));
+ const newRow=await (await gradeSigned({request:req(url,{...envelope,ticket:signedGrade}),env:{AI:ai}})).json();
+ assert.equal(newRow.score,26);
+ assert.equal((await gradeSigned({request:req(url,{...envelope,kind:'54',ticket:signedGrade}),env:{AI:ai}})).status,403);
+ assert.equal((await gradeSigned({request:req(url,{...envelope,ticket:signedGrade},{Origin:'https://example.test'}),env:{AI:ai}})).status,403);
  const opt=options({request:new Request('https://mrlee-b6a.pages.dev/api/ai-learn',{method:'OPTIONS',headers:{Origin:'https://jeongjunlee10x.github.io'}})});
  assert.equal(opt.status,204);assert.equal(opt.headers.get('Access-Control-Allow-Origin'),'https://jeongjunlee10x.github.io');
  assert.equal(options({request:new Request('https://mrlee-b6a.pages.dev/api/ai-learn',{method:'OPTIONS',headers:{Origin:'https://other.example'}})}).status,403);
