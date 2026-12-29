@@ -23,7 +23,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
   await page.route('https://pkxqsboyotlyoizzxizb.supabase.co/functions/v1/mrlee-grade',async route=>{
    const body=JSON.parse(route.request().postData()||'{}');let value;
    if(body.action==='submit'){submits++;assert.equal(body.consent,true);value={id:'test',title:'Synthetic',kind:body.kind,status:'graded',result:{score:5,max:10,feedback:'Mock grade'}};}
-   else if(body.action==='history')value={rows:[]};else value={ok:true};
+   else if(body.action==='tutor-ticket'){assert.match(body.hash,/^[0-9a-f]{64}$/);value={ticket:'mock-signed-ticket'};}else if(body.action==='history')value={rows:[]};else value={ok:true};
    await route.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST,OPTIONS'},body:JSON.stringify(value)})
   });
   await page.route(url=>url.origin!==web&&!url.hostname.endsWith('gstatic.com')&&!url.hostname.endsWith('supabase.co'),r=>r.abort());

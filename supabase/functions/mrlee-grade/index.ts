@@ -32,6 +32,31 @@ function db(){
    throw httpError("Hệ thống điểm chưa được cấu hình.",503);
  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 }
+// The private seed remains inside encrypted Vault. Only the existing server
+// service role can read it. Cloudflare receives the public key, never a secret.
+const utf8=new TextEncoder();
+const b64url=(b:Uint8Array)=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let signerPromise:Promise<{key:CryptoKey,x:string}>|undefined;
+async function signer(){
+ if(!signerPromise)signerPromise=(async()=>{
+  const {data,error}=await db().rpc('mrlee_ai_ticket_seed');
+  if(error||typeof data!=='string'||!/^[0-9a-f]{64}$/.test(data))throw httpError('AI signing unavailable',503);
+  const bytes=(s:string)=>Uint8Array.from(s.match(/../g)!.map(x=>parseInt(x,16)));
+  const key=await crypto.subtle.importKey('pkcs8',bytes('302e020100300506032b657004220420'+data),{name:'Ed25519'},true,['sign']);
+  const {x}=await crypto.subtle.exportKey('jwk',key);
+  if(!x||!/^[A-Za-z0-9_-]{43}$/.test(x))throw httpError('AI signing unavailable',503);
+  return {key,x};
+ })();
+ try{return await signerPromise}catch(e){signerPromise=undefined;throw e}
+}
+async function digest(message:string){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',utf8.encode(message))),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function signTicket(scope:'tutor'|'grade',hash:string){
+ const {key}=await signer(),iat=Math.floor(Date.now()/1000);
+ const claim=b64url(utf8.encode(JSON.stringify({v:1,aud:'mrlee-ai',scope,hash,iat,exp:iat+90,nonce:crypto.randomUUID()})));
+ return claim+'.'+b64url(new Uint8Array(await crypto.subtle.sign('Ed25519',key,utf8.encode(claim))));
+}
 async function verifiedFirebaseUid(req:Request) {
  const authorization=req.headers.get("Authorization")||"";
  if(!authorization.startsWith("Bearer "))throw httpError("Vui lòng đăng nhập học viên.",401);
@@ -67,6 +92,9 @@ const fields='id,created_at,kind,title,status,result,teacher';
 Deno.serve(async req=>{
  const reply=(s:number,v:unknown)=>response(req,s,v);
  if(req.method==='OPTIONS')return reply(200,{});
+ if(req.method==='GET'&&new URL(req.url).searchParams.get('public-key')==='1'){
+  try{return reply(200,{algorithm:'Ed25519',publicKey:(await signer()).x})}catch{return reply(503,{error:'signer-unavailable'})}
+ }
  if(req.method!=='POST')return reply(405,{});
  const origin=req.headers.get('Origin');
  if(origin&&!allowedOrigins.has(origin))return reply(403,{});
@@ -87,6 +115,10 @@ Deno.serve(async req=>{
    return reply(200,{ok:true,kind:data.kind,work:data.work,units})
   }
   const {uid}=await verifiedFirebaseUid(req);
+  if(p.action==='tutor-ticket'){
+   if(typeof p.hash!=='string'||!/^[0-9a-f]{64}$/.test(p.hash))return reply(400,{});
+   return reply(200,{ticket:await signTicket('tutor',p.hash)});
+  }
   if(p.action==='reserve'){
    const q=await db().rpc('mrlee_ai_reserve',{uid});
    return reply(q.error?503:q.data===true?200:429,{ok:q.data===true});
@@ -123,18 +155,30 @@ Deno.serve(async req=>{
    title=kind==='essay'?'Bài viết':kind==='speech'?'Luyện nói':kind==='interview'?'Phỏng vấn':'TOPIK II · '+(keys[exam]?'Kỳ '+exam+' · ':'')+'Câu '+kind;
    work={prompt,answer,images,paper,audio};
   }
-  const ticket=quiz?null:crypto.randomUUID();
+  const ticket=null;
   const {data:row,error}=await table().insert({owner_uid:uid,ref,kind,title,work,result,ticket,status:quiz?'graded':'grading'}).select(fields).single();
   if(error)return reply(error.message.includes('quota')?429:503,{});
   if(quiz)return reply(200,clean(row));
   try{
-   const r=await fetch('https://mrlee-b6a.pages.dev/api/grade-work',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,ticket}),signal:AbortSignal.timeout(108000)});
-   if(r.ok){const v=await r.json();if(v.version==='lee-1'&&v.kind===kind&&typeof v.feedback==='string')result=v}
-   else if(r.status===429)result={version:'lee-1',kind,valid:false,feedback:'Đã hết hạn mức AI hôm nay. Bài đã lưu để giáo viên xem.'};
+   const units=['speech','interview'].includes(kind)?2:1;
+   let reserved=true;
+   for(let i=0;i<units;i++){
+    const q=await db().rpc('mrlee_ai_reserve',{uid});
+    if(q.error||q.data!==true){reserved=false;break}
+   }
+   if(!reserved)result={version:'lee-1',kind,valid:false,feedback:'Đã hết hạn mức AI hoặc tạm không thể giữ lượt. Bài đã lưu để giáo viên xem.'};
+   else{
+    const payload={id:row.id,kind,work,units};
+    const capability=await signTicket('grade',await digest(JSON.stringify(payload)));
+    const r=await fetch('https://mrlee-b6a.pages.dev/api/grade-work',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,ticket:capability}),signal:AbortSignal.timeout(108000)});
+    if(r.ok){const v=await r.json();if(v.version==='lee-1'&&v.kind===kind&&typeof v.feedback==='string')result=v}
+    else if(r.status===429)result={version:'lee-1',kind,valid:false,feedback:'Đã hết hạn mức AI hôm nay. Bài đã lưu để giáo viên xem.'};
+   }
   }catch{}
   if(!result)result={version:'lee-1',kind,valid:false,feedback:'Chưa nhận được kết quả AI. Bài đã lưu chờ giáo viên xem.'};
   const status=result?.valid===true?'graded':'review';
   const {data}=await table().update({result,status,ticket:null}).eq('status','grading').eq('id',row.id).select(fields).single();
   return reply(200,clean(data||row));
- }catch(e:any){return reply(e?.status===401?401:400,{})}
+ }catch(e:any){return reply([401,503].includes(e?.status)?e.status:400,{})}
 });
+

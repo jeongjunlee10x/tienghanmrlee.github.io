@@ -9,13 +9,22 @@ export const site=p=>p==='api/ai-learn'&&base.origin==='https://jeongjunlee10x.g
 export function observeAuth(fn){return onAuthStateChanged(auth,fn);}
 export async function call(url,body){
  const u=auth.currentUser;if(!u?.emailVerified)throw Error('Vui lòng đăng nhập bằng tài khoản đã xác minh.');
- const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+await u.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(135000),cache:'no-store'});
+ let credential=await u.getIdToken();
+ if(new URL(url).pathname.endsWith('/api/ai-learn')){
+  const canonical=JSON.stringify([body.mode,body.level,body.text,body.consent]);
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical))),x=>x.toString(16).padStart(2,'0')).join('');
+  const issued=await call(edge,{action:'tutor-ticket',hash});
+  if(auth.currentUser?.uid!==u.uid||typeof issued.ticket!=='string')throw Error('Không tạo được phiên AI hợp lệ.');
+  credential=issued.ticket;
+ }
+ const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(135000),cache:'no-store'});
  if(!r.ok){
   const detail=await r.json().catch(()=>({}));
   const specific={
    'provider-quota':'AI trực tuyến đã hết tài nguyên miễn phí hôm nay. Bạn vẫn có thể dùng Tra cứu miễn phí.',
    'provider-busy':'Mô hình AI đang bận. Hãy thử lại sau hoặc tra cứu miễn phí.',
    'auth-service':'Máy chủ chưa xác minh được kết nối Firebase. Hãy thử lại sau.',
+   'auth-ticket':'Phiên AI không hợp lệ hoặc đã hết hạn. Hãy gửi lại câu hỏi.',
    'model-unavailable':'Mô hình AI chưa trả lời được. Hãy thử lại hoặc dùng Tra cứu miễn phí.',
    'invalid-output':'AI trả kết quả không đúng định dạng. Hãy thử câu hỏi ngắn hơn.',
    'offline':'Cloudflare chưa kết nối mô hình AI. Tra cứu miễn phí vẫn hoạt động.'
