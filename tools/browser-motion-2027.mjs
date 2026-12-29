@@ -81,6 +81,32 @@ try {
  // Simulated services only. Use the actual controls of the built exam room.
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.setViewportSize({width:1366,height:800});
+ await go('bang-diem-tuan-v12.html');
+ await page.waitForFunction(()=>typeof window.fixtureAccept==='function');
+ const rank=place=>page.evaluate(place=>{
+   const rows=Array.from({length:6},(_,i)=>({rank:i+1,name:'Demo '+i,me:i+1===place,points:10-i,lessons:1}));
+   window.fixtureAccept({week:'W',rows,me:{rank:place,points:1,tasks:[]}});
+ },place);
+ await rank(6);await rank(4);
+ assert.ok(await l('#mrleeQuest .row.me[data-place="4"]').evaluate(el=>
+   el.getAnimations().some(a=>a.effect.getTiming().duration===1000)));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await rank(5);
+ assert.equal(await l('#mrleeQuest .row.me').evaluate(el=>el.getAnimations().length),0);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const supportsWave=await page.evaluate(async()=>{
+   const a=document.createElement('audio');
+   a.id='testListening';a.controls=true;
+   a.src='MRLEE_PRO_AUDIO/topik/TOPIK_I/HOI_THOAI/T-1-listening-5.mp3';
+   document.body.prepend(a);
+   await a.play();
+   return !!a.captureStream&&!!window.AudioContext&&!document.documentElement.dataset.motionLite;
+ });
+ await l('#testListening.ml-playing').waitFor();
+ if(supportsWave)await l('.ml-wave').waitFor();
+ await l('#testListening').evaluate(a=>a.pause());
+ await l('.ml-wave').waitFor({state:'detached'});
+ console.log('Weekly rank, playback and cleanup passed. Waveform supported:',supportsWave);
  await go('topik-phong-luyen-v10.html');
  await l('#v10-start-exam:enabled').click();
  await l('#v10-room .v10-choice').first().click();

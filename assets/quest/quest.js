@@ -51,6 +51,9 @@ function showNext(){
 }
 document.addEventListener('visibilitychange',showNext);
 function accept(data){
+ const oldRow=$('.row.me[data-place]');
+ const oldY=oldRow?.getBoundingClientRect().top;
+ const sameWeek=state.week===data.week;
  const prev=state.me;state=data;lastDay=data.today;loading=false;error='';
  const m=data.me;
  if(m){
@@ -81,7 +84,16 @@ function accept(data){
    }else notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
  }
  }
- if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]'))render()
+ if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]')){
+   render();
+   const row=$('.row.me[data-place]');
+   if(sameWeek&&oldRow&&row&&row.dataset.place!==oldRow.dataset.place&&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const dy=oldY-row.getBoundingClientRect().top;
+     if(dy)row.animate?.([{translate:'0 '+Math.max(-160,Math.min(160,dy))+'px'},{translate:'0 0'}],
+       {duration:1000,easing:'cubic-bezier(.22,.75,.3,1)'});
+   }
+ }
 }
 async function api(action,p={}){
  const who=user,token=who?await who.getIdToken():'';if(who!==user)return;

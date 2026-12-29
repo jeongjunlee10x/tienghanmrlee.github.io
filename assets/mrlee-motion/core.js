@@ -244,9 +244,71 @@
     document.addEventListener('click',suppress,true);
     setTimeout(()=>document.removeEventListener('click',suppress,true),350);
   },true);
+  // Analyse a copy only. Never route playback through Web Audio or change the source.
+  const meters=new Map();
+  function meter(audio){
+    if(light||reduce.matches||document.hidden||!audio.controls||!audio.captureStream||
+       !window.AudioContext||!audio.offsetWidth||meters.has(audio))return;
+    let stream,ctx,frame,canvas;
+    function stop(){
+      meters.delete(audio);
+      cancelAnimationFrame(frame);
+      canvas?.remove();
+      stream?.getTracks().forEach(t=>t.stop());
+      ctx?.close().catch(()=>{});
+    }
+    try{
+      stream=audio.captureStream();
+      if(!stream.getAudioTracks().length)return stop();
+      ctx=new AudioContext();
+      const analyser=ctx.createAnalyser();
+      analyser.fftSize=512;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const samples=new Uint8Array(analyser.fftSize);
+      canvas=document.createElement('canvas');
+      canvas.className='ml-wave';
+      canvas.setAttribute('aria-hidden','true');
+      canvas.width=256;canvas.height=24;
+      const pen=canvas.getContext('2d');
+      if(!pen)return stop();
+      document.body.append(canvas);
+      meters.set(audio,stop);
+      let last=-100;
+      function draw(now){
+        if(audio.paused||!audio.isConnected||reduce.matches||document.hidden||ctx.state!=='running')return stop();
+        frame=requestAnimationFrame(draw);
+        if(now-last<50)return;
+        last=now;
+        const rect=audio.getBoundingClientRect();
+        canvas.hidden=!rect.width||!rect.height||rect.bottom<0||rect.top>innerHeight;
+        if(canvas.hidden)return;
+        canvas.style.width=Math.min(rect.width,256)+'px';
+        canvas.style.transform='translate3d('+rect.left+'px,'+Math.max(0,rect.top-12)+'px,0)';
+        analyser.getByteTimeDomainData(samples);
+        pen.clearRect(0,0,256,24);
+        pen.fillStyle='#139c88';
+        for(let i=0;i<64;i++){
+          let peak=0;
+          for(let j=i*8;j<i*8+8;j++)peak=Math.max(peak,Math.abs(samples[j]-128));
+          const h=Math.min(12,1+peak*.22);
+          pen.fillRect(i*4,12-h,3,h*2);
+        }
+      }
+      ctx.resume().then(()=>{if(meters.get(audio)===stop)draw(performance.now())},stop);
+    }catch{stop()}
+  }
+  function stopMeters(){for(const stop of meters.values())stop()}
+  window.addEventListener('pagehide',stopMeters);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopMeters();
+    else document.querySelectorAll('audio[controls]').forEach(a=>{if(!a.paused)meter(a)});
+  });
   for(const name of ['playing','pause','ended','error','waiting','emptied']){
     document.addEventListener(name,e=>{
-      if(e.target instanceof HTMLAudioElement)e.target.classList.toggle('ml-playing',name==='playing');
+      if(!(e.target instanceof HTMLAudioElement))return;
+      e.target.classList.toggle('ml-playing',name==='playing');
+      if(name==='playing')meter(e.target);
+      else meters.get(e.target)?.();
     },true);
   }
   document.addEventListener('click',e=>{
