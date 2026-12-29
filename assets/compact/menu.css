@@ -5,9 +5,8 @@ html[data-lee-menu=active] body>:is(main,.site-header,.site-footer,#mrlee-auth2-
 html body #leeTasks{width:min(760px,96vw);max-height:92dvh;overflow:auto;background:#f1f7f6;color:#154036;border:none;padding:12px;border-radius:16px;margin:auto}
 #leeTasks::backdrop{background:#08262099}
 html body #leeTasks>button{display:block;margin:0 0 8px auto;padding:10px 16px;background:#116154;color:white;border:0;border-radius:10px;cursor:pointer}
-html body :is(#mr4-page-banner,.mr27-subphoto,.mr27-hero-media,.nav-art,.nav-lesson-art,.mr27-tile-arrow,.mr27-index,.mr27-photo-label,.mr27-media-note){display:none!important}
+html body :is(.nav-art,.nav-lesson-art,.mr27-tile-arrow,.mr27-index){display:none!important}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr27-shortcuts,.mr27-actions,.mr-new-grid,.mr27-links,.mr27-quick) :is(a,button) :is(img,picture,svg,.cover,.media,.thumb){display:none!important}
-html body :is(nav,.site-header) :is(a,button):has(img):has(span:not(:empty)) img{display:none!important}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))!important;gap:9px!important}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid)>:is(a,button):not([hidden]){display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:46px!important;height:auto!important;aspect-ratio:auto!important;padding:10px!important;gap:4px!important;border-radius:10px!important;background-image:none!important;box-shadow:none!important;text-align:center}
 html body :is(.mr27-grid,.mr27-cards,.destination-grid,#lessonGrid,#topics,.mr-new-grid)>:is(a,button) :is(h2,h3,strong){font-size:16px!important;line-height:1.35!important;margin:0!important}
@@ -18,3 +17,11 @@ html body :is(#lessonGrid,#topics,.destination-grid)>:is(a,button)[data-lee-skip
 .leePager button{cursor:pointer;border-radius:10px;background:#075f51;color:white;border:none;padding:10px 16px}
 .leePager button:disabled{opacity:.45}
 @media(max-width:540px){html body :is(#lessonGrid,#topics,.mr-new-grid,.destination-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Keep the native Fresh/Future cover and site header. Only replace the links below it. */
+html body #mrleeNewHome[data-inline-menu] .mr27-wrap>lee-menu{
+ display:block!important;width:100%;grid-column:1/-1;margin:clamp(16px,2vw,26px) 0;
+}
+html body #mrleeNewHome[data-inline-menu] .mr27-wrap>:is(.mr27-section-title,.mr27-grid,.studio-paths,.mr4-advantages){
+ display:none!important;
+}

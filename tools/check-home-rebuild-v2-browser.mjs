@@ -113,9 +113,15 @@ for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844
  const menu=page.locator('lee-menu');
  await menu.locator('section a').first().waitFor({timeout:5000});
  assert.equal(await menu.locator('section img').count(),0);
- const box=await menu.locator('main').evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth]);
+ const box=await menu.locator('.menuBody').evaluate(el=>[el.scrollHeight-el.clientHeight,el.scrollWidth-el.clientWidth]);
  assert.ok(Math.max(...box)<=2,file+' '+width+' menu overflow '+JSON.stringify(box));
  if(home){
+  const art=page.locator('#mrleeNewHome .mr27-hero-media img').first();
+  await art.waitFor({state:'visible'});
+  assert.ok(await art.evaluate(el=>el.complete && el.naturalWidth>0));
+  assert.ok((await art.getAttribute('src')).includes(file==='future.html'?'01-trang-chu-future':'01-trang-chu-fresh'));
+  assert.equal(await page.locator('#mrleeNewHome .mr27-grid:visible').count(),0);
+  assert.ok((await menu.boundingBox()).y >= (await art.boundingBox()).y);
   assert.equal(await menu.locator('section a').first().getAttribute('href'),'hoc-tieng-han.html');
   await menu.getByText('Học nhanh',{exact:true}).click();
   await menu.locator('section a[href="bang-chu-cai.html"]').waitFor();
