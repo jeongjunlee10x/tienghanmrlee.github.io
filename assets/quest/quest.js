@@ -17,30 +17,63 @@ let state={rows:[]},user,active=board?4:1,open=false,filter='',only=false,pg=0,l
 const localDay=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
 const tabs=['🔥 Điểm danh','🎯 Hôm nay','🏆 Tuần','🎖 Thành tựu','Xếp hạng','Lịch sử'];
 const get=k=>{try{return localStorage.getItem('mrquest.'+k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem('mrquest.'+k,v)}catch{}};
+const notices=[];
+let showing=false;
 function notify(message,kind,points){
+ notices.push({message,kind,points});
+ showNext()
+}
+function showNext(){
+ if(showing||!notices.length||document.hidden)return;
+ showing=true;
+ const {message,kind,points}=notices.shift();
  const panel=$('#messages'),el=document.createElement('div');
  el.className='toast';el.textContent=message;panel.replaceChildren(el);
  const motion=get('motion')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(kind){
  el.classList.add('celebrate');
- el.innerHTML='<div id="prize"><span class="icon">'+(kind==='cup'?'🏆':kind==='gift'?'🎁':'🏅')+'</span></div><strong>+'+points+' điểm</strong>'+esc(message)+'<p><small>Chạm để đóng</small></p>';
+ el.dataset.kind=kind;
+ el.setAttribute('role','button');el.tabIndex=0;
+ el.onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();el.click()}};
+ if(motion)el.classList.add('moving');
+ el.innerHTML='<div id="prize"><span class="icon">'+(kind==='cup'?'🏆':kind==='gift'?'🎁':'🏅')+'</span></div><strong>'+(points==null?'Xem thử 3D':points?'+'+points+' điểm':'Thành tựu mới')+'</strong>'+esc(message)+'<p><small>Chạm để đóng</small></p>';
  if(motion){
- import('./prize.js').then(m=>m.prize(el.querySelector('#prize'),kind)).catch(()=>{});
+ import('./prize.js').then(m=>{if(el.isConnected)m.prize(el.querySelector('#prize'),kind)}).catch(()=>{});
  for(let i=0;i<24;i++){let piece=document.createElement('i');piece.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffc342','#82ffe3','#ff8da1'][i%3]+';animation-delay:'+Math.random()+'s';el.append(piece)}
  }
  if(get('sound')==='on')try{const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(600,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1200,ctx.currentTime+.13);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.05,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);o.start();o.stop(ctx.currentTime+.26);o.onended=()=>ctx.close()}catch{}
- if(get('buzz')==='on')navigator.vibrate?.(40);
+ if(get('buzz')==='on')try{navigator.vibrate?.(40)}catch{}
  }else if(motion)el.animate([{bottom:'4px'},{bottom:'28px'}],{duration:360});
- el.onclick=()=>el.remove();clearTimeout(timer);timer=setTimeout(()=>el.remove(),3000)
+ if(el.showPopover){el.popover='manual';try{el.showPopover()}catch{el.removeAttribute('popover')}}
+ el.onclick=()=>{if(!el.isConnected)return;clearTimeout(timer);el.remove();showing=false;showNext()};
+ timer=setTimeout(()=>el.click(),kind?3500:1900)
 }
+document.addEventListener('visibilitychange',showNext);
 function accept(data){
  const prev=state.me;state=data;lastDay=data.today;loading=false;error='';
- const m=data.me,n=m?.new||[],points=n.reduce((v,r)=>v+r.points,0);
- if(n.length){
- const goal=m.points>=101&&m.previous<101,top=m.rank<=3&&prev?.rank>3;
- const title=goal?'Chạm mốc 101 điểm!':top?'Bạn đã vào TOP 3!':n.some(x=>x.type==='quest')?'Hoàn thành nhiệm vụ!':n[0].type==='login'?'🔥 Chuỗi '+m.streak+' ngày':'Hoàn thành bài học';
- const big=goal||top||n.some(x=>/^w/.test(x.key))?'cup':n.some(x=>x.type==='login')?'gift':n.some(x=>x.type==='quest')?'medal':'';
- notify(title+' · '+n.map(x=>x.title).join(' · ')+(big?'':' · +'+points+' điểm'),big,points)
+ const m=data.me;
+ if(m){
+ // Game completions can arrive through the database trigger between requests.
+ const n=[...(m.new||[])];
+ const seenKey='seen.'+uid+'.'+data.week;
+ let seen;
+ try{seen=JSON.parse(sessionStorage.getItem(seenKey))}catch{}
+ const history=m.history||[];
+ if(Array.isArray(seen)){
+   for(const x of history)if(['lesson','quest','login','refund'].includes(x.type)&&!seen.includes(x.key)&&!n.some(y=>y.key===x.key))
+     n.push({key:x.key,type:x.type,title:x.name,points:x.delta});
+ }
+ try{sessionStorage.setItem(seenKey,JSON.stringify(history.map(x=>x.key)))}catch{}
+ const badges=prev?(m.badges||[]).filter(x=>!(prev.badges||[]).includes(x)):[];
+ const top=m.rank>0&&m.rank<=3&&prev?.rank>3;
+ if(n.length||badges.length||top){
+   const points=n.reduce((v,r)=>v+r.points,0);
+   const goal=m.points>=101&&Math.min(m.previous,prev?.points??m.previous)<101;
+   const login=n.some(x=>x.type==='login'),weekly=n.some(x=>x.type==='quest'&&/^w/.test(x.key));
+   const title=goal?'Chạm mốc 101 điểm!':top?'Bạn đã vào TOP 3!':weekly?'Hoàn thành nhiệm vụ tuần!':n.some(x=>x.type==='quest')?'Hoàn thành nhiệm vụ!':login?'🔥 Chuỗi '+m.streak+' ngày':n.length?'Hoàn thành bài học':'Mở khóa huy hiệu';
+   const kind=goal||top||weekly?'cup':login?'gift':'medal';
+   notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
+ }
  }
  if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]'))render()
 }
@@ -81,6 +114,7 @@ window.addEventListener('mrlee:practice-finished',({detail:d})=>{
  if(answers.every(i=>i>=0))enqueue({type:online?'test':'mock',key:online?online[1]+'-'+online[2]:mock[1],answers})
 });
 onAuthStateChanged(auth,a=>{
+ notices.length=0;clearTimeout(timer);showing=false;$('#messages').replaceChildren();
  user=a?.emailVerified?a:null;uid=user?.uid||'';queue.clear();state={rows:[]};lastDay='';loading=true;first=false;render();
  if(uid)try{for(const k of Object.keys(localStorage).filter(k=>k.startsWith('mrquest.event.'+uid+'.'))){const item=JSON.parse(localStorage.getItem(k));if(item.d===localDay())queue.set(k.slice(8),item.p);else localStorage.removeItem(k)}}catch{}
  serial(()=>api(user?'visit':'board'));for(const p of pending)enqueue(p);pending=[];flush()
@@ -118,7 +152,7 @@ function render(){
  (error?'<p role="alert">'+esc(error)+' · '+queue.size+' lượt chờ đồng bộ</p>':'')+(loading?'Đang tải…':content(m))+
  '<details><summary>Thể lệ và cài đặt</summary><p>Tuần mới bắt đầu lúc 00:00 thứ Hai theo giờ Việt Nam. Mỗi hoạt động hoàn thành được +1 một lần mỗi tuần. Đăng nhập nhận 5 điểm, ngày 4 và 7 mỗi chu kỳ nhận 10 điểm. Xét thưởng từ 101 điểm, 30 hoạt động, 5 ngày học và không gian lận.</p>'+
  (m?'<label><input type="checkbox" id="consent" '+(m.consent?'checked':'')+'> Đồng ý công khai họ tên đã đăng ký trên bảng xếp hạng. Nếu chưa đủ tuổi, cần có sự đồng ý của người giám hộ.</label>':'')+
- '<nav>'+['motion','sound','buzz'].map((k,i)=>'<button data-a="'+k+'">'+['Hiệu ứng','Âm thanh','Rung'][i]+': '+(enabled(k)?'Bật':'Tắt')+'</button>').join('')+'</nav></details></article>';
+ '<nav><button data-a="gift">Thử hộp quà</button><button data-a="medal">Thử huy chương</button><button data-a="cup">Thử cúp</button></nav><nav>'+['motion','sound','buzz'].map((k,i)=>'<button data-a="'+k+'">'+['Hiệu ứng','Âm thanh','Rung'][i]+': '+(enabled(k)?'Bật':'Tắt')+'</button>').join('')+'</nav></details></article>';
  $('#view').innerHTML=inline?out:open?'<div class="panel">'+out+'</div>':'<button class="float" data-a="open">🎯 Nhiệm vụ '+(queue.size?'· '+queue.size+' chờ':'')+'</button>';
  tick();
  if($('#find'))$('#find').oninput=e=>{filter=e.target.value;pg=0;render();$('#find').focus();$('#find').setSelectionRange(filter.length,filter.length)};
@@ -131,6 +165,7 @@ function render(){
 function enabled(k){return get(k)==='on'||k==='motion'&&get(k)!=='off'}
 $('#view').onclick=e=>{
  let a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+ if(['cup','gift','medal'].includes(a)){notify('Chế độ xem thử · Không cộng điểm',a,null);return}
  if(/^\d$/.test(a))active=+a;
  if(a==='open'){open=true;refresh()}if(a==='close')open=false;
  if(a==='prev')pg--;if(a==='next')pg++;if(a==='only'){only=!only;pg=0}
