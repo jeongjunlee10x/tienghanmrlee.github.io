@@ -103,7 +103,7 @@ try{
   await page.locator("#arenaDailySpinButton").waitFor({state:"visible",timeout:10000});
   await page.locator("#arenaDailySpinButton").click();
   await page.waitForFunction(()=>document.querySelector("#arenaWheelDisk")?.getAttribute("aria-busy")==="true",null,{timeout:2000});
-  assert.equal(await page.locator("#arenaWheelDisk").evaluate(el=>getComputedStyle(el).transitionDuration),"4.8s");
+  assert.deepEqual(await page.locator("#arenaWheelDisk").evaluate(el=>[el,el.parentElement].map(node=>node.getAnimations()[0]?.effect.getTiming().duration)),[5000,5000]);
   assert.equal(await page.locator("#arenaWheelResult").isVisible(),false,"Do not leak prize mid-spin");
   const early=await page.locator("#arenaDailyBalance").textContent();
   assert.match(early||"",/1K G|1K G/);
@@ -114,10 +114,10 @@ try{
    });watcher.observe(wheel,{attributes:true,attributeFilter:["hidden"]});
    setTimeout(()=>{watcher.disconnect();resolve(99999);},7000);
   }));
-  assert.ok(elapsed>=4300&&elapsed<=5200,"Spin duration out of range: "+elapsed);
+  assert.ok(elapsed>=4500&&elapsed<=5300,"Spin duration out of range: "+elapsed);
   assert.match(await page.locator("#arenaWheelResult").textContent(),/800G/);
   assert.deepEqual(errors,[],"Runtime errors: "+errors.join(" | "));
-  console.log("PASS 4.8s wheel, verified prize delayed until landing",Math.round(elapsed),"ms");
+  console.log("PASS 5s 3D wheel, verified prize delayed until landing",Math.round(elapsed),"ms");
  }finally{await ctx.close();}
  // 10 study games retain native buttons and are branded on their own page.
  const ctx2=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
