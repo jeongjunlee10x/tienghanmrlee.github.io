@@ -91,7 +91,7 @@ function update(){
  const login=m?.history?.find(x=>x.type==='login'&&x.day===day);
  if(!login||failed){
   add('p',failed?'Chưa xác nhận được điểm danh.':'Đang đồng bộ điểm danh…');
-  if(failed)add('button','Điểm danh hôm nay').onclick=e=>{e.target.disabled=true;window.dispatchEvent(new Event('studio:retry'))};
+  if(failed)add('button','Điểm danh hôm nay').onclick=e=>{el.querySelector('.mrla-close').focus();e.target.disabled=true;window.dispatchEvent(new Event('studio:retry'))};
   return;
  }
  const tasks=(m.tasks||[]).filter(t=>t.code.startsWith('d'));
