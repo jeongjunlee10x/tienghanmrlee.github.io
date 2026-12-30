@@ -78,3 +78,10 @@ async function load(){
 $('previous').onclick=()=>{if(page){page--;load()}};$('next').onclick=()=>{page++;load()};$('refresh').onclick=load;
 window.addEventListener('pagehide',clearVoice);
 
+
+const campusParams=new URLSearchParams(location.search);
+if(campusParams.get('task')==='writing'){
+ document.querySelector('[data-tab="writing"]')?.click();
+ const question=campusParams.get('question');
+ if(['51','52','53','54'].includes(question))$('kind').value=question;
+}
