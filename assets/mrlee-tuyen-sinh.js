@@ -44,7 +44,7 @@
     results.replaceChildren();
     if(!filtered.length){results.append(create('div','ts-loading','Chưa tìm thấy trường phù hợp trong dữ liệu hiện có. Hãy thử tên tiếng Anh/Hàn hoặc xem bản đồ.'));}
     filtered.slice(0,30).forEach((s,i)=>{
-      const row=create('div','ts-school-item');const n=create('span','ts-school-item-num',String(i+1).padStart(2,'0'));
+      const row=create('div','ts-school-item');row.dataset.school=s.id;const n=create('span','ts-school-item-num',String(i+1).padStart(2,'0'));
       const content=create('div','ts-school-item-text');
       content.append(create('strong','',schoolName(s)),create('small','',String(s.ko||s.en||'')+(Array.isArray(s.campuses)?' · '+s.campuses.length+' cơ sở':'')));
       const link=create('a','','Bản đồ ↗');link.href='ban-do-dai-hoc-han-quoc.html';link.title='Xem trường trên bản đồ MR LEE';
