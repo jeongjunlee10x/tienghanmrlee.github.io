@@ -45,6 +45,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-v9-check]');if
  const choice=Number(picked.value);answers[i]=choice;count++;if(choice===item.answer)correct++;
  if(explanation){explanation.hidden=false;explanation.classList.toggle('v9-right',choice===item.answer);explanation.textContent=(choice===item.answer?'✓ Chính xác. ':'✕ Cần ôn lại. ')+item.explain;}
  });
+ if(count===data.exercises.length)window.MRLeeMotion?.complete(correct,count);
  const result=q('[data-v9-result]');if(result)result.textContent=`Đúng ${correct}/${count} câu đã chọn · ${data.exercises.length} câu tổng cộng`;
  put(scoreKey(shown.level,shown.day,shown.days),{answers,correct,count,total:data.exercises.length,updated:new Date().toISOString()});
  });

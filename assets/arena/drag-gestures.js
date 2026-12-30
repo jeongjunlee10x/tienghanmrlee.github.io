@@ -59,7 +59,12 @@ export function enablePointerDrag({
    if(result==="placed"&&g.dropRect)dest=centerOf(g.dropRect);
    animateGhost(g.ghost,g.rect,{x:x??g.x,y:y??g.y},dest,finish);
    // A dragging gesture must not be replayed as a button click after pointerup.
-   const stopClick=event=>{event.preventDefault();event.stopImmediatePropagation();};
+   const stopClick=event=>{
+    if(!event.detail||!root.contains(event.target)||
+       Math.hypot(event.clientX-(x??g.x),event.clientY-(y??g.y))>12)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    document.removeEventListener("click",stopClick,true);
+   };
    document.addEventListener("click",stopClick,true);
    setTimeout(()=>document.removeEventListener("click",stopClick,true),90);
   }
@@ -95,7 +100,13 @@ export function enablePointerDrag({
   if(event.cancelable)event.preventDefault();
   moveGhost(g.ghost,g.rect,g.x,g.y);
   const current=locate(g.x,g.y);
-  g.targets.forEach(el=>el.classList.toggle("arena-drop-over",el===current));
+  if(g.hover!==current){
+   g.hover?.classList.remove("arena-drop-over");
+   g.hover=g.targets.includes(current)?current:null;
+   g.hover?.classList.add("arena-drop-over");
+   if(g.hover?.animate&&!reduceMotion())g.hover.animate(
+    [{scale:".96"},{scale:"1.04"},{scale:"1"}],{duration:180,easing:"ease-out"});
+  }
  }
  function up(event){
   const g=gesture;if(!g||event.pointerId!==g.pointerId)return;

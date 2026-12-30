@@ -6420,7 +6420,7 @@ function renderGrammar(d){
  const index=room==='ngu-phap'?Math.max(0,Number(p.get('mau')||1)-1):j;
  const exercise=document.createElement('div'),input=document.createElement('input'),check=document.createElement('button'),hint=document.createElement('p');
  input.placeholder='Gõ lại cấu trúc ngữ pháp';input.setAttribute('aria-label',input.placeholder);check.type='button';check.className='mr-new-btn';check.textContent='Kiểm tra';
- check.onclick=()=>{const ok=normalize(input.value)===normalize(d.grammar[j].formula);hint.textContent=ok?'Đúng rồi! Hoàn thành đủ các mẫu để nhận 1 điểm.':'Hãy đối chiếu cấu trúc ở đầu thẻ.';if(ok)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'grammar',key:cap+'.'+bai,index}}));};
+ check.onclick=()=>{const ok=normalize(input.value)===normalize(d.grammar[j].formula);window.MRLeeMotion?.answer(ok);hint.textContent=ok?'Đúng rồi! Hoàn thành đủ các mẫu để nhận 1 điểm.':'Hãy đối chiếu cấu trúc ở đầu thẻ.';if(ok)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'grammar',key:cap+'.'+bai,index}}));};
  exercise.append(input,check,hint);card.append(exercise)
  });
 }
@@ -6944,6 +6944,7 @@ function renderVocab(d){
    let tries=0;
    function ask(){
      if(!queue.length){
+       window.MRLeeMotion?.complete();
        const next=groups.slice(topic.number).concat(groups.slice(0,topic.number-1)).find(g=>count(g)<g.items.length);
        box.innerHTML=`<div class="leeDeck leeRecap" data-no-tts>${menu()}<h4>✓ Hoàn thành mốc ${topic.number}</h4><p>Đã ôn ${total} từ trong ${tries} lượt. ${next?'':'Đã thuộc toàn bộ từ vựng của bài.'}</p><button data-act="topic" data-start="${topic.start}">Ôn lại mốc này</button> ${next?'<button class="leeNext" data-act="topic" data-start="'+next.start+'">Học mốc '+next.number+' →</button>':''}</div>`;
        review=null;
@@ -6957,25 +6958,19 @@ function renderVocab(d){
      box.querySelector('[data-choice]').focus({preventScroll:true});
      review=b=>{
        tries++;
+       window.MRLeeMotion?.answer(options[Number(b.dataset.choice)]===answer);
        if(options[Number(b.dataset.choice)]!==answer){b.disabled=true;box.querySelector('[role=status]').textContent='Chưa đúng. Hãy chọn lại nhé.';return}
        queue.shift();ask();
      };
    }
    ask();
  }
- const motionKey='mrlee.flashcard.motion.v1';
- let rotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- try{
-   const pref=localStorage.getItem(motionKey);
-   if(pref!==null)rotate=pref==='on';
- }catch{}
- const motionLabel=()=>rotate?'Lật 3D · 1 giây':'Bật lật 3D · 1 giây';
  function draw(){
  const [ko,vi]=cards[i], current=section(i), size=current.items.length;
  const done=count(current),last=i===current.start+size-1;
  try{localStorage.setItem(cursorKey,JSON.stringify(ordered[i].index))}catch{save=false}
  hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
- box.innerHTML=`<div class="leeDeck" data-turn="${rotate}" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i-current.start+1} / ${size}</span><button type="button" class="leeMotion" data-act="motion" aria-label="Lật thẻ 3D trong một giây" aria-pressed="${rotate}">${motionLabel()}</button><span>${done===size?'✓ Đã thuộc mốc':done+' từ đã thuộc'}</span></div>
+ box.innerHTML=`<div class="leeDeck" data-turn="true" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i-current.start+1} / ${size}</span><span>${done===size?'✓ Đã thuộc mốc':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${size}" aria-label="Số từ đã thuộc trong mốc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
  <span class="studyTurn">
@@ -7010,14 +7005,6 @@ function renderVocab(d){
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act;
- if(a==='motion'){
-   rotate=!rotate;
-   b.closest('.leeDeck').dataset.turn=String(rotate);
-   b.setAttribute('aria-pressed',String(rotate));
-   b.textContent=motionLabel();
-   try{localStorage.setItem(motionKey,rotate?'on':'off')}catch{}
-   return;
- }
  if(a==='listen'){
  const status=box.querySelector('[role=status]');
  window.LeeListen.say(cards[i][0],status);return;
@@ -7067,7 +7054,7 @@ async function toggleRecord(btn,play){
     recorder=new MediaRecorder(stream);parts=[];play.hidden=true;
     recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data);};
     recorder.onstop=()=>{if(parts.some(b=>b.size>1000))window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'speak',key:cap+'.'+bai,index:Number(btn.dataset.record)}}));stream.getTracks().forEach(t=>t.stop());if(activeAudio)URL.revokeObjectURL(activeAudio);activeAudio=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType||'audio/webm'}));play.src=activeAudio;play.hidden=false;};
-    recorder.start();btn.textContent='⏹ Dừng ghi âm';
+    recorder.start();window.MRLeeMotion?.record(btn,recorder);btn.textContent='⏹ Dừng ghi âm';
   }catch(err){alert(`Không thể sử dụng micro: ${err?.message||'Vui lòng cấp quyền.'}`);}
 }
 function renderSpeaking(d,samples){
@@ -7128,14 +7115,14 @@ function renderQuiz(d,questions){
   $('lessonPracticeHint').textContent='4 trắc nghiệm từ vựng + 2 viết từ tiếng Hàn + 2 hiểu câu mẫu + 2 ngữ pháp. Mỗi lượt luyện sẽ lấy bộ từ khác; không dùng nội dung bài sau.';
   const draw=()=>{
     if(qi===10){
-      container.textContent='Đã hoàn thành!';answers.innerHTML='';heading.textContent='Hoàn thành 10/10 câu';feedback.className='mr-new-feedback';feedback.textContent=`Bạn đúng ${correct}/10 câu (${correct*10}%).`;
+      window.MRLeeMotion?.complete(correct,qi);container.textContent='Đã hoàn thành!';answers.innerHTML='';heading.textContent='Hoàn thành 10/10 câu';feedback.className='mr-new-feedback';feedback.textContent=`Bạn đúng ${correct}/10 câu (${correct*10}%).`;
       next.disabled=false;next.textContent='Làm lại';next.onclick=()=>{qi=0;correct=0;run++;try{localStorage.setItem(`mrlee.v6.run.${d.cap}.${d.bai}`,String(run));}catch{}activeQuestions=buildQuestions(d,run);draw();};
       try{localStorage.setItem(key,String(Math.max(correct,Number(localStorage.getItem(key)||0))));}catch{}
       return;
     }
     answered=false;const q=activeQuestions[qi];heading.textContent=`Bài ${d.bai} · Câu ${qi+1}/10 · ${q.label} · Đúng ${correct}`;container.textContent=q.prompt;
     answers.replaceChildren();feedback.textContent='';feedback.className='';next.disabled=true;next.textContent='Câu tiếp theo →';next.onclick=()=>{qi++;draw();};
-    const grade=value=>{if(answered||!String(value).trim())return;answered=true;const ok=normalize(value)===normalize(q.correct);if(ok)correct++;answers.querySelectorAll('button,input').forEach(el=>el.disabled=true);feedback.textContent=(ok?'✓ Đúng. ':'✗ Chưa chính xác. ')+`Đáp án: ${q.correct}. ${q.help}`;feedback.className=`mr-new-feedback${ok?'':' error'}`;next.disabled=false;};
+    const grade=value=>{if(answered||!String(value).trim())return;answered=true;const ok=normalize(value)===normalize(q.correct);window.MRLeeMotion?.answer(ok);if(ok)correct++;answers.querySelectorAll('button,input').forEach(el=>el.disabled=true);feedback.textContent=(ok?'✓ Đúng. ':'✗ Chưa chính xác. ')+`Đáp án: ${q.correct}. ${q.help}`;feedback.className=`mr-new-feedback${ok?'':' error'}`;next.disabled=false;};
     if(q.type==='choice')q.options.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className='mr-new-btn';b.textContent=`${String.fromCharCode(65+i)}. ${x}`;b.onclick=()=>grade(x);answers.append(b);});
     else{const inp=document.createElement('input');inp.className='mr-new-input';inp.lang='ko';inp.placeholder='Nhập từ tiếng Hàn';const b=document.createElement('button');b.type='button';b.className='mr-new-btn primary';b.textContent='Kiểm tra';b.onclick=()=>grade(inp.value);inp.onkeydown=e=>{if(e.key==='Enter')grade(inp.value);};answers.append(inp,b);}
   };draw();

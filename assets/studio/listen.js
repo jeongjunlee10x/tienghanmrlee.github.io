@@ -3,6 +3,8 @@
   const safe = path => /^(?:MRLEE_AUDIO|MRLEE_PRO_AUDIO)\/[\w/-]+\.mp3$/.test(path);
   const normalize = s => String(s).normalize('NFC').trim().replace(/\s+/g,' ').replace(/\s*=\s*/g,'=').replace(/=$/,'').replace(/(\d) (월|일)/g,'$1$2');
   const player = new Audio();
+  let audioLabel;
+  for(const type of ['playing','pause','waiting','ended','error'])player.addEventListener(type,()=>audioLabel?.classList.toggle('ml-speaking',type==='playing'));
   let catalog, version=0, active, sequence, timer;
   const setCatalog = rows => {
     const map=new Map();
@@ -38,6 +40,7 @@
     if(sequence)sequence.status.textContent='Đã dừng.';
     sequence=null;
     active?.pause();
+    audioLabel?.classList.remove('ml-speaking');audioLabel=null;
     active=null;
   }
   async function say(text,status,rate=.85){
@@ -50,7 +53,7 @@
       const path=files.get(normalize(text));
       if(!path){note('Chưa có MP3 khớp với nội dung này trong thư viện.');return}
       player.onended=()=>{if(token===version && status)note('Đã nghe xong.')};
-      player.src=path;
+      audioLabel=status;player.src=path;
       player.defaultPlaybackRate=player.playbackRate=rate;
       active=player;
       await player.play();

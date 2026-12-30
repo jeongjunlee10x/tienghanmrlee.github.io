@@ -85,7 +85,7 @@ stage.append(orientationTip);
 let verifiedWallet=null,playingMode="",hasBooted=false,openAttempt=0,frameLoaded=false;
 const compact=n=>Number(n).toLocaleString("vi-VN");
 const txt=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
-document.documentElement.style.setProperty("--room-cover",'url("assets/arena/covers/'+game+'.svg")');
+document.documentElement.style.setProperty("--room-cover",'url("'+new URL('assets/arena/covers/'+game+'.svg',document.baseURI).href+'")');
 const quickCaption=$("roomQuickCaption");
 if(quickCaption)quickCaption.textContent=["chess","xiangqi"].includes(game)?"Ghép bàn "+chessTimeSelect.value+" · đúng thời gian"+(game==="xiangqi"?" · "+localModeSelect.selectedOptions[0]?.textContent:""):localModeSelect?"Đấu máy · "+localModeSelect.selectedOptions[0]?.textContent:current.online?"Ghép bàn theo G phù hợp":"Đấu máy miễn phí";
 for(const mode of ["friends","browse"]){

@@ -156,6 +156,7 @@ function renderQuestions() {
 function tick() {
   if (completed || activeBatch < 0 || submitting) return;
   const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  window.MRLeeMotion?.clock($('timer'),remaining);
   $('timer').textContent = formatTime(remaining);
   if (remaining <= 0) void finish(true);
 }

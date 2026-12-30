@@ -23,6 +23,7 @@ function setLabel(user){
   const label=user?.emailVerified ? (user.displayName?.trim() || 'Tài khoản của tôi') : 'Đăng ký / Đăng nhập';
   for(const link of links){
     link.textContent='👤 '+label;
+    link.setAttribute('aria-label',user?.emailVerified ? label+' · Mở hồ sơ và đăng xuất' : 'Đăng ký hoặc đăng nhập học viên');
     link.title=user?.emailVerified?'Mở hồ sơ và đăng xuất':'Đăng ký hoặc đăng nhập';
   }
 }
@@ -40,7 +41,8 @@ document.addEventListener('click',e=>{
   if(!a || a.target==='_blank' || a.hasAttribute('download'))return;
   const url=new URL(a.href,location.href),root=new URL('./',location.href);
   if(url.origin!==root.origin || !url.pathname.startsWith(root.pathname))return;
-  const relative=url.pathname.slice(root.pathname.length);
+  const slug=url.pathname.slice(root.pathname.length);
+  const relative=/^[a-z0-9_-]+$/i.test(slug)?slug+'.html':slug;
   if(!STUDY.has(relative))return;
   e.preventDefault();
   const login=new URL('dang-nhap.html',root);
