@@ -13,6 +13,7 @@ import { join, relative, resolve, dirname, extname, basename, sep } from 'node:p
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
+import {buildSchools} from './universities.mjs';
 import {campusPages} from "./campus-pages.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Ship both card faces and their 3D styles as one versioned stylesheet.
@@ -293,7 +294,11 @@ const workers=Array.from({length:16},async()=>{
   if(item.ext==='.html'&&!item.rel.includes('/')&&/<head[\s>]/i.test(next)&&/<body[\s>]/i.test(next)&&!next.includes('assets/mrlee-motion/core.js')){
     next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="assets/mrlee-motion/motion.css?v=20261230"><script defer src="assets/mrlee-motion/core.js?v=20261230"></script></head>');
   }
-  if(item.ext===".html")next=renderCampus(next,item.rel);
+  if(item.ext===".html"){
+   next=renderCampus(next,item.rel);
+   if(['index.html','future.html'].includes(item.rel))next=next.replaceAll('<a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>','<a href="tra-cuu-truong-dai-hoc.html">Tra cứu trường</a><a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>');
+   if(item.rel==='admin.html')next=next.replace('<div class="topbar-right">','<div class="topbar-right"><button id="manageSchools" type="button">Quản lý trường</button>').replace('</body>','<script defer src="assets/uni/manage.js"></script></body>');
+  }
   next=enhanceSeoHead(next,item.rel);
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);
@@ -306,6 +311,7 @@ const workers=Array.from({length:16},async()=>{
  }
 });
 await Promise.all(workers);
+const uni=await buildSchools(root,out,origin);
 
 // The rewrite handles long-standing absolute links to the original project path.
 await writeFile(join(out,'_redirects'),
@@ -332,10 +338,10 @@ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n'+
 await writeFile(join(out,'sitemap.xml'),sitemap,'utf8');
 await writeFile(join(out,'robots.txt'),
  'User-agent: *\nAllow: /\n'+
- `Sitemap: ${origin}/sitemap.xml\n`,'utf8');
-const count=input.length+4; // _redirects, _headers, sitemap.xml, robots.txt
+ `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-universities.xml\n`,'utf8');
+const count=input.length+4+uni.files; // _redirects, _headers, sitemap.xml, robots.txt
 if(count>maxFiles)throw new Error('Output exceeds Cloudflare free safety threshold');
-const bytes=input.reduce((n,f)=>n+f.size,0);
+const bytes=uni.bytes+input.reduce((n,f)=>n+f.size,0);
 const mp3=input.filter(f=>f.ext==='.mp3').length;
 const summary={
  files:count,mp3,miB:+(bytes/1048576).toFixed(2),

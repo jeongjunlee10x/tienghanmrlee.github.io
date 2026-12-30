@@ -1,0 +1,124 @@
+{
+  "서울대학교": {
+    "name": "Đại học Quốc gia Seoul",
+    "slug": "dai-hoc-quoc-gia-seoul",
+    "alias": "SNU",
+    "year": 1946,
+    "photo": "snu",
+    "intro": "Tại cơ sở Gwanak, sinh viên có thể tìm hiểu nhiều hướng học từ khoa học xã hội đến kỹ thuật và nông nghiệp. Trước khi chọn ngành, hãy đối chiếu tên đơn vị đào tạo với danh sách nhận hồ sơ quốc tế trong kỳ dự định nhập học.",
+    "fields": [
+      "Khoa học xã hội",
+      "Kỹ thuật",
+      "Nông nghiệp và khoa học sự sống",
+      "Nhân văn",
+      "Khoa học tự nhiên"
+    ],
+    "housing": "https://snudorm.snu.ac.kr/생활관-정보/학생생활관/학부생활관/921926동/",
+    "dorm": "Gwanak, tòa 921–926 dành cho bậc đại học. Phòng hai người có giường, bàn, tủ, giá sách và điều hòa. Khu tự học có kết nối không dây. Kiểm tra đợt phân phòng riêng trước khi lập dự toán.",
+    "scholar": "Chương trình GKS bậc đại học có hạng mục miễn học phí 8 học kỳ cho ứng viên được chọn. Kiểm tra điều kiện quốc tịch, thời gian học tiếng và tuyến nộp hồ sơ trước khi đăng ký.",
+    "sources": {
+      "Lịch sử": "https://en.snu.ac.kr/about/history/timeline",
+      "Các khoa": "https://en.snu.ac.kr/about/overview/organization/educational_organizations",
+      "Học bổng": "https://en.snu.ac.kr/admission/undergraduate/scholarships/before_admission",
+      "Tuyển sinh": "https://en.snu.ac.kr/admission"
+    },
+    "dormPhoto": [
+      "snu-dorm",
+      "Khu Gwanaksa năm 2010, ảnh tư liệu toàn khu",
+      "Snowfalcon cu · Phạm vi công cộng",
+      "https://commons.wikimedia.org/wiki/File:Newgwanaskacomplete.JPG"
+    ]
+  },
+  "경희대학교": {
+    "name": "Đại học Kyung Hee",
+    "slug": "dai-hoc-kyung-hee",
+    "alias": "KHU Kyunghee",
+    "phone": "02-961-0802",
+    "phoneLabel": "Khoa Khách sạn và Du lịch, Seoul",
+    "intro": "Nếu quan tâm đến du lịch và quản lý dịch vụ, bạn có thể bắt đầu từ Khoa Khách sạn và Du lịch tại Seoul. Hãy xác nhận đúng cơ sở giảng dạy trước khi chọn nơi ở. Thông tin Sehwa dưới đây dành cho cơ sở Seoul.",
+    "fields": [
+      "Khách sạn và du lịch · 호텔관광대학",
+      "Y học cổ truyền Hàn Quốc · 한의과대학",
+      "Âm nhạc · 음악대학"
+    ],
+    "dorm": "Sehwa Hall, Seoul. Phòng có sưởi sàn, giường cá nhân, ghế và tủ quần áo. Xem ảnh, danh sách thiết bị và quy định sử dụng tại trang của ban quản lý.",
+    "housing": "https://sewhahall.khu.ac.kr/contents/bbs/bbs_content.html?bbs_cls_cd=001004",
+    "scholar": "Tài liệu tuyển sinh năm 2026 có mục trợ cấp cho một số sinh viên nhận học bổng toàn phần từ chính phủ nước mình. Phải kiểm tra điều kiện quốc gia, chương trình và kết quả học tập. Chưa dùng mức này để dự toán năm 2027.",
+    "sources": {
+      "Danh bạ khoa": "https://haksa.khu.ac.kr/nhaksa/user/contents/view.do?menuNo=21200092",
+      "Tuyển sinh và học bổng 2026": "https://iadmission.khu.ac.kr/upload/contents/202602/202602201249323600.pdf#page=26"
+    },
+    "dormPhoto": [
+      "khu-dorm",
+      "Ký túc xá số 2 về đêm, năm 2016. Tòa này khác Sehwa Hall ở Seoul.",
+      "1997au · CC BY-SA 4.0",
+      "https://commons.wikimedia.org/wiki/File:KyungHee_University_secondary_dormitory.jpg"
+    ]
+  },
+  "성결대학교": {
+    "name": "Đại học Sungkyul",
+    "slug": "dai-hoc-sungkyul",
+    "alias": "SKU Sung Kyul",
+    "phone": "031-467-8242",
+    "phoneLabel": "Viện ngôn ngữ",
+    "intro": "Trường ở Anyang, tỉnh Gyeonggi. Khi tìm hiểu ngành Phúc lợi xã hội, hãy xem định hướng đào tạo nhân viên công tác xã hội của khoa. Nếu đăng ký hệ tiếng, liên hệ trực tiếp Viện ngôn ngữ để hỏi chỗ ở cho kỳ sắp tới.",
+    "fields": [
+      "Phúc lợi xã hội · 사회복지학과"
+    ],
+    "dorm": "Album của Viện ngôn ngữ có ảnh mặt ngoài, bếp, phòng ở, khu đa năng và nhà vệ sinh. Loại phòng được cấp cần xác nhận theo đợt.",
+    "housing": "https://www.sungkyul.ac.kr/sklanguage/3601/subview.do",
+    "sources": {
+      "Khoa Phúc lợi xã hội": "https://www.sungkyul.ac.kr/sksw/6056/subview.do"
+    }
+  },
+  "연세대학교": {
+    "name": "Đại học Yonsei",
+    "slug": "dai-hoc-yonsei",
+    "website": "https://www.yonsei.ac.kr/",
+    "photo": "yonsei",
+    "housing": "https://dorm.yonsei.ac.kr/sub.php?code=080101",
+    "dorm": "Muak 1 tại Sinchon, Seoul có phòng đọc, phòng máy tính, khu thể thao, giặt đồ, nhà ăn và cửa hàng. Thông tin này không áp dụng cho cơ sở ở Wonju."
+  },
+  "고려대학교": {
+    "name": "Đại học Korea",
+    "slug": "dai-hoc-korea",
+    "website": "https://www.korea.ac.kr/",
+    "alias": "KU Koryo",
+    "housing": "https://dorm.korea.ac.kr/front/content/5",
+    "dorm": "Anam International House, Seoul có nhiều loại phòng, gồm cả phòng đơn và phòng đôi. Chỉ tiêu thay đổi theo tòa và khu ở. Hãy kiểm tra cơ sở Sejong riêng nếu học tại đó."
+  },
+  "한양대학교": {
+    "name": "Đại học Hanyang",
+    "slug": "dai-hoc-hanyang",
+    "housing": "https://www.dormitory.hanyang.ac.kr/html/info/facilitiesguide3",
+    "dorm": "Xem ảnh nội thất khu sinh viên số 2 và tòa Gaenari tại Seoul. Cơ sở ERICA ở Ansan có cổng quản lý riêng.",
+    "sources": {
+      "KTX ERICA": "https://hydorm.hanyang.ac.kr/service/content/info_02_3/index.do"
+    }
+  },
+  "서울신학대학교": {
+    "name": "Đại học Thần học Seoul",
+    "slug": "dai-hoc-than-hoc-seoul",
+    "alias": "STU Seoul Theological University",
+    "sources": {
+      "Hồ sơ hệ tiếng": "https://klei.stu.ac.kr/application/application_document_info.php",
+      "Liên hệ": "https://portal.stu.ac.kr/p/INTMENSDT/"
+    },
+    "phone": "032-340-9114"
+  },
+  "서울과학종합대학원대학교": {
+    "address": "서울특별시 서대문구 이화여대2길 46",
+    "viAddress": "46, Ihwayeodae 2-gil, quận Seodaemun",
+    "website": "https://www.assist.ac.kr/",
+    "sources": {
+      "Địa chỉ": "https://intro.assist.ac.kr/com/com-2.html"
+    }
+  },
+  "동국대학교": {
+    "name": "Đại học Dongguk",
+    "slug": "dai-hoc-dongguk",
+    "sources": {
+      "Địa chỉ cơ sở Seoul": "https://www.dongguk.edu/campus/contact/seoul"
+    }
+  }
+}

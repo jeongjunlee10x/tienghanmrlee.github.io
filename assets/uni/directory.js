@@ -1,0 +1,203 @@
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('Trình duyệt không cho phép lưu trên thiết bị.')}}
+function make(tag,txt,cls){const el=document.createElement(tag);if(txt)el.textContent=txt;if(cls)el.className=cls;return el}
+const action=(txt,run)=>{let n=make('button',txt);n.onclick=run;return n};
+const link=(txt,url)=>{let a=make('a',txt);a.href=url;return a};
+function theme(t){
+ document.documentElement.dataset.mrleeTheme=t;
+ $('#theme').textContent=t==='fresh'?'Fresh ☀':'Future ☾';
+}
+try{theme(localStorage.getItem('MRLEE.THEME.V1')==='future'?'future':'fresh')}catch{theme('fresh')}
+$('#theme').onclick=()=>{
+ const t=document.documentElement.dataset.mrleeTheme==='future'?'fresh':'future';theme(t);
+ try{localStorage.setItem('MRLEE.THEME.V1',t);sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',t)}catch{}
+};
+for(const el of all('[data-task]')){
+ const key='mrlee.docs.'+el.dataset.task;el.checked=load(key,false);el.onchange=()=>persist(key,el.checked);
+}
+if($('#cost'))$('#cost').onsubmit=ev=>{
+ ev.preventDefault();
+ let [fee,n,rate,one,rent,life,fx]=[...ev.target.querySelectorAll('input')].map(x=>Number(x.value));
+ const money=v=>Math.round(v).toLocaleString('vi-VN');
+ const annual=fee*(1-rate/100)*n+12*(rent+life);
+ $('output').textContent=[[12/n,'Kỳ đầu'],[6,'6 tháng'],[12,'Năm đầu']].map(([m,l])=>{
+  const v=one+annual*m/12;
+  return l+' · '+money(v)+' KRW'+(fx?' ≈ '+money(v*fx)+' VND':'')
+ }).join('\n')+'\nPhân bổ đều theo tháng, tính phí một lần ở đầu mỗi phương án.';
+};
+const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[\s.,()·'’_-]/g,'');
+const getSet=k=>new Set([load(k,[])].flat().filter(v=>typeof v==='string'));
+const saveKey='mrlee.campus.saved.v1',compareKey='mrlee.unis.compare';
+const saved=getSet(saveKey),chosen=getSet(compareKey);
+const params=new URLSearchParams(location.search),atlas=$('#map');
+let items=[],filtered=[],savedOnly=false,limit=18,schoolMap,layer,areas={},bounds,geoLayer;
+function sync(){
+ for(const [attr,set,off,on] of [['save',saved,'Lưu trường','Đã lưu ✓'],['add',chosen,'So sánh','Bỏ so sánh']]){
+  for(const b of all('[data-'+attr+']')){
+   const active=set.has(b.dataset[attr]);b.textContent=active?on:off;b.setAttribute('aria-pressed',active);
+   b.onclick=()=>{
+    const id=b.dataset[attr];
+    if(active)set.delete(id);
+    else if(set===chosen&&set.size>=4){alert('Bạn đã chọn 4 trường. Hãy bỏ một trường trước khi thêm.');return}
+    else set.add(id);
+    persist(set===saved?saveKey:compareKey,[...set]);sync();
+    if(savedOnly&&set===saved)filter();
+    if($('#modal')?.open)compare();
+   };
+  }
+ }
+ if($('#compare'))$('#compare').textContent='So sánh · '+chosen.size+'/4';
+ if($('#saved'))$('#saved').textContent='Đã lưu · '+saved.size;
+}
+function compare(){
+ const m=$('#modal');m.replaceChildren(action('Đóng ×',()=>m.close()),make('h2','So sánh trường'));
+ if(!chosen.size)m.append('Chọn tối đa bốn trường trong danh mục.');
+ const row=make('div',null,'compare');
+ for(const x of items.filter(x=>chosen.has(x.id))){
+  const col=make('article');col.append(link(x.name,x.path+'.html'));
+  for(const [k,v] of [['Khu vực',x.campuses.map(c=>c.area).join(', ')],['Mốc thành lập',x.year],['Loại hình',x.owner],['Lĩnh vực',x.fields?.join(' · ')],['Ký túc xá',x.dorm],['Học bổng',x.scholar],['Học phí',x.tuition],['TOP visa',x.visa]]){
+   col.append(make('h3',k),make('p',v?String(v):'Chưa xác minh'));
+  }
+  const del=make('button');del.dataset.add=x.id;col.append(del);row.append(col);
+ }
+ m.append(row);sync();if(!m.open)m.showModal();
+}
+if($('#compare'))$('#compare').onclick=compare;
+sync();
+function address(x,c){
+ const box=make('section');box.append(make('b',x.name),make('p',x.ko+' · '+(c.label||c.area)),make('p',c.address||'Chưa xác minh địa chỉ'));
+ if(c.viAddress)box.append(make('p','Phiên âm tham khảo · '+c.viAddress+', '+c.area+', Hàn Quốc'));
+ if(c.phone)box.append(link((c.contact||'Điện thoại')+' · '+c.phone,'tel:'+c.phone.replace(/[^0-9+]/g,'')));
+ else box.append(make('p','Điện thoại chưa xác minh'));
+ const bar=make('div',null,'toolbar');bar.append(link('Xem chi tiết trường',x.path+'.html'));
+ if(c.address){
+  const a=link('Chỉ đường ↗','https://map.naver.com/p/search/'+encodeURIComponent(c.address));a.target='_blank';a.rel='noopener noreferrer';
+  bar.append(a,action('Sao chép địa chỉ',async ev=>{
+   const b=ev.currentTarget;try{await navigator.clipboard.writeText(c.address);b.textContent='Đã sao chép'}catch{prompt('Sao chép địa chỉ',c.address)}
+  }));
+ }
+ box.append(bar);return box;
+}
+function jump(x,c){
+ if(!schoolMap)return;$('.notice')?.remove();
+ if(c.point)schoolMap.setView(c.point,13);
+ else if(areas[c.region])schoolMap.fitBounds(areas[c.region],{maxZoom:10});
+ else schoolMap.fitBounds(bounds);
+ const box=address(x,c);
+ if(c.point)L.popup().setLatLng(c.point).setContent(box).openOn(schoolMap);
+ else{
+  schoolMap.closePopup();
+  const note=make('div',null,'notice');note.append(action('Đóng ×',()=>note.remove()),box,make('small','Chưa xác minh tọa độ. Bản đồ chỉ hiển thị khu vực.'));
+  $('.notice')?.remove();atlas.append(note);L.DomEvent.disableClickPropagation(note);
+ }
+}
+function pins(){
+ if(!layer)return;
+ layer.clearLayers();
+ const clusters=new Map();
+ for(const {x,c} of filtered){
+  if(!c.point)continue;
+  const p=schoolMap.project(c.point),key=Math.floor(p.x/42)+'-'+Math.floor(p.y/42);
+  if(!clusters.has(key))clusters.set(key,[]);clusters.get(key).push({x,c});
+ }
+ for(const group of clusters.values()){
+  const {x,c}=group[0],many=group.length>1;
+  const m=L.marker(c.point,{title:many?group.length+' trường':x.name,icon:L.divIcon({className:'pin',html:many?String(group.length):'●',iconSize:[30,30]})}).addTo(layer);
+  if(!many)m.bindPopup(()=>address(x,c));
+  else m.on('click',()=>{
+   if(schoolMap.getZoom()<16)schoolMap.fitBounds(group.map(t=>t.c.point),{maxZoom:16,padding:[30,30]});
+   else{const box=make('div');for(const t of group)box.append(address(t.x,t.c));L.popup({maxHeight:260}).setLatLng(c.point).setContent(box).openOn(schoolMap)}
+  });
+ }
+}
+async function createMap(){
+ if(!window.L)throw Error('Leaflet');
+ const geo=await fetch('assets/mrlee-geo/data/ctprvn.geojson').then(r=>r.json());
+ const names={11:'seoul',28:'incheon',36:'sejong',30:'daejeon',27:'daegu',29:'jeonnam-gwangju',26:'busan',31:'ulsan',41:'gyeonggi',51:'gangwon',43:'chungbuk',44:'chungnam',45:'jeonbuk',46:'jeonnam-gwangju',47:'gyeongbuk',48:'gyeongnam',50:'jeju'};
+ schoolMap=L.map(atlas,{maxZoom:17,minZoom:5,scrollWheelZoom:true});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{minZoom:9,maxZoom:17,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(schoolMap);
+ schoolMap.attributionControl.addAttribution('Địa giới V-World 2023 · Tọa độ tham khảo Wikipedia');
+ geoLayer=L.geoJSON(geo,{onEachFeature:(f,l)=>{
+  const key=names[f.properties.CTPRVN_CD];
+  areas[key]=(areas[key]||L.latLngBounds([])).extend(l.getBounds());
+  l.bindTooltip(f.properties.CTP_ENG_NM,{sticky:true});
+  l.on('click',()=>{$('#region').value=$('#region').value===key?'':key;filter()});
+ }}).addTo(schoolMap);
+ bounds=L.latLngBounds([[33.05,125.6],[38.72,129.75]]);schoolMap.fitBounds(bounds);
+ layer=L.layerGroup().addTo(schoolMap);schoolMap.on('zoomend',pins);
+ new ResizeObserver(()=>schoolMap.invalidateSize()).observe(atlas);
+ function refresh(){
+  const rg=$('#region').value;
+  schoolMap.closePopup();$('.notice')?.remove();
+  geoLayer.setStyle(f=>({color:'#35778a',weight:1,fillColor:names[f.properties.CTPRVN_CD]===rg?'#15b383':'#f3f6e7',fillOpacity:.9}));
+  schoolMap.fitBounds(areas[rg]||bounds);pins();
+ }
+ schoolMap.on('zoomend',()=>{
+  const local=schoolMap.getZoom()>=9;
+  geoLayer.setStyle({fillOpacity:local ? .07 : .9,interactive:!local});
+  atlas.classList.toggle('streets',local);
+ });
+ schoolMap.refresh=refresh;
+ $('#toggle').onclick=()=>{$('#workspace').classList.toggle('wide');$('#toggle').textContent=$('#workspace').classList.contains('wide')?'Hiện danh sách':'Ẩn danh sách'};
+ $('#expand').onclick=()=>{document.body.classList.toggle('full');$('#expand').textContent=document.body.classList.contains('full')?'Thu nhỏ':'Toàn màn hình'};
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('full'))$('#expand').click()});
+}
+function draw(){
+ const results=$('#results');results.replaceChildren();
+ $('#count').textContent=filtered.length+' '+(atlas?'địa điểm':'hồ sơ')+(filtered.length?'':' · Hãy thử từ khóa khác');
+ for(const {x,c} of filtered.slice(0,limit)){
+  const card=make('section',null,'card');
+  if(atlas){
+   card.append(action(x.name,()=>jump(x,c)),make('small',x.ko+' · '+(c.label||c.area)),make('p',c.address||'Chưa có địa chỉ'),make('small',c.phone||'Chưa có số điện thoại'),link('Xem chi tiết ↗',x.path+'.html'));
+  }else{
+   if(x.photo){const img=make('img');img.src='assets/uni/'+x.photo+'.jpg';img.alt=x.name;img.loading='lazy';card.append(img)}
+   card.append(make('small',[...new Set(x.campuses.map(c=>c.area))].join(' · ')),link(x.name,x.path+'.html'),make('p',x.ko+' · '+x.en),make('small',[x.kind,x.owner,x.year,x.housing?'Có thông tin KTX':''].filter(Boolean).join(' · ')));
+   if(x.fields)card.append(make('p',x.fields.join(' · ')));
+   const bar=make('div',null,'toolbar'),fav=make('button'),add=make('button');fav.dataset.save=x.id;add.dataset.add=x.id;
+   bar.append(link('Chi tiết',x.path+'.html'),link('Bản đồ','ban-do-dai-hoc-han-quoc.html?id='+x.id),fav,add);card.append(bar);
+  }
+  results.append(card);
+ }
+ $('#more').hidden=limit>=filtered.length;sync();
+}
+function filter(){
+ const term=normalize($('#search').value),rg=$('#region').value,kind=$('#kind').value,owner=$('#owner')?.value,info=$('#info')?.value;
+ filtered=[];limit=18;
+ for(const x of items){
+  if(savedOnly&&!saved.has(x.id)||kind&&kind!==x.kind||owner&&owner!==x.owner||info&&!x[info]&&!(info==='fields'&&x.historyFields))continue;
+  for(const c of x.campuses){
+   if(rg&&rg!==c.region||term&&!normalize([x.name,x.ko,x.en,x.alias,c.address,c.area,c.city,...x.fields||[],...x.historyFields||[]].join('|')).includes(term))continue;
+   filtered.push({x,c});if(!atlas)break;
+  }
+ }
+ draw();schoolMap?.refresh();
+}
+async function start(){
+ items=await fetch('universities-index.json').then(r=>r.json());
+ if(!$('#search'))return;
+ if(atlas)try{await createMap()}catch{atlas.textContent='Không tải được lớp bản đồ. Bạn vẫn có thể tra cứu địa chỉ trong danh sách.'}
+ if($('#info')&&params.get('info')==='housing')$('#info').value='housing';
+ const target=items.find(x=>x.id===params.get('id'));
+ $('#search').value=target?.ko||params.get('q')||'';
+ $('#region').value=params.get('region')||'';
+ $('#search').oninput=filter;
+ for(const s of all('select'))s.onchange=filter;
+ $('#reset').onclick=()=>{for(const el of all('input,select'))el.value='';savedOnly=false;$('#saved')?.setAttribute('aria-pressed','false');filter();history.replaceState(null,'',location.pathname)};
+ $('#more').onclick=()=>{limit+=18;draw()};
+ if(!atlas){
+  $('#suggest').onclick=()=>{$('#search').value=$('#interest').value;$('#info').value='fields';filter()};
+  $('#saved').onclick=()=>{savedOnly=!savedOnly;$('#saved').setAttribute('aria-pressed',String(savedOnly));filter()};
+  $('#view').onclick=()=>{$('#results').classList.toggle('list');$('#view').textContent=$('#results').classList.contains('list')?'Dạng lưới':'Danh sách'};
+ }
+ filter();
+ if(atlas&&target){
+  filtered=filtered.filter(t=>t.x===target);draw();pins();
+  jump(target,target.campuses[Number(params.get('campus'))]||target.campuses[0]);
+ }
+ else if(atlas&&filtered.length===1)jump(filtered[0].x,filtered[0].c);
+}
+start().catch(()=>{if($('#count'))$('#count').textContent='Chưa tải được danh mục. Vui lòng tải lại trang.'});
+})();

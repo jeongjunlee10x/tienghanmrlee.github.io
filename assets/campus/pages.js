@@ -24,7 +24,7 @@ if(!main||!old)return;
 const bar=make('div','cp-bar'),nav=make('nav','cp-nav');
 const logo=link('TIẾNG HÀN MR LEE','index.html','cp-logo');
 const emblem=make('img');emblem.src='assets/branding/logo-mrlee.png';emblem.alt='';logo.prepend(emblem);
-const routes=[['Trang chủ','index'],['Tuyển sinh','tuyen-sinh','admit'],['Bản đồ đại học','ban-do-dai-hoc-han-quoc','map'],['Điểm học tập tuần','bang-diem-tuan-v12','rank'],['Học','hoc-tieng-han','learn'],['TOPIK','kiem-tra-topik','exam']];
+const routes=[['Trang chủ','index'],['Tuyển sinh','tuyen-sinh','admit'],['Tra cứu trường','tra-cuu-truong-dai-hoc'],['Bản đồ đại học','ban-do-dai-hoc-han-quoc','map'],['Điểm học tập tuần','bang-diem-tuan-v12','rank'],['Học','hoc-tieng-han','learn'],['TOPIK','kiem-tra-topik','exam']];
 for(const [label,path,key] of routes){
  const a=link(label,path+'.html','cp-route');if(key===kind)a.setAttribute('aria-current','page');nav.append(a);
 }
@@ -87,11 +87,26 @@ function admission(){
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href*="#"]');if(a?.hash&&a.pathname===location.pathname)select(a.hash.slice(1));
  },true);
+ actions.prepend(link('Tra cứu trường','tra-cuu-truong-dai-hoc.html'));
+ const housing=q('#ky-tuc-xa');
+ const panel=make('div','cp-panel');
+ panel.append(make('h2','','Ký túc xá theo trường'),make('p','','Chọn đúng cơ sở để xem thông tin phòng và ảnh từ trang trường.'),link('Tìm trường có thông tin KTX','tra-cuu-truong-dai-hoc.html?info=housing'));
+ housing.replaceChildren(panel);
  const results=q('#tsSchoolResults');
+ const routes=new Map();
+ fetch('universities-index.json').then(r=>r.json()).then(data=>{
+  for(const x of data)routes.set(x.id,x.path+'.html');
+  mapLinks();
+ }).catch(()=>{});
+
  function mapLinks(){
   for(const row of all('.ts-school-item',results)){
    const a=q('a',row),term=q('strong',row)?.textContent;
-   if(a&&term)a.href='ban-do-dai-hoc-han-quoc.html?q='+encodeURIComponent(term);
+   if(a&&term){
+    a.href=routes.get(row.dataset.school)||'tra-cuu-truong-dai-hoc.html?q='+encodeURIComponent(term);
+    a.textContent='Chi tiết ↗';a.title='Mở hồ sơ trường';row.style.cursor='pointer';
+    row.onclick=ev=>{if(!ev.target.closest('a'))a.click()};
+   }
   }
  }
  new MutationObserver(mapLinks).observe(results,{childList:true});mapLinks();

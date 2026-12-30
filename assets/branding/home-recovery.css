@@ -368,7 +368,7 @@ html[data-mrlee-v303="reference"] .mrlee-v2-site-footer{
   display:flex!important;align-items:center!important;justify-content:center!important;
   flex:1 1 auto!important;min-width:360px!important
  }
- html[data-mrlee-v303="reference"] .site-header .main-nav>a:nth-child(n+6):not(:nth-child(7)){
+ html[data-mrlee-v303="reference"] .site-header .main-nav>a:nth-child(n+6):not([href="hoc-tieng-han.html"]):not([href="kiem-tra-topik.html"]){
   display:none!important
  }
 }
