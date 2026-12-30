@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
 fs.mkdirSync('artifacts',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
+async function offline(page){
+  if(process.env.HOME_OFFLINE) await page.route("https://**/*",r=>{
+    const url=r.request().url();
+    if(url.startsWith("https://www.gstatic.com/firebasejs/"))return r.fulfill({contentType:"text/javascript",body:"export const initializeApp=()=>({}),getApps=()=>[],getAuth=()=>({}),onAuthStateChanged=(a,f)=>queueMicrotask(()=>f(null))"});
+    if(url.endsWith("/mrlee-quest"))return r.fulfill({json:{today:"2026-12-30",rows:[]}});
+    return r.abort();
+  });
+}
 const pageUrl='http://127.0.0.1:8765/index.html';
 for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mobile',390,844]]){
  for(const theme of ['fresh','future']){
@@ -12,6 +20,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
     sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',themeName);
   },theme);
   const page=await context.newPage();
+  await offline(page);
   await page.goto(theme==='future'?pageUrl.replace('index.html','future.html'):pageUrl,{waitUntil:'domcontentloaded',timeout:50000});
   await page.locator('#mrleeNewHome').waitFor({state:'visible',timeout:30000});
   await page.waitForFunction(()=>document.documentElement.dataset.mrleeTheme==='fresh'||document.documentElement.dataset.mrleeTheme==='future',null,{timeout:15000});
@@ -67,7 +76,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
   assert.equal(new Set(result.hrefs).size,8,mode+' unique targets');
   assert(result.imagesComplete,mode+' images');
   assert(result.heroPhotos.length===1,mode+' hero only one visible');
-  assert(result.heroPhotos[0].includes(theme==='future'?'01-trang-chu-future.webp':'01-trang-chu-fresh.webp'),mode+' artwork');
+  assert(result.heroPhotos[0].includes('assets/compact/studio.webp'),mode+' artwork');
   assert(result.oldHeroHidden,mode+' legacy hero remained');
   assert(result.width<=result.windowWidth+1,mode+' home overflows viewport');
   assert(result.docWidth<=result.windowWidth+2,mode+' horizontal page overflow');
@@ -87,7 +96,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
     mode+' primary navigation cards not aligned in a row: '+JSON.stringify(result.cardRects));
   await page.locator('#mrleeNewHome').screenshot({path:'artifacts/mrlee-home-v2-'+mode+'-'+theme+'.png',animations:'disabled'});
   const alternate=theme==='fresh'?'future':'fresh';
-  await page.locator('.mr41-theme-route').click();
+  await page.locator('.mr4-theme-row a:not([aria-current])').click();
   await page.waitForURL('**/'+(alternate==='future'?'future.html':'index.html'));
   assert.equal(await page.locator('html').getAttribute('data-mrlee-home-mode'),alternate);
   assert.equal(await page.locator('#mrlee-theme-entry').count(),0);
@@ -100,6 +109,7 @@ for(const [mode,width,height] of [['desktop',1440,900],['tablet',768,1024],['mob
 // Exercise the compact Cloudflare layer with the original routing and login widget.
 for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844],['index.html',360,640],['hoc-tieng-han.html',390,844],['kiem-tra-topik.html',360,640]]){
  const page=await browser.newPage({viewport:{width,height}});
+ await offline(page);
  await page.addInitScript(v=>{localStorage.setItem('MRLEE.THEME.V1',v);sessionStorage.setItem('MRLEE.THEME.ENTRY.V1',v)},file==='future.html'?'future':'fresh');
  // Local fixture only. Use the same verified UI state as other protected page tests.
  await page.route('**/auth-guard.js',route=>route.fulfill({contentType:'text/javascript',body:"document.documentElement.dataset.mrleeAuth='verified';document.getElementById('mrlee-auth-hide')?.remove()"}));
@@ -119,7 +129,7 @@ for(const [file,width,height] of [['index.html',1366,768],['future.html',390,844
   const art=page.locator('#mrleeNewHome .mr27-hero-media img').first();
   await art.waitFor({state:'visible'});
   assert.ok(await art.evaluate(el=>el.complete && el.naturalWidth>0));
-  assert.ok((await art.getAttribute('src')).includes(file==='future.html'?'01-trang-chu-future':'01-trang-chu-fresh'));
+  assert.ok((await art.getAttribute('src')).includes('assets/compact/studio.webp'));
   assert.equal(await page.locator('#mrleeNewHome .mr27-grid:visible').count(),0);
   assert.ok((await menu.boundingBox()).y >= (await art.boundingBox()).y);
   assert.equal(await menu.locator('section a').first().getAttribute('href'),'hoc-tieng-han.html');

@@ -8,7 +8,7 @@ export function assertHomeRoutes(){
   assert(row.includes('href="index.html"')&&row.includes('href="future.html"')&&row.includes('href="'+file+'" aria-current="page"'),file+' native links/current');
   assert(html.includes('class="mr41-theme-route" href="'+other+'"'),file+' alternate');
   assert(!html.includes('data-mr4-choose=')&&!html.includes('live-v3.js'),file+' old switch');
-  const src='assets/images/heroes/01-trang-chu-'+mode+'.webp';
+  const src='assets/compact/studio.webp';assert(html.includes('href="'+src+'"')&&fs.readFileSync('assets/compact/studio.css','utf8').includes('url(studio.webp)'));
   assert(html.includes('src="'+src+'"')&&!html.includes('class="mr27-art-'+(mode==='fresh'?'future':'fresh')+'"'),file+' single hero');
   const bytes=fs.readFileSync(src);assert(bytes.length>100000&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP',src+' HD WebP');
   const cards=[...html.matchAll(/<a class="mr27-tile" data-key="([^"]+)" href="([^"]+)"/g)];

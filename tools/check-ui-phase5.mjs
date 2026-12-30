@@ -36,9 +36,10 @@ for(const [path,flag,expectedCards,cardClass] of pages){
  console.log('SOURCE PASS '+path+' / static assets '+resources.length);
 }
 const homeHTML=read('index.html');
-for(const cover of ['assets/images/heroes/01-trang-chu-fresh.webp','assets/images/heroes/01-trang-chu-future.webp']){
+for(const file of ["index.html","future.html"]){
+ const cover="assets/compact/studio.webp";
  assert(fs.existsSync(cover),'Missing original theme hero '+cover);
- assert(read(cover.includes('future')?'future.html':'index.html').includes('src="'+cover+'"'),'Dedicated homepage hero '+cover);
+ assert(read(file).includes('src="'+cover+'"'),'Shared homepage hero '+cover);
  const buf=fs.readFileSync(cover);
  assert(buf.length>20000,'Hero unexpectedly small '+cover);
  assert.equal(buf.toString('ascii',0,4),'RIFF','Wrong image format '+cover);

@@ -30,11 +30,9 @@ const homeJS=read('assets/mrlee-ui2027/rebuild-home-v2.js');
 assert.equal((home.match(/class="mr27-tile"/g)||[]).length,8,'Home must have eight modules');
 assertHomeRoutes();
 assert(home.includes('id="ranking"')&&home.includes('id="contactDialog"'),'Legacy live ranking or consultation modal lost');
-for(const img of [
- 'assets/images/heroes/01-trang-chu-fresh.webp',
- 'assets/images/heroes/01-trang-chu-future.webp'
-]){
- assert(read(img.includes('future')?'future.html':'index.html').includes('src="'+img+'"'),'Unique home photo missing from page: '+img);
+for(const file of ["index.html","future.html"]){
+ const img="assets/compact/studio.webp";
+ assert(read(file).includes('src="'+img+'"'),"Shared photo missing on "+file);
  const bin=fs.readFileSync(img);
  assert(bin.length>20000 && bin.toString('ascii',0,4)==='RIFF' && bin.toString('ascii',8,12)==='WEBP',
   'Image is too small/corrupt '+img);
@@ -48,4 +46,4 @@ assert(!home.includes('assets/branding/home-hero-split-v2.css'),'Superseded old 
 const syntax=spawnSync(process.execPath,['--check','assets/mrlee-ui2027/rebuild-home-v2.js'],{encoding:'utf8'});
 assert.equal(syntax.status,0,syntax.stderr);
 assert(homeJS.includes('mrleeSmartExpanded'),'User expansion control missing');
-console.log('PASS MR LEE 2027: 9 clean modern pages, 2 real theme hero images, mobile-safe homepage, native ranking and consultation preserved.');
+console.log('PASS MR LEE 2027: 9 clean modern pages, one shared WebP for Fresh and Future, mobile-safe homepage, native ranking and consultation preserved.');

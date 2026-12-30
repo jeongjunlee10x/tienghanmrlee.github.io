@@ -44,7 +44,7 @@ function patch(){
  const hero=d.querySelector('main .mrlee-v4-hero-photo');
  if(hero)whenReady(folder,url=>{if(!hero.src.endsWith(url)){hero.src=url;hero.dataset.mrleeArtV2='ready'}});
  if(path==='index.html'){
-  const cover=d.querySelector('#mainContent > .hero');if(cover)whenReady(folder,url=>paintBackground(cover,url));
+  const cover=d.querySelector('#mainContent > .hero');if(cover&&!d.querySelector('#mrleeNewHome'))whenReady(folder,url=>paintBackground(cover,url));
   d.querySelectorAll('.mrlee-smart-home-card[href]').forEach(card=>{
    const href=card.getAttribute('href')?.split('?')[0],f=routes[href];
    const img=card.querySelector('img');if(!f||!img)return;

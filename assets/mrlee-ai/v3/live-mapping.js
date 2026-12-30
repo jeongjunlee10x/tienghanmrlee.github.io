@@ -190,7 +190,7 @@ function apply(){
  const photograph=d.querySelector('main .mrlee-v4-hero-photo');
  if(photograph)setImage(photograph,hero);
  if(filename==='index.html'){
-  setBackground(d.querySelector('#mainContent > .hero'),hero);
+  if(!d.querySelector('#mrleeNewHome'))setBackground(d.querySelector('#mainContent > .hero'),hero);
   const futureCopy=d.querySelector('.mrlee-future-hero-copy');
   if(futureCopy)futureCopy.style.position='relative';
  }

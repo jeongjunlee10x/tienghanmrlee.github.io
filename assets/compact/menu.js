@@ -29,6 +29,7 @@ dialog::backdrop{background:#10271fb0}dialog main{height:auto;max-height:94dvh}
 #launch{position:fixed;bottom:12px;left:12px;z-index:10002;font-size:13px}
 @media(max-width:600px),(max-height:550px){.wrap{gap:12px}a,button{font-size:13px;padding:8px}section{gap:8px}section>*{font-size:14px}header{padding-bottom:9px}nav{gap:5px}}
 @media(max-height:480px){main{padding:6px 12px}.wrap{gap:6px}header{padding:0;border:0}section>*{min-height:42px}a,button{min-height:34px;padding:5px}}
+#daily[hidden]{display:none!important}
 :host([inline]) .menuBody{height:auto;overflow:visible;padding:0;background:transparent}
 :host([inline]) .wrap{width:100%;gap:14px}
 :host([inline]) header{justify-content:flex-start;flex-wrap:wrap;border:0;padding:0}
@@ -64,6 +65,7 @@ const fast=[['Trợ giảng AI','ai-mrlee.html'],['Bảng chữ cái','bang-chu-
 const extra=[['Xếp hạng tuần','bang-diem-tuan-v12.html'],['Quy tắc điểm','quy-tac-diem-mrlee.html'],['Tuyển sinh','tuyen-sinh.html'],['Học bổng','hoc-bong-han-quoc.html'],['Đăng ký tư vấn','dang-ky-tu-van.html'],['Tài khoản','dang-nhap.html'],['Đăng ký','dang-nhap.html?mode=register'],['Fresh','index.html'],['Future','future.html']];
 const groups=hub?[['Chuyên mục',links('#mrlee27Hub .mr27-cards a')],['Lối tắt',[...links('#mrlee27Hub .mr27-cta a,#mrlee27Hub .mr27-shortcuts a'),['Trợ giảng AI','ai-mrlee.html']]]]:[['Học tập',courses],['Học nhanh',fast],['Tiện ích',[...games,...extra]]];
 if(home)groups[0][1]=[...courses,...games,['Kiểm tra đầu vào','kiem-tra-dau-vao.html'],['Xếp hạng tuần','bang-diem-tuan-v12.html']];
+if(cover)groups[2][1].push(...links('#mrleeNewHome .mr27-bottom a'));
 if(!groups[0][1].length)return;
 const quest=make('dialog');quest.id='leeTasks';
 function tasks(){
@@ -79,9 +81,10 @@ head.append(title);
 if(!home){const back=make('a','Trang chủ');back.href='index.html';head.append(back)}
 if(!full)head.append(btn('Đóng',()=>dialog.close()));
 else if(home){const ai=make('a','Trợ giảng AI');ai.href='ai-mrlee.html';head.append(ai);const acct=make('a','Tài khoản');acct.href='trung-tam-hoc-vien.html';head.append(acct);const b=btn('Nhiệm vụ',tasks);b.className='primary';head.append(b)}
+if(cover){const daily=btn('Điểm danh',()=>window.dispatchEvent(new Event('studio:open')));daily.hidden=true;daily.id='daily';head.append(daily);const sync=()=>{daily.hidden=!home.hasAttribute('data-member')};sync();new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:['data-member']})}
 let current=0,page=0;
 function render(){
- const cols=innerWidth<550?2:innerWidth<900?3:4;
+ const cols=cover&&innerWidth>=1100?6:innerWidth<550?2:innerWidth<900?3:4;
  const count=cover?(cols===2?6:12):cols*Math.max(1,Math.min(6,Math.floor((innerHeight-235)/Math.max(62,Math.min(102,innerHeight*.1+12)))));
  grid.style.setProperty('--cols',cols);
  const items=groups[current][1],total=Math.ceil(items.length/count);
