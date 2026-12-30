@@ -62,3 +62,12 @@ figure{margin:12px 0}figure img{border-radius:15px;width:100%;max-height:440px;o
 .menu{position:relative;padding:8px;margin:0;z-index:1400}.menu div{display:grid;position:absolute;right:0;width:220px;top:100%;padding:18px;gap:14px;background:var(--paper);box-shadow:0 15px 42px #1235;border-radius:12px}
 .streets .leaflet-overlay-pane path{pointer-events:none}
 @media(max-width:1320px){nav{order:10;width:100%;overflow:auto;flex-wrap:nowrap;justify-content:start;white-space:nowrap}}
+.album,.fee,.video{padding:14px;background:var(--bg);border-radius:16px;margin:16px 0}
+.frame{background:#081f2b;border-radius:12px;overflow:hidden;color:white;touch-action:pan-y}
+.frame img{width:100%;height:clamp(200px,36vw,430px);object-fit:contain;vertical-align:middle}
+#unavailable{padding:20px}#unavailable a{color:#a2eedc}
+.controls,.thumbs,.video{display:flex;gap:10px;align-items:center}.controls{justify-content:space-between;margin:10px 0;font-size:14px}
+.thumbs{overflow-x:auto;position:relative;margin:10px 0}.thumbs button{padding:2px;border:2px solid transparent;flex:none}.thumbs button[aria-pressed=true]{border-color:var(--accent)}
+.thumbs img{width:84px;height:62px;object-fit:cover;display:block;border-radius:8px}
+.video{margin-bottom:4px;gap:16px}.video img{width:35%;max-width:215px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}.video span{font-size:14px}.video b{color:var(--ink);font-size:16px}
+@media(max-width:550px){.video{display:block}.video img{width:100%;max-width:none}.album{padding:8px}}

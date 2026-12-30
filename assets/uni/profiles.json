@@ -5,7 +5,7 @@
     "alias": "SNU",
     "year": 1946,
     "photo": "snu",
-    "intro": "Tại cơ sở Gwanak, sinh viên có thể tìm hiểu nhiều hướng học từ khoa học xã hội đến kỹ thuật và nông nghiệp. Trước khi chọn ngành, hãy đối chiếu tên đơn vị đào tạo với danh sách nhận hồ sơ quốc tế trong kỳ dự định nhập học.",
+    "intro": "Tại cơ sở Gwanak, sinh viên có thể tìm hiểu nhiều hướng học từ khoa học xã hội đến kỹ thuật và nông nghiệp. Trước khi chọn ngành, hãy đối chiếu tên đơn vị đào tạo với danh sách nhận hồ sơ quốc tế trong kỳ dự định nhập học. Trường mở cửa năm 1946 với chín đơn vị đào tạo bậc đại học và một trường sau đại học.",
     "fields": [
       "Khoa học xã hội",
       "Kỹ thuật",
@@ -20,13 +20,21 @@
       "Lịch sử": "https://en.snu.ac.kr/about/history/timeline",
       "Các khoa": "https://en.snu.ac.kr/about/overview/organization/educational_organizations",
       "Học bổng": "https://en.snu.ac.kr/admission/undergraduate/scholarships/before_admission",
-      "Tuyển sinh": "https://en.snu.ac.kr/admission"
+      "Tuyển sinh": "https://en.snu.ac.kr/admission",
+      "Học phí hệ tiếng": "https://lei.snu.ac.kr/mobile/kr/klec/regular/admission.jsp"
     },
     "dormPhoto": [
       "snu-dorm",
       "Khu Gwanaksa năm 2010, ảnh tư liệu toàn khu",
       "Snowfalcon cu · Phạm vi công cộng",
       "https://commons.wikimedia.org/wiki/File:Newgwanaskacomplete.JPG"
+    ],
+    "tuition": "Lớp tiếng Hàn chính quy buổi sáng 1.800.000 KRW/kỳ, buổi chiều 1.650.000 KRW/kỳ. Lớp nghiên cứu 1.450.000 KRW/kỳ. Nút tính thử sử dụng lớp sáng.",
+    "perTerm": 1800000,
+    "application": null,
+    "video": [
+      "WjhETBVgRWE",
+      "SHINE giới thiệu khu nội trú Gwanak"
     ]
   },
   "경희대학교": {
@@ -46,13 +54,31 @@
     "scholar": "Tài liệu tuyển sinh năm 2026 có mục trợ cấp cho một số sinh viên nhận học bổng toàn phần từ chính phủ nước mình. Phải kiểm tra điều kiện quốc gia, chương trình và kết quả học tập. Chưa dùng mức này để dự toán năm 2027.",
     "sources": {
       "Danh bạ khoa": "https://haksa.khu.ac.kr/nhaksa/user/contents/view.do?menuNo=21200092",
-      "Tuyển sinh và học bổng 2026": "https://iadmission.khu.ac.kr/upload/contents/202602/202602201249323600.pdf#page=26"
+      "Tuyển sinh và học bổng 2026": "https://iadmission.khu.ac.kr/upload/contents/202602/202602201249323600.pdf#page=26",
+      "Học phí hệ tiếng": "https://klc.khu.ac.kr/bbs/content.php?co_id=a_122"
     },
     "dormPhoto": [
       "khu-dorm",
       "Ký túc xá số 2 về đêm, năm 2016. Tòa này khác Sehwa Hall ở Seoul.",
       "1997au · CC BY-SA 4.0",
       "https://commons.wikimedia.org/wiki/File:KyungHee_University_secondary_dormitory.jpg"
+    ],
+    "tuition": "Trung tâm KLC công bố 1.610.000 KRW cho khóa chính quy và 80.000 KRW phí đăng ký. Trường yêu cầu đăng ký ít nhất hai kỳ nếu cần xin visa. Kiểm tra đúng trung tâm và cơ sở trước khi dùng mức này.",
+    "perTerm": 1610000,
+    "application": 80000,
+    "video": [
+      "6KSTL8LBXK4",
+      "Phòng ở tại Sehwa Hall, Seoul"
+    ],
+    "gallery": [
+      [
+        "https://sewhahall.khu.ac.kr/home/khsewhahall/www/bbs/upload/image/09122816443277_3.jpg",
+        "Sehwa Hall · Nội thất và tiện ích"
+      ],
+      [
+        "https://sewhahall.khu.ac.kr/home/khsewhahall/www/bbs/upload/image/09122816443277_4.jpg",
+        "Sehwa Hall · Không gian chung"
+      ]
     ]
   },
   "성결대학교": {
@@ -61,15 +87,50 @@
     "alias": "SKU Sung Kyul",
     "phone": "031-467-8242",
     "phoneLabel": "Viện ngôn ngữ",
-    "intro": "Trường ở Anyang, tỉnh Gyeonggi. Khi tìm hiểu ngành Phúc lợi xã hội, hãy xem định hướng đào tạo nhân viên công tác xã hội của khoa. Nếu đăng ký hệ tiếng, liên hệ trực tiếp Viện ngôn ngữ để hỏi chỗ ở cho kỳ sắp tới.",
+    "intro": "Trường ở Anyang, tỉnh Gyeonggi. Khi tìm hiểu ngành Phúc lợi xã hội, hãy xem định hướng đào tạo nhân viên công tác xã hội của khoa. Nếu đăng ký hệ tiếng, liên hệ trực tiếp Viện ngôn ngữ để hỏi chỗ ở cho kỳ sắp tới. Trường khởi đầu năm 1962. Năm 1975, khu đất được hiến tặng tại Anyang tạo tiền đề để phát triển cơ sở tại đây.",
     "fields": [
       "Phúc lợi xã hội · 사회복지학과"
     ],
     "dorm": "Album của Viện ngôn ngữ có ảnh mặt ngoài, bếp, phòng ở, khu đa năng và nhà vệ sinh. Loại phòng được cấp cần xác nhận theo đợt.",
     "housing": "https://www.sungkyul.ac.kr/sklanguage/3601/subview.do",
     "sources": {
-      "Khoa Phúc lợi xã hội": "https://www.sungkyul.ac.kr/sksw/6056/subview.do"
-    }
+      "Khoa Phúc lợi xã hội": "https://www.sungkyul.ac.kr/sksw/6056/subview.do",
+      "Học phí hệ tiếng": "https://www.sungkyul.ac.kr/sklanguage/3596/subview.do",
+      "Lịch sử cơ sở": "https://fund.sungkyul.ac.kr/sub01-02"
+    },
+    "tuition": "Mỗi kỳ 1.100.000 KRW, yêu cầu đăng ký và đóng trước học phí bốn kỳ (4.400.000 KRW). Phí hồ sơ 50.000 KRW không hoàn lại. Bảo hiểm tham khảo 100.000 KRW/năm và giáo trình 60.000 KRW tính riêng.",
+    "perTerm": 1100000,
+    "application": 50000,
+    "video": [
+      "l0JfCluVH1o",
+      "Tham quan khuôn viên Sungkyul"
+    ],
+    "gallery": [
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_01.jpg",
+        "Tòa nhà"
+      ],
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_02.jpg",
+        "Bếp"
+      ],
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_03.jpg",
+        "Không gian sinh hoạt"
+      ],
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_04.jpg",
+        "Phòng ngủ"
+      ],
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_05.jpg",
+        "Khu giặt đồ"
+      ],
+      [
+        "https://www.sungkyul.ac.kr/sites/sklanguage/images/con_sklanguage_dorm_06.jpg",
+        "Phòng tắm"
+      ]
+    ]
   },
   "연세대학교": {
     "name": "Đại học Yonsei",
@@ -77,7 +138,17 @@
     "website": "https://www.yonsei.ac.kr/",
     "photo": "yonsei",
     "housing": "https://dorm.yonsei.ac.kr/sub.php?code=080101",
-    "dorm": "Muak 1 tại Sinchon, Seoul có phòng đọc, phòng máy tính, khu thể thao, giặt đồ, nhà ăn và cửa hàng. Thông tin này không áp dụng cho cơ sở ở Wonju."
+    "dorm": "Muak 1 tại Sinchon, Seoul có phòng đọc, phòng máy tính, khu thể thao, giặt đồ, nhà ăn và cửa hàng. Thông tin này không áp dụng cho cơ sở ở Wonju.",
+    "tuition": "Yonsei KLI công bố học phí năm 2027 là 1.960.000 KRW/kỳ, phí đăng ký không hoàn lại 130.000 KRW. Chưa bao gồm giáo trình.",
+    "perTerm": 1960000,
+    "application": 130000,
+    "sources": {
+      "Học phí hệ tiếng": "https://www.yskli.com/course.php?mid=E01_01"
+    },
+    "video": [
+      "m131bQSYF9o",
+      "Bên trong tòa Muak 3 qua góc nhìn sinh viên Điều dưỡng"
+    ]
   },
   "고려대학교": {
     "name": "Đại học Korea",
@@ -85,7 +156,67 @@
     "website": "https://www.korea.ac.kr/",
     "alias": "KU Koryo",
     "housing": "https://dorm.korea.ac.kr/front/content/5",
-    "dorm": "Anam International House, Seoul có nhiều loại phòng, gồm cả phòng đơn và phòng đôi. Chỉ tiêu thay đổi theo tòa và khu ở. Hãy kiểm tra cơ sở Sejong riêng nếu học tại đó."
+    "dorm": "Anam International House, Seoul có nhiều loại phòng, gồm cả phòng đơn và phòng đôi. Chỉ tiêu thay đổi theo tòa và khu ở. Hãy kiểm tra cơ sở Sejong riêng nếu học tại đó.",
+    "tuition": "Học phí khóa tiếng Hàn chính quy 1.800.000 KRW/kỳ. Phí xét đơn 120.000 KRW không hoàn lại.",
+    "perTerm": 1800000,
+    "application": 120000,
+    "sources": {
+      "Học phí hệ tiếng": "https://klc.korea.ac.kr/klckor/course/regular_guide.do"
+    },
+    "video": [
+      "nk7cEGhxrg4",
+      "Anam International House khi mở cửa năm 2020"
+    ],
+    "gallery": [
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/ac4ea1a5-57da-42b9-8fc8-5bea8fe9bd2e",
+        "Anam International House"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/b157135d-cdd9-4e35-a2e6-10a17be7865d",
+        "Sảnh chính"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/91df968c-0000-46bf-ad1d-cf342444fa73",
+        "Sảnh tiếp khách"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/03293ce0-8e5f-49bb-a587-1b702be6e61a",
+        "Phòng đơn"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/cfe95071-74db-4820-9feb-426eee6188cf",
+        "Phòng đôi"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/d7703c77-6cc0-4b94-ab68-dcab8ece977b",
+        "Phòng dành cho giảng viên"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/65fe8e85-c197-4723-8f50-e3286bf18294",
+        "Bếp dành cho giảng viên"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/bd9e25a0-7612-40cc-a962-95318efc38a1",
+        "Phòng khách gia đình"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/1ce787c9-ddb4-4ef3-a46f-29966c4ef349",
+        "Phòng gia đình"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/119bc702-5f17-40dd-8671-ed78a2fe25d0",
+        "Phòng ngủ gia đình"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/287716f2-fea8-4040-849b-fe3ea0081b24",
+        "Nhà ăn"
+      ],
+      [
+        "https://dorm.korea.ac.kr/front/attach/preview/d4c10306-4eda-4b11-a723-753c31d33c69",
+        "Bếp nhà ăn"
+      ]
+    ]
   },
   "한양대학교": {
     "name": "Đại học Hanyang",
@@ -93,8 +224,46 @@
     "housing": "https://www.dormitory.hanyang.ac.kr/html/info/facilitiesguide3",
     "dorm": "Xem ảnh nội thất khu sinh viên số 2 và tòa Gaenari tại Seoul. Cơ sở ERICA ở Ansan có cổng quản lý riêng.",
     "sources": {
-      "KTX ERICA": "https://hydorm.hanyang.ac.kr/service/content/info_02_3/index.do"
-    }
+      "KTX ERICA": "https://hydorm.hanyang.ac.kr/service/content/info_02_3/index.do",
+      "Học phí hệ tiếng": "https://iie.hanyang.ac.kr/front/regular/admission/tuition"
+    },
+    "tuition": "Viện Giáo dục Quốc tế công bố mức 1.850.000 KRW. Phí đăng ký 150.000 KRW không hoàn lại. Dự trù thêm khoảng 55.000 KRW giáo trình mỗi kỳ.",
+    "perTerm": 1850000,
+    "application": 150000,
+    "video": [
+      "Yv2stirS2K4",
+      "Sinh viên giới thiệu phòng ký túc xá Hanyang"
+    ],
+    "gallery": [
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/1_1.jpg",
+        "Khu sinh viên số 2 · Phòng ở"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/1_2.jpg",
+        "Khu sinh viên số 2 · Giường và tủ"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/1_3.jpg",
+        "Khu sinh viên số 2 · Tủ đồ"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/2_1.jpg",
+        "Gaenari · Phòng ở"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/2_2.jpg",
+        "Gaenari · Giường ngủ"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/2_3.jpg",
+        "Gaenari · Nội thất"
+      ],
+      [
+        "https://www.dormitory.hanyang.ac.kr/images/sub/2_4.jpg",
+        "Gaenari · Phòng tắm"
+      ]
+    ]
   },
   "서울신학대학교": {
     "name": "Đại học Thần học Seoul",
@@ -104,7 +273,11 @@
       "Hồ sơ hệ tiếng": "https://klei.stu.ac.kr/application/application_document_info.php",
       "Liên hệ": "https://portal.stu.ac.kr/p/INTMENSDT/"
     },
-    "phone": "032-340-9114"
+    "phone": "032-340-9114",
+    "video": [
+      "HjDRGDb3PMM",
+      "Tham quan ký túc xá nam STU"
+    ]
   },
   "서울과학종합대학원대학교": {
     "address": "서울특별시 서대문구 이화여대2길 46",
@@ -119,6 +292,203 @@
     "slug": "dai-hoc-dongguk",
     "sources": {
       "Địa chỉ cơ sở Seoul": "https://www.dongguk.edu/campus/contact/seoul"
-    }
+    },
+    "video": [
+      "bVQloL0pk5Y",
+      "Khám phá khu nội trú Namsan"
+    ]
+  },
+  "성균관대학교": {
+    "video": [
+      "76oAWs7RnU4",
+      "Trải nghiệm sống ở Myeongnyun"
+    ]
+  },
+  "부산대학교": {
+    "video": [
+      "AUgZ7vMZYwA",
+      "Tham quan khu nội trú PNU"
+    ]
+  },
+  "이화여자대학교": {
+    "video": [
+      "AEcJeekatw8",
+      "Cuộc sống ở E-House, Đại học Nữ Ewha"
+    ]
+  },
+  "건국대학교": {
+    "video": [
+      "L1h--WFsZmw",
+      "Tham quan KTX KU:L House"
+    ]
+  },
+  "세종대학교": {
+    "video": [
+      "sosIDSTkEjk",
+      "Kinh nghiệm sống tại KTX Hạnh Phúc"
+    ]
+  },
+  "단국대학교": {
+    "video": [
+      "gv899H6xDlM",
+      "Tòa Jinri, cơ sở Jukjeon"
+    ]
+  },
+  "한국외국어대학교": {
+    "video": [
+      "PrifcJ6DcgU",
+      "HUFS DORM tại Global Campus"
+    ]
+  },
+  "서강대학교": {
+    "video": [
+      "BtgwleJhMdA",
+      "Hai khu nội trú Gonzaga và Bellarmino"
+    ]
+  },
+  "중앙대학교": {
+    "video": [
+      "zF2FOPs8Etg",
+      "Đại sứ sinh viên giới thiệu phòng ở"
+    ]
+  },
+  "인하대학교": {
+    "video": [
+      "fPkaLoguosU",
+      "Sinh viên Inha chia sẻ trải nghiệm nội trú"
+    ]
+  },
+  "충남도립대학교": {
+    "gallery": [
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img1.jpg",
+        "Hành lang"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img2.jpg",
+        "Phòng giặt"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img3.jpg",
+        "Phòng ở"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img4.jpg",
+        "Tòa Yeoljeong"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img5.jpg",
+        "Phòng đa năng"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img6.jpg",
+        "Máy bán hàng"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img7.jpg",
+        "Bếp"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img8.jpg",
+        "Sảnh"
+      ],
+      [
+        "https://www.cnsu.ac.kr/images/sub/s0515_img9.jpg",
+        "Khu nghỉ"
+      ]
+    ],
+    "housing": "https://www.cnsu.ac.kr/univ/unilife/facilities/livng/passion-hall.do"
+  },
+  "청강문화산업대학교": {
+    "gallery": [
+      [
+        "https://www.ck.ac.kr/wp-content/themes/ck/images/aux-org/dormitory_img01.png",
+        "Phòng ngủ"
+      ],
+      [
+        "https://www.ck.ac.kr/wp-content/uploads/2019/04/20190409_090056.jpg",
+        "Khu giặt đồ"
+      ],
+      [
+        "https://www.ck.ac.kr/wp-content/themes/ck/images/aux-org/dormitory_img03.png",
+        "Phòng nghỉ"
+      ],
+      [
+        "https://www.ck.ac.kr/wp-content/themes/ck/images/aux-org/dormitory_img04.png",
+        "Nhà ăn"
+      ],
+      [
+        "https://www.ck.ac.kr/wp-content/themes/ck/images/aux-org/dormitory_img05.png",
+        "Nhà bếp"
+      ],
+      [
+        "https://www.ck.ac.kr/wp-content/themes/ck/images/aux-org/dormitory_img06.png",
+        "Phòng hội thảo"
+      ]
+    ],
+    "housing": "https://www.ck.ac.kr/aux-org/dormitory"
+  },
+  "광주대학교": {
+    "gallery": [
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/image/2025/12/94d224998f140f3b157f27a7793d9d91.jpg",
+        "Khu ăn uống"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/03/2a9573e06cc537d55fcd44744ece8ac0.jpg",
+        "Phòng ở"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/03/fdc27801899f163dc87f6f542a944174.jpg",
+        "Bàn học và giường"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/03/d5b5a4485b65306244a8dd0d075bb66c.jpg",
+        "Không gian phòng"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/03/92603b4f60e26510872ad738881e0b2a.jpg",
+        "Giường tầng"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/01/9c0a98c0122f079ffa1bbc6a5380d8a4.jpg",
+        "Khu sinh hoạt chung"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/08/bb42788ea39df93a178d8676094ec2e6.jpg",
+        "Bàn sinh hoạt"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/01/53343eba7bc23bf76cbd55d7634d278f.jpg",
+        "Khu tập luyện"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/01/d00ada30cedd2add1f94dbf982a46306.jpg",
+        "Phòng vệ sinh"
+      ],
+      [
+        "https://dorm.gwangju.ac.kr/storage/upload/maewon/2026/01/5e90de33d633586e67fee369cf5915ea.jpg",
+        "Khu giặt sấy"
+      ]
+    ],
+    "housing": "https://dorm.gwangju.ac.kr/"
+  },
+  "안양대학교": {
+    "gallery": [
+      [
+        "https://www.anyang.ac.kr/_res/anyang/_share/img/contents/img_dormitory.png",
+        "Phòng ở tại Anyang"
+      ]
+    ],
+    "housing": "https://www.anyang.ac.kr/main/activities/dormitory.do"
+  },
+  "대구예술대학교": {
+    "gallery": [
+      [
+        "https://www.dgau.ac.kr/imgs/s4221/img_01.jpg",
+        "Tòa nhà trong trang giới thiệu KTX"
+      ]
+    ],
+    "housing": "https://www.dgau.ac.kr/content/4221"
   }
 }
