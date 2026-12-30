@@ -52,7 +52,7 @@ export async function buildSchools(root,out,origin){
   <link rel="stylesheet" href="assets/uni/directory.css"><link rel="stylesheet" href="assets/mrlee-live/live.css"><script type="module" src="assets/mrlee-live/live.js"></script><script defer src="assets/uni/directory.js"></script><script type="module" src="assets/campus/account.js"></script></head>
   <body class="${atlas?'atlas':''}"><header class="site-header"><a class="logo" href="index.html"><img src="assets/branding/logo-mrlee.png" alt="">MR LEE</a><nav>${nav.map(([path,t])=>'<a '+(path===(x?dir:page)?'aria-current="page" ':'')+'href="'+path+'.html">'+t+'</a>').join('')}</nav>
   <button id="theme" aria-label="Đổi giao diện Tươi mới hoặc Viễn tưởng">Fresh / Future</button><a class="cp-account" href="dang-nhap.html">Tài khoản</a><a class="cta" href="tuyen-sinh.html#dang-ky">Đăng ký tư vấn</a><span class="header-inner"></span><details class="menu"><summary>Menu</summary><div><a href="trung-tam-hoc-vien.html">Hồ sơ học viên</a><a href="ai-mrlee.html">Trợ giảng AI</a><a href="hoc-bong-han-quoc.html">Học bổng</a><a href="lich-su-hoc-tap.html">Lịch sử</a><a href="ban-do-dai-hoc-han-quoc-chi-tiet.html">Bản đồ chi tiết cũ</a></div></details></header>
-  <main>${body}</main>${atlas?'':contacts}</body></html>`;
+  <main>${body}</main>${atlas?'':contacts}${page===dir?'<script defer src="/assets/community/nav.js"></script>':''}</body></html>`;
  }
  function media(x){
   const photos=x.gallery||[], video=x.video;

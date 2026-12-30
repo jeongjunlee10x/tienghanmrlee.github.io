@@ -26,7 +26,7 @@ button:disabled{opacity:.48;cursor:default}
 footer{font-size:14px}footer[hidden]{display:none}
 dialog{width:min(94vw,980px);border:0;border-radius:18px;padding:0;max-height:96dvh}
 dialog::backdrop{background:#10271fb0}dialog main{height:auto;max-height:94dvh}
-#launch{position:fixed;bottom:12px;left:12px;z-index:10002;font-size:13px}
+#launch{position:fixed;bottom:var(--mr-menu-bottom,12px);left:12px;z-index:10002;font-size:13px}
 @media(max-width:600px),(max-height:550px){.wrap{gap:12px}a,button{font-size:13px;padding:8px}section{gap:8px}section>*{font-size:14px}header{padding-bottom:9px}nav{gap:5px}}
 @media(max-height:480px){main{padding:6px 12px}.wrap{gap:6px}header{padding:0;border:0}section>*{min-height:42px}a,button{min-height:34px;padding:5px}}
 #daily[hidden]{display:none!important}

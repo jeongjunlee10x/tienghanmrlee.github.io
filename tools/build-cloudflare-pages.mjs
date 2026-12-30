@@ -296,6 +296,7 @@ const workers=Array.from({length:16},async()=>{
   }
   if(item.ext===".html"){
    next=renderCampus(next,item.rel);
+   if(/^(index|future|hoc-tieng-han|cong-dong|bang-diem-tuan-v12|tuyen-sinh|tra-cuu-truong-dai-hoc|kiem-tra-online|kiem-tra-topik|tai-ung-dung)\.html$/.test(item.rel))next=next.replace('</body>','<script defer src="/assets/community/nav.js"></script></body>');
    if(['index.html','future.html'].includes(item.rel))next=next.replaceAll('<a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>','<a href="tra-cuu-truong-dai-hoc.html">Tra cứu trường</a><a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>');
    if(item.rel==='admin.html')next=next.replace('<div class="topbar-right">','<div class="topbar-right"><button id="manageSchools" type="button">Quản lý trường</button>').replace('</body>','<script defer src="assets/uni/manage.js"></script></body>');
   }
