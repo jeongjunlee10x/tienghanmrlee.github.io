@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/index.html';
 await fs.mkdir('artifacts/v3-theme',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
 const sizes=[
  ['compact',320,568],['phone',390,844],['landscape',667,375],
  ['tablet',768,1024],['desktop',1440,900]
@@ -63,7 +63,7 @@ try{
     });
     assert.equal(photo.theme,theme,label+' selection persisted');
     assert.equal(photo.current.length,1,label+' one active image '+JSON.stringify(photo));
-    assert(photo.current[0].src.includes('01-trang-chu-'+theme+'.webp'),label+' theme-specific photo');
+    assert(photo.current[0].src.includes('assets/compact/studio.webp'),label+' shared studio photo');
     assert.equal(photo.current[0].loading,'eager',label+' active photo eager');
     assert.equal(photo.current[0].priority,'high',label+' active photo high priority');
     assert.equal(photo.inactive.length,0,label+' inactive image not loaded');
@@ -77,8 +77,9 @@ try{
        copy:box('#mrleeNewHome .mr27-hero-copy'),media:box('#mrleeNewHome .mr27-hero-media')};
     });
     assert(hero.hero.x>=-2&&hero.hero.right<=width+2,label+' hero extends beyond viewport '+JSON.stringify(hero));
-    if(width<900)assert(hero.media.y>=hero.copy.bottom-5,label+' mobile hero photo overlaps text');
-    else assert(hero.copy.right<=hero.media.x+5,label+' tablet/desktop hero copy overlaps photo');
+    assert(Math.abs(hero.media.width-hero.hero.width)<3&&Math.abs(hero.media.height-hero.hero.height)<3,label+' full bleed');
+    assert(hero.copy.x>=hero.hero.x&&hero.copy.right<=hero.hero.right+1&&hero.copy.bottom<=hero.hero.bottom+1,label+' contained copy');
+    if(width>=1100)assert(hero.copy.right<hero.hero.x+hero.hero.width*.62,label+' keep faces clear');
     await page.screenshot({path:'artifacts/v3-theme/'+size+'-'+theme+'-home.png',animations:'disabled'});
 
     await page.reload({waitUntil:'domcontentloaded'});

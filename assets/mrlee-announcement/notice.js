@@ -1,4 +1,4 @@
-/* MR LEE - One ranking announcement per Firebase sign-in on the main page. */
+/* MR LEE - Daily welcome and server-confirmed attendance. */
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { firebaseConfig, isFirebaseConfigured } from '../../firebase-config.js';
@@ -6,12 +6,10 @@ import { firebaseConfig, isFirebaseConfigured } from '../../firebase-config.js';
 const ID = 'mrleeRankingAnnouncement';
 const NOTICE_ID = 'quest-weekly-20261228';
 let activeStorageKey = null;
-let lastUserUid = null;
 let lastFocused = null;
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key) { try { localStorage.setItem(key,'1'); } catch { /* private browsing */ } },
-  del(key) { try { localStorage.removeItem(key); } catch { /* private browsing */ } }
 };
 
 function markup() {
@@ -93,7 +91,7 @@ function update(){
  const login=m?.history?.find(x=>x.type==='login'&&x.day===day);
  if(!login||failed){
   add('p',failed?'Chưa xác nhận được điểm danh.':'Đang đồng bộ điểm danh…');
-  add('button','Điểm danh hôm nay').onclick=e=>{e.target.disabled=true;window.dispatchEvent(new Event('studio:retry'))};
+  if(failed)add('button','Điểm danh hôm nay').onclick=e=>{e.target.disabled=true;window.dispatchEvent(new Event('studio:retry'))};
   return;
  }
  const tasks=(m.tasks||[]).filter(t=>t.code.startsWith('d'));

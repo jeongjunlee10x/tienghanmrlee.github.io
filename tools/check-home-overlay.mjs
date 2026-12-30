@@ -8,10 +8,10 @@ const css=fs.readFileSync('assets/mrlee-ui2027/rebuild-home-v2.css','utf8');
 assert(html.includes('id="mrleeNewHome"'),'New editorial homepage absent');
 assert(html.includes('class="mr27-hero-copy"')&&html.includes('class="mr27-hero-media"'),
  'Separate text and photograph regions are required');
-for(const image of ['01-trang-chu-fresh.webp','01-trang-chu-future.webp']){
- const src='assets/images/heroes/'+image;
- const own=fs.readFileSync(image.includes('future')?'future.html':'index.html','utf8');
- assert(own.includes('src="'+src+'"'),'Independent theme image not in own markup: '+src);
+for(const file of ['index.html','future.html']){
+ const src='assets/compact/studio.webp';
+ const own=fs.readFileSync(file,'utf8');
+ assert(own.includes('src="'+src+'"'),'Missing shared photo on '+file);
  const data=fs.readFileSync(src);
  assert(data.length>100000 && data.toString('ascii',0,4)==='RIFF'&&data.toString('ascii',8,12)==='WEBP',
   'Missing valid high-definition theme image '+src);

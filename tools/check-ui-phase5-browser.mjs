@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
 fs.mkdirSync('artifacts/phase5',{recursive:true});
 const cases=[
  {file:'index.html',kind:'home',box:'#mrleeNewHome .mr27-hero',copy:'.mr27-hero-copy',media:'.mr27-hero-media',cards:'.mr27-tile',count:8},
@@ -149,7 +149,12 @@ try{
       assert(geometry.documentWidth<=geometry.viewport+2,'Lesson grid overflow '+size);
      }else{
       assert(geometry.copy&&geometry.media,'Missing hero columns '+test.file);
-      if(width>=900){
+      if(test.kind==='home'){
+       const {media,box,copy}=geometry;
+       assert(Math.abs(media.width-box.width)<3&&Math.abs(media.height-box.height)<3,'Full bleed home');
+       assert(copy.x>=box.x&&copy.right<=box.right+1&&copy.bottom<=box.bottom+1,'Contained copy');
+       assert.equal(geometry.loaded,1);
+      }else if(width>=900){
        assert(geometry.copy.right<=geometry.media.x+9,'Text overlaps photo '+test.file+' '+size);
       }else{
        assert(geometry.media.y>=geometry.copy.bottom-9,'Photo overlaps mobile text '+test.file+' '+size);
