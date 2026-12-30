@@ -18,6 +18,40 @@ $('#theme').onclick=()=>{
 for(const el of all('[data-task]')){
  const key='mrlee.docs.'+el.dataset.task;el.checked=load(key,false);el.onchange=()=>persist(key,el.checked);
 }
+if($('#prefill'))$('#prefill').onclick=ev=>{
+ const form=$('#cost'),fields=form.querySelectorAll('input');
+ fields[0].value=ev.currentTarget.dataset.fee;
+ if(!fields[3].value)fields[3].value=ev.currentTarget.dataset.apply;
+ if(!fields[2].value)fields[2].value='0';
+ form.closest('details').open=true;fields[1].focus();
+ $('output').textContent='Học phí hệ tiếng và phí đăng ký (nếu có) đã được điền. Cộng thêm tiền đặt cọc vào phí một lần nếu cần.';
+};
+const slides=all('[data-slide]');
+if(slides.length){
+ let current=0,touch;
+ const large=$('#mainImage');
+ function show(index){
+  current=(index+slides.length)%slides.length;
+  const thumb=slides[current].querySelector('img');
+  $('#unavailable').hidden=true;large.hidden=false;
+  large.alt=thumb.alt;large.src=thumb.src;$('#original').href=thumb.src;
+  $('#caption').textContent=(current+1)+'/'+slides.length+' · '+thumb.alt;
+  slides.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+  $('.thumbs').scrollLeft=slides[current].offsetLeft-$('.thumbs').clientWidth/2+40;
+ }
+ large.onerror=()=>{large.hidden=true;$('#unavailable').hidden=false};
+ slides.forEach((b,i)=>b.onclick=()=>show(i));
+ $('#prev').onclick=()=>show(current-1);$('#next').onclick=()=>show(current+1);
+ if(slides.length===1)$('#prev').hidden=$('#next').hidden=true;
+ $('.album').onkeydown=ev=>{
+  if(['ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();show(current+(ev.key==='ArrowLeft'?-1:1))}
+ };
+ $('.frame').ontouchstart=ev=>{touch=ev.touches[0].clientX};
+ $('.frame').ontouchend=ev=>{
+  const dx=ev.changedTouches[0].clientX-touch;if(Math.abs(dx)>55)show(current+(dx<0?1:-1));
+ };
+ show(0);
+}
 if($('#cost'))$('#cost').onsubmit=ev=>{
  ev.preventDefault();
  let [fee,n,rate,one,rent,life,fx]=[...ev.target.querySelectorAll('input')].map(x=>Number(x.value));
@@ -155,6 +189,8 @@ function draw(){
   }else{
    if(x.photo){const img=make('img');img.src='assets/uni/'+x.photo+'.jpg';img.alt=x.name;img.loading='lazy';card.append(img)}
    card.append(make('small',[...new Set(x.campuses.map(c=>c.area))].join(' · ')),link(x.name,x.path+'.html'),make('p',x.ko+' · '+x.en),make('small',[x.kind,x.owner,x.year,x.housing?'Có thông tin KTX':''].filter(Boolean).join(' · ')));
+   if(x.perTerm)card.append(make('b','Hệ tiếng · '+x.perTerm.toLocaleString('vi-VN')+' KRW/kỳ'));
+   if(x.gallery||x.dormPhoto||x.video)card.append(make('small',[x.gallery||x.dormPhoto?'Ảnh KTX':'',x.video?'Video':''].filter(Boolean).join(' · ')));
    if(x.fields)card.append(make('p',x.fields.join(' · ')));
    const bar=make('div',null,'toolbar'),fav=make('button'),add=make('button');fav.dataset.save=x.id;add.dataset.add=x.id;
    bar.append(link('Chi tiết',x.path+'.html'),link('Bản đồ','ban-do-dai-hoc-han-quoc.html?id='+x.id),fav,add);card.append(bar);
@@ -164,10 +200,12 @@ function draw(){
  $('#more').hidden=limit>=filtered.length;sync();
 }
 function filter(){
+ const budget=Number($('#budget')?.value);
  const term=normalize($('#search').value),rg=$('#region').value,kind=$('#kind').value,owner=$('#owner')?.value,info=$('#info')?.value;
  filtered=[];limit=18;
  for(const x of items){
-  if(savedOnly&&!saved.has(x.id)||kind&&kind!==x.kind||owner&&owner!==x.owner||info&&!x[info]&&!(info==='fields'&&x.historyFields))continue;
+  if(budget&&(!x.perTerm||x.perTerm>budget))continue;
+  if(savedOnly&&!saved.has(x.id)||kind&&kind!==x.kind||owner&&owner!==x.owner||info&&!x[info]&&!(info==='gallery'&&x.dormPhoto)&&!(info==='fields'&&x.historyFields))continue;
   for(const c of x.campuses){
    if(rg&&rg!==c.region||term&&!normalize([x.name,x.ko,x.en,x.alias,c.address,c.area,c.city,...x.fields||[],...x.historyFields||[]].join('|')).includes(term))continue;
    filtered.push({x,c});if(!atlas)break;
@@ -179,7 +217,7 @@ async function start(){
  items=await fetch('universities-index.json').then(r=>r.json());
  if(!$('#search'))return;
  if(atlas)try{await createMap()}catch{atlas.textContent='Không tải được lớp bản đồ. Bạn vẫn có thể tra cứu địa chỉ trong danh sách.'}
- if($('#info')&&params.get('info')==='housing')$('#info').value='housing';
+ if($('#info')&&['housing','gallery','video','tuition'].includes(params.get('info')))$('#info').value=params.get('info');
  const target=items.find(x=>x.id===params.get('id'));
  $('#search').value=target?.ko||params.get('q')||'';
  $('#region').value=params.get('region')||'';

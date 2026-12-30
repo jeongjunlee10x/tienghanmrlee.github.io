@@ -54,12 +54,27 @@ export async function buildSchools(root,out,origin){
   <button id="theme" aria-label="Đổi giao diện Tươi mới hoặc Viễn tưởng">Fresh / Future</button><a class="cp-account" href="dang-nhap.html">Tài khoản</a><a class="cta" href="tuyen-sinh.html#dang-ky">Đăng ký tư vấn</a><span class="header-inner"></span><details class="menu"><summary>Menu</summary><div><a href="trung-tam-hoc-vien.html">Hồ sơ học viên</a><a href="ai-mrlee.html">Trợ giảng AI</a><a href="hoc-bong-han-quoc.html">Học bổng</a><a href="lich-su-hoc-tap.html">Lịch sử</a><a href="ban-do-dai-hoc-han-quoc-chi-tiet.html">Bản đồ chi tiết cũ</a></div></details></header>
   <main>${body}</main>${atlas?'':contacts}</body></html>`;
  }
+ function media(x){
+  const photos=x.gallery||[], video=x.video;
+  if(video&&!/^[a-zA-Z0-9_-]{11}$/.test(video[0]))throw Error('Video '+x.ko);
+  for(const [url] of photos){
+   const u=new URL(url);
+   if(u.protocol!=='https:'||u.hostname!==new URL(x.housing).hostname)throw Error('Ảnh ngoài nguồn '+x.ko);
+  }
+  const album=photos.length?`<section class="album" aria-label="Ảnh ký túc xá">
+  <div class="frame"><a id="original" target="_blank" rel="noopener" href="${e(photos[0][0])}"><img id="mainImage" loading="lazy" src="${e(photos[0][0])}" alt="${e(photos[0][1])}"></a>
+  <p id="unavailable" hidden>Không tải được ảnh. ${ext(x.housing,'Xem trực tiếp tại trường')}</p></div>
+  <div class="controls"><button id="prev" aria-label="Ảnh trước">←</button><strong aria-live="polite" id="caption">${e(photos[0][1])}</strong><button id="next" aria-label="Ảnh sau">→</button></div>
+  <div class="thumbs">${photos.map(([src,label],i)=>'<button data-slide="'+i+'" aria-pressed="'+(i===0)+'"><img loading="lazy" src="'+e(src)+'" alt="'+e(label)+'"></button>').join('')}</div>
+  <small>Ảnh từ ${ext(x.housing,x.ko)} · Chọn ảnh lớn để mở bản gốc. Trang thiết bị có thể thay đổi theo từng phòng.</small></section>`:'';
+  return album+(video?`<a class="video" href="https://www.youtube.com/watch?v=${video[0]}" target="_blank" rel="noopener noreferrer"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${video[0]}/hqdefault.jpg"><span>▶ Xem trên YouTube ↗<br><b>${e(video[1])}</b></span></a><small>Video tham khảo từ trường hoặc người học. Đối chiếu với thông tin hiện tại của từng cơ sở.</small>`:'');
+ }
  const lookup='<div class="toolbar"><input id="search" type="search" aria-label="Tìm trường" placeholder="Tên trường, tên viết tắt, khu vực…" autocomplete="off"><select id="region" aria-label="Khu vực"><option value="">Mọi khu vực</option>'+Object.entries(regions).map(([k,v])=>'<option value="'+k+'">'+e(v)+'</option>').join('')+'</select><select id="kind" aria-label="Loại trường"><option value="">Loại trường</option><option>Đại học</option><option>Cao đẳng</option><option>Sau đại học</option><option>Khác</option></select><button id="reset">Đặt lại</button></div>';
  const list='<aside><p id="count" role="status"></p><div id="results"></div><button id="more">Xem thêm</button></aside>';
  const compare='<button id="compare">So sánh</button><dialog id="modal"></dialog>';
  const form='<select id="owner" aria-label="Loại hình"><option value="">Loại hình</option><option>Tư thục</option><option>Công lập</option><option>Quốc lập</option></select>';
  const directory=`<section class="hero"><small>대한민국 대학 안내</small><h1>Khám phá các trường đại học Hàn Quốc</h1><p>Tìm theo tên tiếng Việt, tiếng Anh, tiếng Hàn hoặc lĩnh vực đào tạo đã có dữ liệu.</p>${lookup}</section>
- <div class="toolbar">${form}<select id="info" aria-label="Thông tin có sẵn"><option value="">Thông tin có sẵn</option><option value="housing">Ký túc xá</option><option value="scholar">Học bổng</option><option value="fields">Ngành đào tạo</option><option value="point">Có vị trí tham khảo</option></select><button id="saved">Đã lưu</button>${compare}<button id="view">Danh sách</button><a class="solid" href="${map}.html">Mở bản đồ ↗</a></div>
+ <div class="toolbar">${form}<select id="info" aria-label="Thông tin có sẵn"><option value="">Thông tin có sẵn</option><option value="housing">Nguồn KTX</option><option value="gallery">Ảnh KTX</option><option value="video">Video</option><option value="tuition">Học phí hệ tiếng</option><option value="scholar">Học bổng</option><option value="fields">Ngành đào tạo</option><option value="point">Có vị trí tham khảo</option></select><select id="budget" aria-label="Học phí hệ tiếng một kỳ"><option value="">Học phí hệ tiếng / kỳ</option><option value="1500000">Đến 1,5 triệu KRW</option><option value="1800000">Đến 1,8 triệu KRW</option><option value="2000000">Đến 2 triệu KRW</option></select><button id="saved">Đã lưu</button>${compare}<button id="view">Danh sách</button><a class="solid" href="${map}.html">Mở bản đồ ↗</a></div>
  <details><summary>Gợi ý chọn trường theo nhu cầu</summary><p>Chọn khu vực và loại trường ở trên, sau đó nhập ngành quan tâm. Kết quả chỉ xét các trường có thông tin tương ứng, chưa đánh giá khả năng trúng tuyển.</p><input id="interest" placeholder="Ví dụ Phúc lợi xã hội" aria-label="Ngành quan tâm"><button id="suggest">Tìm theo ngành</button> <a href="ai-mrlee.html">Hỏi trợ giảng AI ↗</a></details>
  ${list}<p>Danh mục gồm cả đơn vị sau đại học. Đối chiếu tình trạng hoạt động và thông báo tuyển sinh trước khi nộp hồ sơ.</p>`;
  await put(dir+'.html',layout(dir,'Tra cứu trường đại học Hàn Quốc','Tìm trường theo tên, khu vực và ngành học. Xem địa chỉ, ký túc xá và so sánh các trường Hàn Quốc.',directory));
@@ -79,7 +94,9 @@ export async function buildSchools(root,out,origin){
   ${x.fields?.length?'<h2>Lĩnh vực đào tạo</h2><ul>'+x.fields.map(v=>'<li>'+e(v)+'</li>').join('')+'</ul><p>Danh sách chọn lọc. Kiểm tra ngành nhận sinh viên quốc tế trong đề án tuyển sinh.</p>':''}
    ${x.historyFields?'<details><summary>Ngành từng đào tạo · '+x.historyFields.length+'</summary><p>Tham khảo lịch sử từ Wikipedia tiếng Hàn. Không dùng để xác định chỉ tiêu hay ngành mở tuyển năm 2027.</p><ul>'+x.historyFields.map(v=>'<li>'+e(v)+'</li>').join('')+'</ul></details>':''}
   <h2>Ký túc xá</h2>${x.dormPhoto?`<figure><a href="assets/uni/${x.dormPhoto[0]}.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/uni/${x.dormPhoto[0]}.webp" alt="${e(x.dormPhoto[1])}"></a><figcaption>${e(x.dormPhoto[1])} · ${ext(x.dormPhoto[3],x.dormPhoto[2])} · WebP ${x.dormPhoto[0]==='khu-dorm'?ext('https://creativecommons.org/licenses/by-sa/4.0/','Giấy phép'):''}</figcaption></figure>`:''}<p>${e(x.dorm||'Chưa xác minh loại phòng, giá thuê và đợt đăng ký.')}</p>${ext(x.housing,'Xem cơ sở vật chất tại trang KTX của trường')}
-  <h2>Học phí và học bổng</h2><p>${e(x.scholar||'Chưa có bảng học bổng đã xác minh theo ngành và kỳ nhập học.')}</p><a href="hoc-bong-han-quoc.html">Tra cứu chương trình học bổng</a>
+  ${media(x)}
+  <h2>Học phí và học bổng</h2>
+  ${x.tuition?`<section class="fee"><strong>Hệ tiếng Hàn · KRW</strong><p>${e(x.tuition)}</p><small>Đối chiếu ngày 30/12/2026. Mức phí áp dụng cho chương trình tiếng nêu trên. Xác nhận lại đúng kỳ trước khi chuyển tiền.</small><div class="toolbar">${ext(x.sources['Học phí hệ tiếng'],'Bảng phí gốc')}<button id="prefill" data-fee="${x.perTerm}" data-apply="${x.application??''}">Tính thử theo mức này</button></div></section>`:''}<p>${e(x.scholar||'Chưa có bảng học bổng đã xác minh theo ngành và kỳ nhập học.')}</p><a href="hoc-bong-han-quoc.html">Tra cứu chương trình học bổng</a>
   <details><summary>Tính chi phí dự kiến</summary><p>Tự nhập số tiền theo thông báo trường. Đơn vị KRW. Mức học bổng chỉ áp dụng cho học phí.</p>
   <form id="cost">${['Học phí / kỳ','Số kỳ / năm','Học bổng (%)','Phí một lần, gồm đặt cọc','Nhà ở / tháng','Sinh hoạt / tháng','Tỷ giá VND cho 1 KRW (tùy chọn)'].map((l,i)=>'<label>'+l+'<input type="number" min="'+(i===1?1:0)+'" '+(i===6?'step="any"':'required')+(i===2?' max="100"':'')+(i===1?' max="12"':'')+'></label>').join('')}<button>Tính dự toán</button><output></output></form></details>
   <details><summary>Hồ sơ cần đối chiếu</summary><p>Gợi ý chuẩn bị, lưu trên thiết bị này. Yêu cầu chính thức phụ thuộc trường và hệ học.</p>${['Thông báo và hạn nộp','Bằng cấp và bảng điểm','Chứng chỉ ngoại ngữ','Minh chứng tài chính','Hồ sơ nhân thân và bản dịch'].map((l,i)=>'<label><input type="checkbox" data-task="'+x.id+'-'+i+'"> '+l+'</label>').join('')}<a href="tuyen-sinh.html#chuan-bi">Xem hướng dẫn hồ sơ</a></details>
@@ -91,8 +108,8 @@ export async function buildSchools(root,out,origin){
  }
  await put('universities-index.json',json(index));
  const audit=index.map(x=>{
-  const fields={'năm thành lập':x.year,'loại hình':x.owner,'lĩnh vực':x.fields||x.historyFields,'ảnh trường':x.photo,'ảnh KTX':x.dormPhoto,'nguồn KTX':x.housing,'học bổng':x.scholar,'TOP visa':x.visa,'học phí':x.tuition,'điện thoại đầy đủ':x.campuses.every(c=>c.phone),'tọa độ tham khảo':x.point,'thành tựu':x.achievements,'tuyển sinh 2027':x.admission2027};
-  return {id:x.id,name:x.name,ko:x.ko,path:x.path,indexable:!!x.intro,missing:Object.keys(fields).filter(k=>!fields[k]),sources:[x.website,x.wiki,x.housing,x.dormPhoto?.[3],...Object.values(x.sources||{})].filter(Boolean)};
+  const fields={'năm thành lập':x.year,'loại hình':x.owner,'lĩnh vực':x.fields||x.historyFields,'ảnh trường':x.photo,'ảnh KTX':x.dormPhoto||x.gallery,'video':x.video,'nguồn KTX':x.housing,'học bổng':x.scholar,'TOP visa':x.visa,'học phí':x.tuition,'điện thoại đầy đủ':x.campuses.every(c=>c.phone),'tọa độ tham khảo':x.point,'thành tựu':x.achievements,'tuyển sinh 2027':x.admission2027};
+  return {id:x.id,name:x.name,ko:x.ko,path:x.path,indexable:!!x.intro,missing:Object.keys(fields).filter(k=>!fields[k]),sources:[x.website,x.wiki,x.housing,x.dormPhoto?.[3],x.video?'https://www.youtube.com/watch?v='+x.video[0]:null,...Object.values(x.sources||{})].filter(Boolean)};
  });
  await put('university-audit.json',json(audit));
  const urls=[dir,...index.filter(x=>x.intro).map(x=>x.path)];
