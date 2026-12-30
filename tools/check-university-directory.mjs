@@ -15,7 +15,14 @@ for(const x of index){
  assert.equal(doc.match(/<h1>/g)?.length,1);
  assert(doc.includes('rel="canonical" href="https://mrlee-b6a.pages.dev/'+x.path+'"'));
  assert.equal(sitemap.includes('/'+x.path+'</loc>'),!doc.includes('noindex'));
- assert(audit.some(a=>a.id===x.id&&a.path===x.path));
+ const record=audit.find(a=>a.id===x.id&&a.path===x.path);
+ assert(record&&record.campuses.length===x.campuses.length);
+ for(const [i,c] of x.campuses.entries()){
+  assert.equal(record.campuses[i].address,c.address);
+  assert.equal(record.campuses[i].phone,c.phone);
+  if(c.ref)assert(record.sources.includes(c.ref));
+ }
+ for(const [url] of x.gallery||[])assert(record.sources.includes(url));
  assert(!doc.includes('>undefined<'));
  for(const [,url] of doc.matchAll(/(?:src|href)="([^"]+)"/g)){
   if(!/^(?:[a-z]+:|\/|#)/i.test(url))assert(existsSync('dist/'+url.split(/[?#]/)[0]),url);

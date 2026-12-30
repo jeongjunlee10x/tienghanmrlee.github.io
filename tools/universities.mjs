@@ -29,7 +29,7 @@ export async function buildSchools(root,out,origin){
   // Two legacy Dongguk entries duplicate the two addressed campuses.
   const campuses=x.campuses.filter(c=>x.ko!=='동국대학교'||c.address).map(c=>{
    const d=extra.find(t=>t.school_ko===x.ko&&t.region===c.region&&c.address?.includes(t.address_hint_ko));
-   return {region:c.region,city:c.cityKo,area:regions[c.region]||c.region,address:c.address||p.address,viAddress:addresses[c.address]||p.viAddress,label:c.vi||c.ko,phone:d?.phone||p.phone||f.phone,contact:d?.phone_label||p.phoneLabel,ref:d?.source_url,point:f.point};
+   return {region:c.region,city:c.cityKo,area:regions[c.region]||c.region,address:c.address||p.address,viAddress:addresses[c.address]||p.viAddress,label:c.vi||c.ko,phone:d?.phone||p.phone||f.phone,contact:d?.phone_label||p.phoneLabel,ref:d?.source_url,contactChecked:d?.verified_at,point:f.point};
   });
   index.push({...f,...p,id:x.id,ko:x.ko,en,name,path,website:p.website||x.website,parent:child?parent.id:null,kind:child||x.ko.includes('대학원')?'Sau đại học':/대학교$/.test(x.ko)?'Đại học':/대학$/.test(x.ko)?'Cao đẳng':'Khác',campuses,alias:[p.alias,...x.aliases||[]].filter(Boolean).join(' ')});
  }
@@ -109,7 +109,8 @@ export async function buildSchools(root,out,origin){
  await put('universities-index.json',json(index));
  const audit=index.map(x=>{
   const fields={'năm thành lập':x.year,'loại hình':x.owner,'lĩnh vực':x.fields||x.historyFields,'ảnh trường':x.photo,'ảnh KTX':x.dormPhoto||x.gallery,'video':x.video,'nguồn KTX':x.housing,'học bổng':x.scholar,'TOP visa':x.visa,'học phí':x.tuition,'điện thoại đầy đủ':x.campuses.every(c=>c.phone),'tọa độ tham khảo':x.point,'thành tựu':x.achievements,'tuyển sinh 2027':x.admission2027};
-  return {id:x.id,name:x.name,ko:x.ko,path:x.path,indexable:!!x.intro,missing:Object.keys(fields).filter(k=>!fields[k]),sources:[x.website,x.wiki,x.housing,x.dormPhoto?.[3],x.video?'https://www.youtube.com/watch?v='+x.video[0]:null,...Object.values(x.sources||{})].filter(Boolean)};
+  return {id:x.id,name:x.name,ko:x.ko,path:x.path,indexable:!!x.intro,missing:Object.keys(fields).filter(k=>!fields[k]),campuses:x.campuses.map(c=>({address:c.address,phone:c.phone,label:c.contact,source:c.ref,contactChecked:c.contactChecked})),
+   sources:[...new Set([x.website,x.wiki,x.housing,...x.campuses.map(c=>c.ref),...(x.gallery||[]).map(img=>img[0]),x.dormPhoto?.[3],x.video?'https://www.youtube.com/watch?v='+x.video[0]:null,...Object.values(x.sources||{})].filter(Boolean))]};
  });
  await put('university-audit.json',json(audit));
  const urls=[dir,...index.filter(x=>x.intro).map(x=>x.path)];
