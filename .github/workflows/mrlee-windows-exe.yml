@@ -59,6 +59,37 @@ jobs:
         working-directory: desktop
         run: npm run build:win
 
+      - name: Test installer, installed app, uninstall and portable launch
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $install = Join-Path $env:RUNNER_TEMP 'MRLeeQA'
+          $exe = (Get-ChildItem desktop/release/*Setup.exe).FullName
+          $portable = (Get-ChildItem desktop/release/*Portable.exe).FullName
+          $proc = Start-Process -FilePath $exe -ArgumentList "/S /D=$install" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Install returned $($proc.ExitCode)" }
+          function Test-MrLeeWindow([string]$binary) {
+            $p = Start-Process -FilePath $binary -PassThru
+            try {
+              for ($i=0; $i -lt 60; $i++) {
+                Start-Sleep -Seconds 2
+                $windows = Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*MR LEE*' }
+                if ($windows) { Start-Sleep -Seconds 4; if ((Get-Process -Id $windows[0].Id).Responding) { return } }
+              }
+              throw 'MR LEE window not responding'
+            } finally {
+              if (!$p.HasExited) { taskkill /PID $p.Id /T /F }
+            }
+          }
+          $app = (Get-ChildItem "$install/*.exe" | Where-Object Name -NotLike 'Uninstall*' | Select-Object -First 1).FullName
+          Test-MrLeeWindow $app
+          $remove = (Get-ChildItem "$install/Uninstall*.exe").FullName
+          Start-Process -FilePath $remove -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 6
+          if (Test-Path $app) { throw 'Uninstall incomplete' }
+          Test-MrLeeWindow $portable
+
       - name: Upload both Windows executables
         uses: actions/upload-artifact@v4
         with:

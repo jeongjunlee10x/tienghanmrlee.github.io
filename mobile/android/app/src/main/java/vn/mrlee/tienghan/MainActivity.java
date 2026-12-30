@@ -33,15 +33,16 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private static final String HOME = "https://mrlee-b6a.pages.dev/";
     private static final String SITE_HOST = "mrlee-b6a.pages.dev";
-    private static final int MICROPHONE_REQUEST = 7001;
+    private static final int MEDIA_REQUEST = 7001;
     private static final int FILE_PICKER_REQUEST = 7002;
 
     private FrameLayout root;
     private WebView browser;
+    private boolean navigationFailed;
     private View offlinePanel;
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
-    private PermissionRequest pendingMicrophone;
+    private PermissionRequest pendingMedia;
     private ValueCallback<Uri[]> pendingFileUpload;
 
     private static boolean isSiteUri(Uri uri) {
@@ -122,17 +123,27 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                navigationFailed = false;
+                if (pendingMedia != null) {
+                    pendingMedia.deny();
+                    pendingMedia = null;
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
-                if (isSiteUri(Uri.parse(url))) showOffline(false);
+                if (!navigationFailed && isSiteUri(Uri.parse(url))) showOffline(false);
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) showOffline(true);
+                if (request.isForMainFrame()) { navigationFailed = true; showOffline(true); }
             }
 
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                navigationFailed = true;
                 handler.cancel(); // Never ignore an invalid SSL certificate.
                 showOffline(true);
             }
@@ -154,30 +165,38 @@ public class MainActivity extends Activity {
             @Override
             public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
-                    if (!isSiteUri(request.getOrigin())) {
+                    if (pendingMedia != null || !isSiteUri(request.getOrigin()) ||
+                            browser.getUrl() == null || !isSiteUri(Uri.parse(browser.getUrl()))) {
                         request.deny();
                         return;
                     }
-                    String[] resources = request.getResources();
-                    if (resources.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])) {
-                        request.deny(); // No camera/video/mixed permission bundles.
-                        return;
+                    java.util.ArrayList<String> needed = new java.util.ArrayList<>();
+                    for (String resource : request.getResources()) {
+                        String permission;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
+                            permission = Manifest.permission.RECORD_AUDIO;
+                        } else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                            permission = Manifest.permission.CAMERA;
+                        } else {
+                            request.deny();
+                            return;
+                        }
+                        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                            needed.add(permission);
+                        }
                     }
-                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
-                            PackageManager.PERMISSION_GRANTED) {
-                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                    } else {
-                        if (pendingMicrophone != null) pendingMicrophone.deny();
-                        pendingMicrophone = request;
-                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},
-                                MICROPHONE_REQUEST);
+                    if (request.getResources().length == 0) request.deny();
+                    else if (needed.isEmpty()) request.grant(request.getResources());
+                    else {
+                        pendingMedia = request;
+                        requestPermissions(needed.toArray(new String[0]), MEDIA_REQUEST);
                     }
                 });
             }
 
             @Override
             public void onPermissionRequestCanceled(PermissionRequest request) {
-                if (pendingMicrophone == request) pendingMicrophone = null;
+                if (pendingMedia == request) pendingMedia = null;
             }
 
             @Override
@@ -332,12 +351,14 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
                                            int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != MICROPHONE_REQUEST || pendingMicrophone == null) return;
-        PermissionRequest request = pendingMicrophone;
-        pendingMicrophone = null;
-        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED &&
-                isSiteUri(request.getOrigin())) {
-            request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        if (requestCode != MEDIA_REQUEST || pendingMedia == null) return;
+        PermissionRequest request = pendingMedia;
+        pendingMedia = null;
+        boolean allowed = grantResults.length > 0 && grantResults.length == permissions.length;
+        for (int result : grantResults) allowed &= result == PackageManager.PERMISSION_GRANTED;
+        if (allowed && isSiteUri(request.getOrigin()) && browser.getUrl() != null &&
+                isSiteUri(Uri.parse(browser.getUrl()))) {
+            request.grant(request.getResources());
         } else request.deny();
     }
 
@@ -364,7 +385,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (pendingMicrophone != null) pendingMicrophone.deny();
+        if (pendingMedia != null) pendingMedia.deny();
         if (pendingFileUpload != null) pendingFileUpload.onReceiveValue(null);
         if (browser != null) {
             root.removeView(browser);

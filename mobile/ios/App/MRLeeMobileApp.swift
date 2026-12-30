@@ -181,8 +181,7 @@ private struct SiteWebView: UIViewRepresentable {
             if nsError.code != NSURLErrorCancelled { parent.offline = true }
         }
 
-        // The website can request microphone recording for pronunciation,
-        // but camera requests and third-party origin requests are always denied.
+        // Only the main MR LEE page may ask for media access.
         @available(iOS 15.0, *)
         func webView(_ webView: WKWebView,
                      requestMediaCapturePermissionFor origin: WKSecurityOrigin,
@@ -190,7 +189,8 @@ private struct SiteWebView: UIViewRepresentable {
                      type: WKMediaCaptureType,
                      decisionHandler: @escaping (WKPermissionDecision) -> Void) {
             if origin.protocol == "https" && origin.host.lowercased() == mrleeHost &&
-                (origin.port == 443 || origin.port == 0) && type == .microphone {
+                (origin.port == 443 || origin.port == 0) && frame.isMainFrame &&
+                (type == .microphone || type == .camera || type == .cameraAndMicrophone) {
                 decisionHandler(.prompt)
             } else {
                 decisionHandler(.deny)

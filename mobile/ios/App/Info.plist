@@ -11,6 +11,7 @@
   <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
   <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
   <key>LSRequiresIPhoneOS</key><true/>
+  <key>NSCameraUsageDescription</key><string>Cho phép dùng camera khi bạn chọn gọi video hoặc chụp bài tập.</string>
   <key>NSMicrophoneUsageDescription</key><string>MR LEE cần micro để luyện phát âm và luyện nói tiếng Hàn khi bạn yêu cầu.</string>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
   <key>UILaunchScreen</key><dict/>

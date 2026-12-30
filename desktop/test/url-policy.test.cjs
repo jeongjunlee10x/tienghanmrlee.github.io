@@ -33,3 +33,10 @@ test('unsafe schemes and spoofed URLs are blocked', () => {
     null
   ]) assert.equal(classifyUrl(url), 'blocked', String(url));
 });
+test('prompt describes only the capture devices requested',()=>{
+ const {mediaLabel}=require('../url-policy.cjs');
+ assert.equal(mediaLabel(['audio']),'micro');
+ assert.equal(mediaLabel(['video']),'camera');
+ assert.equal(mediaLabel(['video','audio']),'camera và micro');
+ for(const types of [[],null,['audio','unknown'],['display']])assert.equal(mediaLabel(types),'');
+});

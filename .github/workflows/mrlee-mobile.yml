@@ -56,10 +56,35 @@ jobs:
       - name: Build Android APK
         run: gradle -p mobile/android :app:assembleDebug :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
 
+      - name: Verify APK signature and boot on Android emulator
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          sdkmanager --install "emulator" "system-images;android-34;google_apis;x86_64"
+          echo no | avdmanager create avd -n mrlee -k "system-images;android-34;google_apis;x86_64" --force
+          "$ANDROID_HOME/emulator/emulator" -avd mrlee -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/avd.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 360 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 4; done'
+          adb install "$apk"
+          for attempt in 1 2; do
+            adb shell am force-stop vn.mrlee.tienghan
+            adb shell am start -W -n vn.mrlee.tienghan/.MainActivity
+            sleep 10
+            adb shell pidof vn.mrlee.tienghan
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb shell cat /sdcard/ui.xml | grep 'android.webkit.WebView' > /dev/null
+            adb install -r "$apk"
+          done
+          adb uninstall vn.mrlee.tienghan
+
       - name: Export Android APK
         run: |
           mkdir -p mobile/release
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/release/MR-LEE-Android-1.0.1-debug.apk
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/release/MR-LEE-Android-1.0.2-debug.apk
           ls -lh mobile/release/*.apk
 
       - name: Upload Android APK
@@ -118,6 +143,23 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/derived \
             CODE_SIGNING_ALLOWED=NO build
+
+      - name: Boot iPhone simulator and exercise app relaunch
+        working-directory: mobile/ios
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c 'import sys,json;print(next(x["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v if "iPhone" in x["name"]))')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/derived/Build/Products/Debug-iphonesimulator/MRLee.app
+          for attempt in 1 2; do
+            xcrun simctl launch "$id" vn.mrlee.tienghan.ios
+            sleep 8
+            xcrun simctl terminate "$id" vn.mrlee.tienghan.ios
+          done
+          xcrun simctl uninstall "$id" vn.mrlee.tienghan.ios
+          xcrun simctl shutdown "$id"
 
       - name: Upload iOS Simulator app (not an installable iPhone IPA)
         uses: actions/upload-artifact@v4

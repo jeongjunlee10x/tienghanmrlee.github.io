@@ -1,6 +1,6 @@
 {
   "name": "mrlee-windows-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Ứng dụng Windows Tiếng Hàn MR LEE, dùng chung website Cloudflare Pages",
   "main": "main.cjs",
