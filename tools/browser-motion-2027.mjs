@@ -59,6 +59,22 @@ try {
    assert.equal(await turn.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
    await page.emulateMedia({reducedMotion:'no-preference'});
  }
+ // Check actual clicks as well as the original programmatic double click.
+ await go('bai-tu-vung.html?cap=1&bai=1');
+ const word=l('#lessonVocab .leeFace');
+ await word.click();
+ await page.waitForTimeout(1100);
+ await l('#lessonVocab .leeNext').click();
+ const nextTurn=word.locator('.studyTurn');
+ await nextTurn.locator('[inert]').waitFor({state:'attached'});
+ await page.waitForTimeout(390);
+ assert.ok(await nextTurn.evaluate(el=>getComputedStyle(el).transformStyle==='preserve-3d'&&
+   Math.abs(new DOMMatrix(getComputedStyle(el).transform).m11)<.95&&
+   el.getAnimations().some(a=>a.effect.getTiming().duration===1000)));
+ await nextTurn.locator('[inert]').waitFor({state:'detached'});
+ assert.equal(await word.getAttribute('aria-pressed'),'false');
+ assert.equal(await nextTurn.locator('.studyBack').evaluate(el=>el.style.visibility),'');
+ console.log('Vocabulary next card completes one physical turn');
  await go('mrlee-bai-tap-pro.html?cap=1&bai=1&tap=1');
  const items=JSON.parse(read('mrlee-pro-lessons.json'))['1-01'].exercises[0].questions;
  for(let i=0;i<items.length;i++){

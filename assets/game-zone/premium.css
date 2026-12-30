@@ -75,3 +75,16 @@
  .mz-cover-glow,.mz-card,.mz-memory-card{transition:none!important}
  .mz-answer-success,.mz-answer-error,.mz-result{animation:none!important}
 }
+
+/* Keep the hit area fixed while both faces turn together. */
+#mzGame .mz-memory-card{display:grid;perspective:720px;padding:0;border:none;background:transparent;transform:none}
+#mzGame .mz-plane{display:grid;grid-template-columns:minmax(0,1fr);transform:rotateY(0deg);transform-style:preserve-3d;pointer-events:none}
+#mzGame .mz-plane>span{grid-area:1/1;display:grid;place-items:center;min-width:0;overflow-wrap:anywhere;
+ padding:8px;background:var(--mz-bg);border:2px solid var(--mz-line);border-radius:12px;
+ -webkit-backface-visibility:hidden;backface-visibility:hidden}
+#mzGame .mz-plane>.mz-answer{transform:rotateY(180deg);background:var(--mz-soft);border-color:var(--mz-primary)}
+#mzGame .mz-memory-card[aria-pressed=true] .mz-plane{transform:rotateY(-180deg)}
+#mzGame .mz-complete .mz-answer{border-color:var(--mz-good)}
+@media(prefers-reduced-motion:no-preference){
+ #mzGame .mz-plane{transition:transform 1s cubic-bezier(.42,0,.58,1)}
+}

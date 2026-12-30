@@ -107,3 +107,16 @@ html body :is(.v10-choice,.v9-choice):has(input:focus-visible){outline:3px solid
 @keyframes mlBar{from{scale:0 1}to{scale:1 1}}
 @keyframes mlChart{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .ml-wave{position:fixed;top:0;left:0;height:12px;max-width:100vw;pointer-events:none;z-index:2}
+
+/* Keep the turn independent of the order in which legacy lesson styles load. */
+html body :is(#lessonVocab .leeDeck button.leeFace,#flashCards button#revealFlash,button#face.leeFace){
+ perspective:clamp(1000px,170vw,2400px)!important;perspective-origin:center!important;
+}
+html body :is(.leeFace,#revealFlash)>.studyTurn{
+ position:relative;display:grid;transform:rotateY(0deg);transform-origin:center;
+ -webkit-transform-style:preserve-3d!important;transform-style:preserve-3d!important;
+ overflow:visible!important;opacity:1!important;filter:none!important;
+}
+html body :is(.leeFace,#revealFlash)[aria-pressed=true]>.studyTurn{transform:rotateY(-180deg)}
+html body :is(.leeFace,#revealFlash)>.studyTurn>.studySide{grid-area:1/1}
+html body :is(.leeFace,#revealFlash)>.studyTurn>.studyBack{transform:rotateY(180deg) translateZ(.5px)}
