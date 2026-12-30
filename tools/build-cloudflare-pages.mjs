@@ -13,6 +13,7 @@ import { join, relative, resolve, dirname, extname, basename, sep } from 'node:p
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
+import {campusPages} from "./campus-pages.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Ship both card faces and their 3D styles as one versioned stylesheet.
 // Do not let a cached parent stylesheet omit a newly imported interaction.
@@ -265,6 +266,7 @@ for(const essential of ['hoc-tieng-han.html','hoc-theo-bai.html','kiem-tra-topik
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
 const queue=input.slice();
+const renderCampus=campusPages(await readFile(join(root,"index.html"),"utf8"),JSON.parse(await readFile(join(root,"mrlee-pro-lessons.json"),"utf8")));
 const workers=Array.from({length:16},async()=>{
  while(queue.length){
   const item=queue.pop();
@@ -291,6 +293,7 @@ const workers=Array.from({length:16},async()=>{
   if(item.ext==='.html'&&!item.rel.includes('/')&&/<head[\s>]/i.test(next)&&/<body[\s>]/i.test(next)&&!next.includes('assets/mrlee-motion/core.js')){
     next=next.replace(/<\/head>/i,'<link rel="stylesheet" href="assets/mrlee-motion/motion.css?v=20261230"><script defer src="assets/mrlee-motion/core.js?v=20261230"></script></head>');
   }
+  if(item.ext===".html")next=renderCampus(next,item.rel);
   next=enhanceSeoHead(next,item.rel);
   next=protectSearchIndex(next,item.rel);
   next=addBrandStructuredData(next,item.rel);

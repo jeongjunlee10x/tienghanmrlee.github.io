@@ -37,7 +37,7 @@ function renderCards(){
  const area=$('universityCards');clear(area);
  const count=$('universityCount');count.textContent=found.length+' trường phù hợp · '+Math.min(visible,found.length)+' đang hiển thị';
  for(const s of found.slice(0,visible)){
- const button=mk('button','mrlee-university-item');button.type='button';
+ const button=mk('button','mrlee-university-item');button.dataset.schoolId=s.id;button.type='button';
  button.append(mk('small','',display(s.ko)||'DANH MỤC TRƯỜNG'),mk('b','',title(s)),mk('small','',(regions(s).map(x=>labels[x]||x).join(' · ')||'Chưa phân loại khu vực')+' · '+campuses(s).length+' campus'),mk('em','','Xem thông tin trường ↗'));
  button.classList.toggle('selected',selected===s.id);
  button.addEventListener('click',()=>{selected=s.id;detail(s);area.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');if(innerWidth<750)$('universityDetail').scrollIntoView({behavior:'smooth',block:'center'})});
@@ -81,7 +81,7 @@ async function start(){
  const qs=new URLSearchParams(location.search),q=qs.get('q'),rg=qs.get('region');
  if(q)$('universitySearch').value=q.slice(0,90);
  if(rg&&regionCounts.has(rg))$('universityRegion').value=rg;
- filter();
+ filter();window.dispatchEvent(new CustomEvent('campus:schools',{detail:schools}));
  if(found.length)detail(found[0]);
  }catch(error){$('universityCount').textContent='Không tải được dữ liệu trường';$('universityCards').replaceChildren(mk('p','', 'Không thể tải danh mục. Kiểm tra university-map/universities.json hoặc thử tìm trường ở trang Tìm trường.'))}
 }
