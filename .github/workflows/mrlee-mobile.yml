@@ -54,12 +54,12 @@ jobs:
           python mobile/tools/generate_icons.py
 
       - name: Build Android APK
-        run: gradle -p mobile/android :app:assembleDebug --no-daemon --stacktrace
+        run: gradle -p mobile/android :app:assembleDebug :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
 
       - name: Export Android APK
         run: |
           mkdir -p mobile/release
-          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/release/MR-LEE-Android-1.0.0-debug.apk
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/release/MR-LEE-Android-1.0.1-debug.apk
           ls -lh mobile/release/*.apk
 
       - name: Upload Android APK
@@ -69,6 +69,16 @@ jobs:
           path: mobile/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Retain unsigned candidates for signing, never publish as installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: MR-LEE-Android-Unsigned
+          path: |
+            mobile/android/app/build/outputs/apk/release/*unsigned.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 7
 
   ios-simulator:
     name: Compile iOS app for Simulator (unsigned)
