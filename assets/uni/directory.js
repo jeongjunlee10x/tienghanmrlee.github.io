@@ -92,7 +92,7 @@ function compare(){
  const row=make('div',null,'compare');
  for(const x of items.filter(x=>chosen.has(x.id))){
   const col=make('article');col.append(link(x.name,x.path+'.html'));
-  for(const [k,v] of [['Khu vực',x.campuses.map(c=>c.area).join(', ')],['Mốc thành lập',x.year],['Loại hình',x.owner],['Lĩnh vực',x.fields?.join(' · ')],['Ký túc xá',x.dorm],['Học bổng',x.scholar],['Học phí',x.tuition],['TOP visa',x.visa]]){
+  for(const [k,v] of [['Khu vực',x.campuses.map(c=>c.area).join(', ')],['Mốc thành lập',x.year],['Loại hình',x.owner],['Lĩnh vực',x.fields?.join(' · ')],['Liên hệ',x.campuses.map(c=>c.area+' · '+(c.phone||'Chưa xác minh')).join(' / ')],['Ký túc xá',x.dorm],['Học bổng',x.scholar],['Học phí',x.tuition],['TOP visa',x.visa]]){
    col.append(make('h3',k),make('p',v?String(v):'Chưa xác minh'));
   }
   const del=make('button');del.dataset.add=x.id;col.append(del);row.append(col);
@@ -199,23 +199,60 @@ function draw(){
  }
  $('#more').hidden=limit>=filtered.length;sync();
 }
+// Accept a single insertion, deletion, substitution or transposition in a name.
+function closeName(a,b){
+ if(a.length<5||Math.abs(a.length-b.length)>1)return false;
+ let i=0;
+ while(i<a.length&&a[i]===b[i])i++;
+ if(a.length!==b.length)return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+ return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
 function filter(){
  const budget=Number($('#budget')?.value);
  const term=normalize($('#search').value),rg=$('#region').value,kind=$('#kind').value,owner=$('#owner')?.value,info=$('#info')?.value;
+ const near=[];
  filtered=[];limit=18;
  for(const x of items){
   if(budget&&(!x.perTerm||x.perTerm>budget))continue;
   if(savedOnly&&!saved.has(x.id)||kind&&kind!==x.kind||owner&&owner!==x.owner||info&&!x[info]&&!(info==='gallery'&&x.dormPhoto)&&!(info==='fields'&&x.historyFields))continue;
   for(const c of x.campuses){
-   if(rg&&rg!==c.region||term&&!normalize([x.name,x.ko,x.en,x.alias,c.address,c.area,c.city,...x.fields||[],...x.historyFields||[]].join('|')).includes(term))continue;
+   if(rg&&rg!==c.region)continue;
+   if(term&&!c.keywords.includes(term)){
+    if(!filtered.length&&x.names.some(n=>closeName(term,n))){
+     near.push({x,c});if(!atlas)break;
+    }
+    continue;
+   }
    filtered.push({x,c});if(!atlas)break;
   }
  }
+ const approximate=!filtered.length&&near.length;
+ if(approximate)filtered=near;
  draw();schoolMap?.refresh();
+ if(approximate)$('#count').append(' · Tên gần đúng, hãy đối chiếu trước khi chọn');
+ const hints=$('#schoolHints');
+ hints.replaceChildren();
+ if(term)for(const name of [...new Set(filtered.map(t=>t.x.name))].slice(0,7))hints.append(new Option('',name));
+}
+function setupLookup(){
+ const hints=make('datalist');hints.id='schoolHints';document.body.append(hints);
+ $('#search').setAttribute('list',hints.id);
+ for(const x of items){
+  x.names=[x.name,x.en,x.ko,x.name.replace(/^Đại học /i,''),x.en.replace(/ University$/i,''),x.ko.replace(/대학교$/,'')].map(normalize);
+  for(const c of x.campuses)c.keywords=normalize([x.name,x.ko,x.en,x.alias,c.address,c.viAddress,c.area,c.city,c.phone,...x.fields||[],...x.historyFields||[]].join('|'));
+ }
+ if(atlas)return;
+ // The previous history entry owns the filters. Do not persist searches across tabs.
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('a[href]'))return;
+  const values=Object.fromEntries(all('#search,#region,#kind,#owner,#info,#budget,#interest').map(el=>[el.id,el.value]));
+  history.replaceState({...history.state,uni:{values,limit,savedOnly,list:$('#results').classList.contains('list'),y:scrollY}},'');
+ },true);
 }
 async function start(){
  items=await fetch('universities-index.json').then(r=>r.json());
  if(!$('#search'))return;
+ setupLookup();
  if(atlas)try{await createMap()}catch{atlas.textContent='Không tải được lớp bản đồ. Bạn vẫn có thể tra cứu địa chỉ trong danh sách.'}
  if($('#info')&&['housing','gallery','video','tuition'].includes(params.get('info')))$('#info').value=params.get('info');
  const target=items.find(x=>x.id===params.get('id'));
@@ -230,7 +267,18 @@ async function start(){
   $('#saved').onclick=()=>{savedOnly=!savedOnly;$('#saved').setAttribute('aria-pressed',String(savedOnly));filter()};
   $('#view').onclick=()=>{$('#results').classList.toggle('list');$('#view').textContent=$('#results').classList.contains('list')?'Dạng lưới':'Danh sách'};
  }
+ const previous=!atlas&&history.state?.uni;
+ if(previous){
+  for(const el of all('#search,#region,#kind,#owner,#info,#budget,#interest'))if(el.id in previous.values)el.value=previous.values[el.id];
+  savedOnly=previous.savedOnly;
+  $('#saved').setAttribute('aria-pressed',String(savedOnly));
+  if(previous.list)$('#view').click();
+ }
  filter();
+ if(previous){
+  limit=previous.limit;draw();
+  requestAnimationFrame(()=>scrollTo(0,previous.y));
+ }
  if(atlas&&target){
   filtered=filtered.filter(t=>t.x===target);draw();pins();
   jump(target,target.campuses[Number(params.get('campus'))]||target.campuses[0]);

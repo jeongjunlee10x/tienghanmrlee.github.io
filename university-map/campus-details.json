@@ -64,6 +64,149 @@
       "school_ko": "성균관대학교",
       "region": "gyeonggi",
       "address_hint_ko": "서부로 2066"
+    },
+    "kr-773d4913d4213b::seoul": {
+      "school_ko": "한양대학교",
+      "region": "seoul",
+      "address_hint_ko": "왕십리로 222",
+      "address": "서울특별시 성동구 왕십리로 222",
+      "phone": "02-2220-0114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://ge.hanyang.ac.kr/map",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-773d4913d4213b::gyeonggi": {
+      "school_ko": "한양대학교",
+      "region": "gyeonggi",
+      "address_hint_ko": "한양대학로 55",
+      "address": "경기도 안산시 상록구 한양대학로 55",
+      "phone": "031-400-5114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://ge.hanyang.ac.kr/map",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-b552e9fc54ce38::seoul": {
+      "school_ko": "고려대학교",
+      "region": "seoul",
+      "address_hint_ko": "안암로 145",
+      "address": "서울특별시 성북구 안암로 145 (안암동5가)",
+      "phone": "02-3290-1114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://sejong.korea.ac.kr/bbs/am/610/168713/download.do#page=1",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-b552e9fc54ce38::sejong": {
+      "school_ko": "고려대학교",
+      "region": "sejong",
+      "address_hint_ko": "세종로 2511",
+      "address": "세종특별자치시 조치원읍 세종로 2511",
+      "phone": "044-860-1114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://sejong.korea.ac.kr/bbs/am/610/168713/download.do#page=1",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-02f5a3e9a0f7b3::gangwon": {
+      "school_ko": "연세대학교",
+      "region": "gangwon",
+      "address_hint_ko": "연세대길 1",
+      "address": "강원특별자치도 원주시 흥업면 연세대길 1",
+      "phone": "033-760-2114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://yongei.yonsei.ac.kr/love/address.do",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-794d7b89a10f73::seoul": {
+      "school_ko": "중앙대학교",
+      "region": "seoul",
+      "address_hint_ko": "흑석로 84",
+      "address": "서울특별시 동작구 흑석로 84",
+      "phone": "02-820-5114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.cau.ac.kr/cms/FR_CON/index.do?CONTENTS_NO=2&MENU_ID=290&P_TAB_NO=2",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-794d7b89a10f73::gyeonggi": {
+      "school_ko": "중앙대학교",
+      "region": "gyeonggi",
+      "address_hint_ko": "서동대로 4726",
+      "address": "경기도 안성시 대덕면 서동대로 4726",
+      "phone": "031-670-3114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.cau.ac.kr/cms/FR_CON/index.do?CONTENTS_NO=2&MENU_ID=290&P_TAB_NO=2",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-68611fc6e72c5e::gyeongbuk": {
+      "school_ko": "동국대학교",
+      "region": "gyeongbuk",
+      "address_hint_ko": "동대로 123",
+      "address": "경상북도 경주시 동대로 123",
+      "phone": "054-770-2114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://wise.dongguk.ac.kr/article/wisenews/detail/509080",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-68611fc6e72c5e::seoul": {
+      "school_ko": "동국대학교",
+      "region": "seoul",
+      "address_hint_ko": "필동로1길 30",
+      "address": "서울특별시 중구 필동로1길 30",
+      "phone": "02-2260-3114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.dongguk.edu/resources/pdf/2025_3_2.pdf#page=8",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-960063db6fe40b::seoul": {
+      "school_ko": "홍익대학교",
+      "region": "seoul",
+      "address_hint_ko": "와우산로 94",
+      "address": "서울특별시 마포구 와우산로 94",
+      "phone": "02-320-1114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.hongik.ac.kr/kr/introduction/search-phone.do?article.offset=0&mode=list",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-960063db6fe40b::sejong": {
+      "school_ko": "홍익대학교",
+      "region": "sejong",
+      "address_hint_ko": "세종로 2639",
+      "address": "세종특별자치시 조치원읍 세종로 2639",
+      "phone": "044-860-2114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.hongik.ac.kr/kr/introduction/search-phone.do?article.offset=0&mode=list",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-98afbb0916406f::chungbuk": {
+      "school_ko": "건국대학교",
+      "region": "chungbuk",
+      "address_hint_ko": "충원대로 268",
+      "address": "충청북도 충주시 충원대로 268",
+      "phone": "043-840-3114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://www.kku.ac.kr/cms/FR_CON/index.do?MENU_ID=650",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
+    },
+    "kr-98afbb0916406f::seoul": {
+      "school_ko": "건국대학교",
+      "region": "seoul",
+      "address_hint_ko": "능동로 120",
+      "address": "서울특별시 광진구 능동로 120",
+      "phone": "02-450-3114",
+      "phone_label": "Điện thoại cơ sở",
+      "source_url": "https://iwork.konkuk.ac.kr/noticeList.do?boardSeq=1302&menuSeq=9666&siteId=IWORK",
+      "source_type": "website_truong",
+      "verified_at": "2026-12-30"
     }
   }
 }
