@@ -218,10 +218,56 @@
     finished.add(d);complete(d.score,d.total);
   });
   addEventListener('mrlee:review',({detail:d})=>{if(d?.answered===11)complete(d.score,11)});
+  // The lesson redraws its button synchronously. Keep the outgoing face on the
+  // reverse of the new card for one turn, without duplicating IDs or handlers.
+  const pageTurns=new WeakMap();
+  document.addEventListener('click',e=>{
+    if(reduce.matches||document.hidden||!Element.prototype.animate)return;
+    const control=e.target.closest?.('#lessonVocab [data-act="next"],#lessonVocab [data-act="prev"],#flashNext,#flashPrev,#flashShuffle,#next,#prev,#again');
+    if(!control||control.disabled)return;
+    const selector=control.closest('#lessonVocab')?'#lessonVocab .leeFace':
+      control.id.startsWith('flash')?'#revealFlash':'#face.leeFace';
+    const old=document.querySelector(selector);
+    if(!old)return;
+    pageTurns.get(old)?.();
+    const side=old.querySelector('.studySide[aria-hidden="false"]');
+    if(!side)return;
+    const copy=side.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    copy.setAttribute('aria-hidden','true');
+    copy.inert=true;
+    const before=old.textContent;
+    requestAnimationFrame(()=>{
+      const face=document.querySelector(selector);
+      if(!face||face.disabled||face.getAttribute('aria-pressed')!=='false'||
+         (face===old&&before===face.textContent))return;
+      const turn=face.querySelector('.studyTurn'),back=turn?.querySelector('.studyBack');
+      if(!back)return;
+      turn.style.setProperty('transition','none','important');
+      back.style.visibility='hidden';
+      copy.style.cssText='position:absolute;inset:0;transform:rotateY(180deg) translateZ(.5px)!important;pointer-events:none';
+      turn.append(copy);
+      const angle=control.matches('#prev,#flashPrev,[data-act="prev"]')?-180:180;
+      const animation=turn.animate([{transform:'rotateY('+angle+'deg)'},{transform:'rotateY(0deg)'}],
+        {duration:duration.flashcard,easing:'cubic-bezier(.42,0,.58,1)'});
+      function clean(){
+        if(pageTurns.get(face)!==clean)return;
+        pageTurns.delete(face);
+        animation.cancel();
+        copy.remove();
+        back.style.removeProperty('visibility');
+        turn.style.removeProperty('transition');
+      }
+      pageTurns.set(face,clean);
+      animation.finished.then(clean,clean);
+    });
+  },true);
   // Only the face is locked. Navigation and audio controls remain usable.
   document.addEventListener('click',e=>{
     const face=e.target.closest?.(deck);
     if(!face || face.disabled || reduce.matches || !face.querySelector('.studyTurn'))return;
+    pageTurns.get(face)?.();
     if(locks.get(face)>performance.now()){e.preventDefault();e.stopImmediatePropagation();return}
     locks.set(face,performance.now()+duration.flashcard);
   },true);

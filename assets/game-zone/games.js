@@ -173,16 +173,22 @@ export function playMemory(ctx) {
   const grid=el("div","mz-memory-grid");host.append(grid);
   let first=null,second=null,matched=0,mistakes=0,locked=false,timer=null;
   function reveal(item) {
-    item.b.textContent=item.text;item.b.setAttribute("aria-pressed","true");
+    item.b.setAttribute("aria-label",item.text);item.b.setAttribute("aria-pressed","true");
     if(item.ko)item.b.lang="ko";
   }
   function conceal(item) {
-    item.b.textContent="?";item.b.setAttribute("aria-pressed","false");
+    item.b.setAttribute("aria-label","Lật thẻ chưa mở");item.b.setAttribute("aria-pressed","false");
     item.b.removeAttribute("lang");
   }
   function update(){count.textContent=matched+" / "+pairs.length+" cặp";}
   cards.forEach(item=>{
-    item.b=button("?","mz-memory-card");item.b.setAttribute("aria-pressed","false");
+    item.b=button("","mz-memory-card");
+    const plane=el("span","mz-plane"),answer=el("span","mz-answer",item.text);
+    if(item.ko)answer.lang="ko";
+    plane.setAttribute("aria-hidden","true");
+    plane.append(el("span","mz-cover-face","?"),answer);
+    item.b.append(plane);
+    item.b.setAttribute("aria-pressed","false");
     item.b.setAttribute("aria-label","Lật thẻ chưa mở");
     item.b.addEventListener("click",()=>{
       if(!ctx.active()||locked||item.b.disabled||item===first)return;
@@ -201,7 +207,7 @@ export function playMemory(ctx) {
         timer=setTimeout(()=>{
           if(!ctx.active())return;
           conceal(previous);conceal(current);first=second=null;locked=false;
-        },950);
+        },window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?950:1850);
       }
     });
     grid.append(item.b);
