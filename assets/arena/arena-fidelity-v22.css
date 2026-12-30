@@ -89,7 +89,7 @@ html.arena-embedded[data-embedded-game="tienlen"] #tlBoard[data-fx-phase="ready"
 html.arena-embedded[data-embedded-game="tienlen"] #tlBoard[data-fx-phase="ready"] .tl-hand-card:nth-child(4n+3){animation-delay:80ms}
 html.arena-embedded[data-embedded-game="tienlen"] #tlBoard[data-fx-phase="ready"] .tl-hand-card:nth-child(4n){animation-delay:105ms}
 @keyframes arena-v22-fan-in{
- from{opacity:.05;transform:translate3d(0,25px,0) rotate(-3deg)}
+ from{opacity:.05;transform:translate3d(0,8px,0) rotate(-3deg)}
  to{opacity:1;transform:translate3d(0,0,0) rotate(0)}
 }
 html.arena-embedded[data-embedded-game="tienlen"] #tlDealNotice{
