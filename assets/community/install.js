@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s);
-const theme=dark=>{document.body.classList.toggle('dark',dark);$('#theme').textContent=dark?'Fresh':'Future'};
-theme(matchMedia('(prefers-color-scheme:dark)').matches);
+const theme=dark=>{document.documentElement.dataset.mrleeTheme=dark?'future':'fresh';document.body.classList.toggle('dark',dark);$('#theme').textContent=dark?'Fresh':'Future'};
+theme(document.documentElement.dataset.mrleeTheme==='future');
 $('#theme').onclick=()=>theme(!document.body.classList.contains('dark'));
 const ua=navigator.userAgent,platform=/Android/i.test(ua)?'android':/iPhone|iPad/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Windows/.test(ua)?'win':null;
 if(platform){const el=$('#'+platform);el.classList.add('mine');el.parentElement.prepend(el)}
