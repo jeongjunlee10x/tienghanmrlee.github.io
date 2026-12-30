@@ -50,11 +50,18 @@ function showNext(){
  timer=setTimeout(()=>el.click(),kind?1000:1900)
 }
 document.addEventListener('visibilitychange',showNext);
+function shareDaily(){
+ if(home && uid && state.me)window.dispatchEvent(new CustomEvent('studio:daily',{detail:{uid,day:state.today,me:state.me}}))
+}
+if(home){
+ window.addEventListener('studio:read',shareDaily);
+ window.addEventListener('studio:retry',()=>{if(uid&&!loading){loading=true;serial(()=>api('visit'))}});
+}
 function accept(data){
  const oldRow=$('.row.me[data-place]');
  const oldY=oldRow?.getBoundingClientRect().top;
  const sameWeek=state.week===data.week;
- const prev=state.me;state=data;lastDay=data.today;loading=false;error='';
+ const prev=state.me;state=data;shareDaily();lastDay=data.today;loading=false;error='';
  const m=data.me;
  if(m){
  // Game completions can arrive through the database trigger between requests.
@@ -81,7 +88,7 @@ function accept(data){
    const kind=goal||top||weekly?'cup':login?'gift':'medal';
    if(window.MRLeeMotion && points>0 && kind==='medal' && !badges.length){
      window.MRLeeMotion.reward(points,title);
-   }else notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
+   }else if(!home||!login||!document.querySelector("#mrleeNewHome[data-member]"))notify([title,...n.map(x=>x.title),...badges.map(x=>'🏅 '+x)].join(' · '),kind,points)
  }
  }
  if(!root.activeElement?.matches('input,textarea,select')&&!$('details[open]')){
@@ -102,7 +109,7 @@ async function api(action,p={}){
  if(who===user)accept(d)
 }
 let chain=Promise.resolve();
-function serial(fn){chain=chain.then(fn).catch(e=>{loading=false;error=e.message||'Chưa kết nối';render()});return chain}
+function serial(fn){chain=chain.then(fn).catch(e=>{loading=false;if(home&&uid)window.dispatchEvent(new Event("studio:error"));error=e.message||'Chưa kết nối';render()});return chain}
 function enqueue(p){
  if(!uid){if(first)pending.push(p);else notify('Đăng nhập và xác minh email để ghi điểm.');return}
  const key='event.'+uid+'.'+crypto.randomUUID();set(key,JSON.stringify({d:lastDay||localDay(),p}));queue.set(key,p);flush()
