@@ -24,7 +24,40 @@ function explain(){
 }
 function friendsOnly(){audience.value='friends';explain()}
 audience.onchange=explain;
+let people=[];
+const searchText=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim();
+function showPeople(){
+ const list=$('people'),top=list.scrollTop;
+ const q=searchText($('peopleQuery').value);
+ const matches=people.filter(person=>searchText(person.name).includes(q));
+ $('peopleCount').textContent=(q?matches.length+'/':'')+people.length+' người';
+ list.replaceChildren();
+ if(!matches.length)list.append(el('small',q?'Không tìm thấy tên phù hợp.':'Chưa có tài khoản khác.'));
+ for(const person of matches){
+  const row=el('div','','person'),actions=el('div','','personActions');
+  const words=person.name.trim().split(/\s+/);
+  const initials=(words.length>1?words[0][0]+words.at(-1)[0]:words[0].slice(0,2)).toUpperCase();
+  const avatar=el('span',initials,'initials');avatar.setAttribute('aria-hidden','true');
+  row.append(avatar,el('strong',person.name),actions);
+  const handle=person.handle,target=person.person;
+  if(!data)actions.append(button('Tham gia',()=>{$('signup').querySelector('input').focus()}));
+  else if(person.state==='friend')actions.append(el('small','Bạn bè'),button('Nhắn tin',()=>{targetRoom=target;location.hash='chat'}));
+  else if(person.state==='received')actions.append(button('Chấp nhận',()=>run('accept',{target},'Đã kết bạn.'),'primary'),button('Từ chối',()=>run('remove',{target},'Đã từ chối.')));
+  else if(person.state==='sent')actions.append(el('small','Đã gửi lời mời'),button('Thu hồi',()=>run('cancelRequest',{handle},'Đã thu hồi lời mời.')));
+  else actions.append(button('Kết bạn',()=>run('connect',{handle},'Đã gửi lời mời kết bạn.'),'primary'));
+  list.append(row);
+ }
+ list.scrollTop=top;
+}
+$('peopleQuery').oninput=()=>{$('people').scrollTop=0;showPeople()};
+function directory(result){
+ const active=tab==='#friends'&&Array.isArray(result?.directory);
+ $('findPeople').hidden=!active;
+ people=active?result.directory:[];
+ if(active)showPeople();else $('people').replaceChildren();
+}
 function reset(){
+ directory(null);$('peopleQuery').value='';
  clearReply();targetRoom='';
  $('alerts').replaceChildren();$('comments').replaceChildren();$('alertCount').hidden=true;
  friendsOnly();
@@ -36,7 +69,8 @@ function reset(){
  for(const id of ['signup','rename','request'])$(id).reset();
 }
 async function run(op='read',extra={},success='',quiet=false){
- if(!user||busy)return false;
+ if(!user)return false;
+ if(busy){if(!quiet)note('Đang đồng bộ, vui lòng thử lại sau giây lát.');return false}
  const version=seq;
  busy=true;
  try{
@@ -53,7 +87,7 @@ async function run(op='read',extra={},success='',quiet=false){
    return false;
   }
   $('retry').hidden=true;
-  if(!result.joined){reset();$('join').hidden=false;note(success);return true}
+  if(!result.joined){reset();$('join').hidden=false;directory(result);note(success);return true}
   const changed=JSON.stringify(result);
   if(room&&!result.room){txt.value='';pending=null;page={}}
   data=result;room=result.room||'';
@@ -100,7 +134,7 @@ function route(){
  if((txt.value||comment.value)&&!confirm('Bỏ nội dung đang soạn?')){location.replace(tab);return}
  txt.value='';clearReply();tab=next;chat=tab==='#chat';
  const nextRoom=targetRoom;targetRoom='';
- if(data)switchTo(chat?nextRoom:'',{});else layout();
+ directory(null);if(data)switchTo(chat?nextRoom:'',{});else{layout();if(user&&tab==='#friends')run()}
  scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -151,7 +185,7 @@ function activity(){
  }
 }
 function render(){
- layout();activity();
+ layout();activity();directory(data);
  badge(data.contacts.reduce((n,c)=>n+(c.unread||0)+(c.status==='received'?1:0),0));
  $('join').hidden=true;$('workspace').hidden=false;
  $('me').textContent=data.name;
@@ -163,7 +197,7 @@ function render(){
  txt.placeholder=peer?'Viết tin nhắn…':'Hôm nay bạn học được gì?';
  $('send').textContent=peer?'Gửi tin':'Đăng bài';
  const list=$('contacts');list.replaceChildren();
- if(!data.contacts.length)list.append(el('small','Chưa có kết nối. Trao đổi mã với một bạn học để bắt đầu.'));
+ if(!data.contacts.length)list.append(el('small','Chưa có kết nối. Chọn Thêm bạn bè trên Bảng tin hoặc nhập mã kết bạn.'));
  for(const c of data.contacts){
   const box=el('section',''),row=el('div','','row');
   const status={sent:'Đã gửi lời mời',received:'Mời bạn kết bạn',blocked:'Đã chặn',friend:c.online===null?'Bạn bè':c.online?'🟢 Online':'⚪ Offline'};

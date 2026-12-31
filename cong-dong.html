@@ -57,6 +57,16 @@
 #community #contentPane.feed #audienceBox{padding-right:0}
 #community #contentPane.feed #audienceHint{flex-basis:100%}
 @media(max-width:410px){#community #audienceBox label{position:absolute;clip-path:inset(50%)}}
+#community .searchBar,#community .person{display:flex;align-items:center;gap:9px}
+#community .searchBar{margin-bottom:6px}
+#community #peopleQuery{min-width:0;width:100%}
+#community .person{padding:9px 0;border-top:1px solid var(--line)}
+#community .person strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+#community .initials{display:grid;place-items:center;background:var(--brand);color:white;font-size:13px;font-weight:700;width:36px;height:36px;flex-shrink:0;border-radius:50%}
+#community .person button{min-height:40px;font-size:14px;padding:5px 10px;flex-shrink:0}
+#community .personActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:48%}
+#community .personActions small{flex-basis:100%;text-align:right}
+#community #people{max-height:64vh;overflow:auto;scroll-padding:10px}
 </style></head><body id="community">
 <header><img src="/assets/branding/logo-mrlee.png" alt=""><strong>MR LEE</strong><a href="/">Trang chủ</a><button id="theme">Future</button></header>
 <main><h1 id="heading">Bảng tin</h1>
@@ -68,6 +78,10 @@
 <button id="retry" hidden>Thử lại</button>
 <section class="panel" id="join" hidden><h2>Bắt đầu bằng biệt danh</h2><p>Không ghi số điện thoại, địa chỉ hoặc tên trường. Trạng thái hoạt động mặc định được ẩn. Chỉ trao đổi mã kết bạn với người bạn biết.</p>
 <form id="signup"><input aria-label="Biệt danh" minlength="2" maxlength="32" required placeholder="Biệt danh"><button class="primary">Tham gia</button></form></section>
+<section id="findPeople" class="panel" hidden>
+<div class="searchBar"><input id="peopleQuery" type="search" autocomplete="off" aria-label="Tìm bạn theo tên hoặc biệt danh" placeholder="Tìm tên hoặc biệt danh"><small id="peopleCount" role="status"></small></div>
+<div id="people"></div>
+</section>
 <div class="layout" id="workspace" hidden>
 <aside id="friends"><h2 id="me"></h2><button id="privacy"></button>
 <details><summary>Mã của tôi và cài đặt</summary><code id="code"></code><div class="row"><button id="copy">Sao chép</button><button id="rotate">Đổi mã</button></div>
@@ -84,4 +98,4 @@
 <form id="commentForm"><input id="commentText" required maxlength="600" aria-label="Bình luận" placeholder="Viết bình luận…"><button class="primary">Gửi</button></form>
 <div id="comments"></div><button id="newReplies" hidden>Mới nhất</button><button id="oldReplies" hidden>Bình luận cũ hơn</button></div><nav><button id="latest" hidden>Về mới nhất</button><button id="more" hidden>Xem cũ hơn</button></nav>
 </div><small id="sync"></small></section></div></main>
-<script type="module" src="/assets/community/client.js?v=discussion3"></script></body></html>
+<script type="module" src="/assets/community/client.js?v=members1"></script></body></html>
