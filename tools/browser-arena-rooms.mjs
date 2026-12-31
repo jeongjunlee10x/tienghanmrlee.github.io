@@ -27,7 +27,13 @@ try{
   const page=await context.newPage(),errs=[];page.on("pageerror",e=>errs.push(e.message));
   await page.route("**/auth-guard.js",r=>r.fulfill({status:200,contentType:"text/javascript",
    body:"document.documentElement.dataset.mrleeAuth='verified';document.getElementById('mrlee-auth-hide')?.remove();"}));
-  await page.route("**/assets/arena/room-api.js*",r=>r.fulfill({status:200,contentType:"text/javascript",body:mockApi}));
+  await page.route("**/assets/arena/room-api.js*",r=>r.fulfill({status:200,contentType:"text/javascript",body:mockApi+`
+   export async function arenaSocial(p){
+    if(p.op==='read')return {id:'me',joined:true,contacts:[{id:'peer',name:'Bạn học',status:'friend'},{id:'blocked',name:'Blocked',status:'blocked'}]};
+    window.sent=(window.sent||[]).concat(p);
+    if(window.sent.length===1)throw Error('lost response');
+    return {id:'me',room:p.room};
+   }` }));
   try{
    await page.goto(origin+"/mrlee-game-arena.html",{waitUntil:"domcontentloaded",timeout:20000});
    assert.equal(await page.locator(".arena-game-card.playable").count(),6);
@@ -45,6 +51,22 @@ try{
    await page.locator("#roomCreate").click();
    await page.locator("#arenaPvPBoard .arena-pvp-waiting").waitFor({state:"visible"});
    assert.equal((await page.locator("#roomLobbyCode").textContent()).trim(),"ABCDEFGH");
+   await page.getByRole('button',{name:'Mời qua Trò chuyện'}).click();
+   const invite=page.locator('#arenaFriends');
+   await invite.getByText('Mời Bạn học').waitFor();
+   assert.equal(await invite.getByText('Blocked').count(),0);
+   await invite.getByText('Mời Bạn học').click();
+   await invite.getByText(/Hãy thử lại/).waitFor();
+   await invite.getByText('Mời Bạn học').click();
+   await invite.getByText('Đã mời Bạn học').waitFor();
+   const [first,retry]=await page.evaluate(()=>window.sent);
+   assert.equal(first.room,'peer');assert.equal(first.item,retry.item);
+   const link=await page.evaluate(async()=>{
+    const {invitePath}=await import('/assets/arena/friend-invite.js');
+    return [invitePath(window.sent[0].body),invitePath(window.sent[0].body+'?bad')||null]
+   });
+   assert.deepEqual(link,['/game-tien-len.html?room=ABCDEFGH',null]);
+   await invite.getByText('Đóng').click();
    await page.locator("#arenaPvPBoard .arena-pvp-wait-actions button").filter({hasText:"Sẵn sàng"}).click();
    await page.waitForFunction(()=>document.getElementById("roomToggleReady")?.textContent==="Bỏ sẵn sàng");
    await page.locator("#roomBoardExit").click();

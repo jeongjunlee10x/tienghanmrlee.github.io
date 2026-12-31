@@ -53,3 +53,9 @@ html.arena-reference-v1 #arenaRefHero button{min-height:40px;width:min(100%,320p
 html.arena-reference-v1 #arenaRefHero .arena-ref-gift-sum{display:flex;flex:0 1 auto;justify-content:center;flex-wrap:wrap;gap:4px}
 html.arena-reference-v1 #arenaRefHero .arena-ref-gift-sum span{min-height:22px;padding:2px 5px;font-size:13px}
 html.arena-reference-v1 #arenaRefHero .arena-ref-gift-sum b{font-size:12px}
+#arenaFriends{margin:auto;padding:16px;width:min(92vw,380px);max-height:75dvh;box-sizing:border-box;overflow:auto;border:1px solid #6395ba;border-radius:18px;background:#102741;color:white}
+#arenaFriends::backdrop{background:#021125aa}
+#arenaFriends button{width:100%;padding:10px;margin:4px 0;min-height:44px;overflow-wrap:anywhere;border-radius:12px;background:#144868;color:white;border:1px solid #7eb4ca;cursor:pointer}
+#arenaFriends button:first-child{width:auto;float:right}
+#arenaFriends button:disabled{background:#075d50}
+#arenaFriends p{clear:both}

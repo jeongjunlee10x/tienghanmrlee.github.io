@@ -61,3 +61,15 @@ export function affordableTier(gold,game="tienlen"){
 }
 export function gameCapacity(game){return ["chess","xiangqi"].includes(game)?2:4;}
 export const GAME_LABELS=Object.freeze({chess:"Cờ vua",xiangqi:"Cờ Tướng / Cờ Úp",tienlen:"Tiến lên miền Nam",colors:"Bài Màu Đại Chiến"});
+
+export async function arenaSocial(payload){
+ const res=await fetch("https://pkxqsboyotlyoizzxizb.supabase.co/functions/v1/mrlee-social",{
+  method:"POST",headers:{Authorization:await credential(),"Content-Type":"application/json"},
+  body:JSON.stringify({...payload,tab:"chat",active:"yes"}),
+  cache:"no-store",signal:AbortSignal.timeout(15000)
+ });
+ if(!res.ok)throw Error("Không thể truy cập Trò chuyện.");
+ const data=await res.json();
+ if(data.error)throw Error("Không thể gửi lời mời.");
+ return data;
+}

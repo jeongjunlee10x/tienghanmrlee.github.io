@@ -21,7 +21,8 @@ for(const page of pages){
    const value=m[1].trim();
    if(!value||/^(https?:|mailto:|tel:|data:|javascript:|\/\/|blob:)/i.test(value))continue;
    const relative=decodeURIComponent(value.split(/[?#]/)[0]);if(!relative)continue;
-   const target=path.resolve(path.dirname(path.join(root,page)),relative);
+   // Root-relative browser URLs are rooted at the exported website.
+   const target=relative.startsWith('/')?path.resolve(root,'.'+relative):path.resolve(path.dirname(path.join(root,page)),relative);
    if(!target.startsWith(root+path.sep)){errors.push('PATH ESCAPE: '+page+' '+value);continue}
    if(!fs.existsSync(target))errors.push('BROKEN: '+page+' -> '+value);
  }

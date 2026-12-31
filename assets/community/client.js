@@ -1,3 +1,4 @@
+import {invitePath} from '/assets/arena/friend-invite.js';
 import {getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {firebaseConfig} from '/firebase-config.js';
@@ -216,6 +217,10 @@ function render(){
  for(const e of data.entries){
   const own=e.author===data.id,article=el('article','',own?'mine':''),row=el('div','','row');
   article.append(el('strong',e.name+'  '),el('time',new Date(e.sent).toLocaleString('vi-VN')),el('p',e.body,'copy'),row);
+  const path=peer&&!own&&invitePath(e.body);
+  if(path)row.append(button('Vào bàn',()=>{
+   if(confirm('Vào bàn bằng mã trong tin nhắn? Hãy kiểm tra mức G trước khi sẵn sàng.'))location.assign(path);
+  },'primary'));
   const item=e.id;
   if(!room){
    const published=e.audience==='public';
