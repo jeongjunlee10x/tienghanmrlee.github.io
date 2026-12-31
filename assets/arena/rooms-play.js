@@ -78,7 +78,7 @@ function statusBanner(room){
   ((state.winner===null||state.winner===-1)?"🤝 Ván hòa":state.winner===room.seat?"🏆 Bạn chiến thắng!":"🏆 "+(room.players.find(x=>x.seat===state.winner)?.name||"Đối thủ")+" thắng"):
   state.turn===room.seat?"✨ Đến lượt bạn":"⏳ Lượt của "+turnName;
 }
-export function mountOnlineCanvas(root,onMove){
+export function mountOnlineCanvas(root,onMove,onDealReady=()=>{}){
  let chosenSquare=-1,chosenCards=new Set(),chosenWild=null,locked=false,lastCode="",lastVersion=-1,sortBy="rank";
  let shownRoom=null,clockOffset=0,readyTimer=null,readyTimerKey="";
  let lastCardLanding=""; // only animate a newly confirmed set of cards, never selection redraw
@@ -123,7 +123,12 @@ export function mountOnlineCanvas(root,onMove){
   }catch(error){
     // onMove renders the error in the board status overlay.
     console.warn("Arena move rejected:",error?.message||error);
-  }finally{locked=false;}
+  }finally{
+   locked=false;
+   // Drawing a playable card can keep the turn with the same player.
+   if(shownRoom?.status==="playing"&&shownRoom.gameState?.turn===shownRoom.seat&&
+      ["colors","tienlen"].includes(shownRoom.game))render(shownRoom,true);
+  }
  }
  const xiangqiCanvas=mountOnlineXiangqi(root,submit);
  function waiting(room,actions={}){
@@ -333,7 +338,14 @@ export function mountOnlineCanvas(root,onMove){
   pass.disabled=!myTurn||!state.last||locked;
   const suggest=btn("💡 Gợi ý","arena-action",()=>{
    const matches=TL.options(state.myHand).filter(cs=>TL.canPlay(dummy,room.seat,cs.map(c=>c.id)));
-   if(!matches.length)return;
+   if(!matches.length){
+    const label=actions.parentElement.querySelector(".arena-card-turn-title");
+    label.textContent="Không có bộ hợp lệ · Chọn Bỏ lượt";
+    label.setAttribute("role","status");
+    suggest.textContent="Không có bộ hợp lệ";
+    pass.focus({preventScroll:true});
+    return;
+   }
    matches.sort((a,b)=>state.last?a.length-b.length||TL.analyze(a).high-TL.analyze(b).high:
     b.length-a.length||TL.analyze(a).high-TL.analyze(b).high);
    chosenCards=new Set(matches[0].map(c=>c.id));render(room,true);
@@ -560,7 +572,8 @@ export function mountOnlineCanvas(root,onMove){
    }
   }
   shownRoom=room;
-  clockOffset=Date.parse(room.serverTime||"")-Date.now()||0;
+  // A local repaint must not rewind time to the previous server snapshot.
+  if(previous!==room)clockOffset=Date.parse(room.serverTime||"")-Date.now()||0;
   if(room.code!==lastCode){
    cancelReadyTimer();
    chosenSquare=-1;chosenCards.clear();chosenWild=null;lastVersion=-1;lastCardLanding="";lastReadyRound="";
@@ -572,8 +585,10 @@ export function mountOnlineCanvas(root,onMove){
    cancelReadyTimer();readyTimerKey=key;
    readyTimer=setTimeout(()=>{
     readyTimer=null;readyTimerKey="";
-    if(shownRoom?.code===room.code&&shownRoom?.roundIndex===room.roundIndex)
+    if(shownRoom?.code===room.code&&shownRoom?.roundIndex===room.roundIndex){
      render(shownRoom,true);
+     if(!isDealing(shownRoom.gameState,clockOffset))onDealReady(shownRoom);
+    }
    },Math.max(0,readyAt-Date.now()-clockOffset)+80);
   }
   if(!force&&room.code===lastCode&&room.version===lastVersion)return;

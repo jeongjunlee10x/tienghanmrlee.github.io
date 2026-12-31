@@ -45,7 +45,7 @@ const fakeAPI=[
  ' if(action==="join")return {ok:true,room:room(new URL(location.href).searchParams.get("game")||document.documentElement.dataset.roomGame||"tienlen")};',
  ' if(action==="list")return {ok:true,rooms:[]};',
  ' if(action==="leave")return {ok:true};',
- ' if(action==="state")return {ok:true,room:room("chess")};',
+ ' if(action==="state")return {ok:true,room:room(new URL(location.href).searchParams.get("game")||"chess")};',
  ' if(action==="convert"){gold+=Number(p.points)*10;points-=Number(p.points);return {ok:true,wallet:wallet()};}',
  ' throw Error("Mock API did not provide "+action);',
  '}'

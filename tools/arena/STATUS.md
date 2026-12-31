@@ -35,3 +35,31 @@ Cần tiếp tục kiểm tra phòng riêng, mật khẩu, lời mời bạn bè
 - Trong phòng chờ của bốn game trực tuyến, có thể chọn bạn đã xác nhận và gửi mã qua dịch vụ chat hiện có. Liên kết nhận chỉ trỏ tới bốn đường dẫn cùng website. Có phản hồi khi sao chép mã hoặc liên kết thất bại.
 - Bài thử Chromium trên phòng Tiến lên tách biệt, 390 và 1440, Fresh và Future. Đã kiểm tra bỏ qua người bị chặn, gửi lại cùng mã tin khi mất phản hồi, xác định đường dẫn từ nội dung và từ chối mã sai. Chưa gửi tin hoặc mời người dùng thật.
 - 18 bộ thử logic ngoại tuyến đã đạt. Bản dựng có 17.920 tệp. Các bước còn thiếu ở checkpoint 01 vẫn cần kiểm chứng riêng, nhất là quyền và kết quả trong hai phiên Firebase độc lập.
+
+## Checkpoint 03 · phiên bản đã phát hành
+
+PR #159, main b73c9e7. Đối chiếu thành công 10 trang và 8 tài nguyên công khai, kiểm tra chuyển hướng đăng nhập. Xem bảng kiểm kê và giới hạn thử nghiệm trong mô tả PR #159.
+
+## Checkpoint 04 · khôi phục trận và tìm phòng
+
+Nhánh feature/arena-resume-3 từ b73c9e7, bản dự phòng backup/arena-b73c9e7.
+
+| Trò chơi | Thử nghiệm tách biệt | Cần xác minh thêm |
+|---|---|---|
+| Cờ vua | Hai phiên Chromium, tải lại, mất mạng và nối lại, hủy thoát, chiếu hết, phòng hết hạn | Hai tài khoản Firebase, số dư G và thiết bị thật |
+| Cờ tướng / Cờ úp | Phòng chờ Cờ tướng, mã sai, đầy, khóa, tải lại và thoát | Cờ úp và diễn biến nhiều người |
+| Bài màu | Mã sai, đầy, khóa, vào lại phòng chờ và thoát | Khôi phục bài riêng giữa ván |
+| Tiến lên | Mã sai, đầy, khóa, vào lại phòng chờ, thao tác nhanh và thoát | Trận 3–4 người và chuyển chủ |
+| Cá ngựa, Địa ốc | Kiểm tra lại giao diện đấu máy và trở về sảnh | Chưa có PvP |
+| Game Zone và Goose | Không thay đổi bộ luật trong đợt này | Xem checkpoint 03 |
+
+Khôi phục dùng mã bàn theo mục lịch sử trình duyệt, chỉ đọc trạng thái được máy chủ xác thực. Không lưu token, bài riêng hoặc số dư trong lịch sử. Khi mất mạng, chặn thao tác trên bàn và không tự gửi lại nước đi. Còn phải thử khóa màn hình thật, xác thực chéo tài khoản, lỗi dịch vụ và đồng bộ G. Tìm kiếm chỉ áp dụng trên danh sách máy chủ trả về, tối đa 60 phòng công khai. Không hiển thị danh sách phòng riêng.
+
+Kiểm tra cục bộ bằng tools/browser-arena-recovery.mjs trên dist, browser-arena-social, browser-arena-rooms, browser-game-rooms, browser-arena-focus, 18 bộ logic ngoại tuyến và 18 bộ kiểm tra trang. Không thay đổi Supabase, Firebase, ADMIN hoặc tạo dữ liệu thật.
+
+### Kiểm tra bổ sung trước phát hành
+
+- Tái hiện Tiến lên bị kẹt khi hết giờ chia bài dù đã có đủ bài. Đã sửa cách tính giờ từ bản trạng thái máy chủ, thêm trạng thái đang chia và phản hồi khi không có gợi ý hợp lệ.
+- Sửa Bài màu khi rút một lá nhưng vẫn giữ lượt. Chạy lại thao tác rút và qua lượt. Hai ca hồi quy có trong tools/browser-arena-recovery.mjs.
+- Thử 4 phiên Chromium trên từng trò Tiến lên và Bài màu với hàm chia bài, lọc dữ liệu theo ghế và kiểm tra nước đi của dự án trong môi trường bộ nhớ. Mỗi trò đã xác nhận 4 thao tác và tải lại giữa ván. Không dùng tài khoản học viên hoặc ghi số dư.
+- Bài thử logic bổ sung gồm 30 ván Tiến lên (2, 3, 4 ghế), 10 ván Bài màu, 20 ca hòa theo thỏa thuận ở Cờ tướng và Cờ úp. Chưa xác minh dịch vụ trực tuyến thật, ghi sổ G hoặc khóa màn hình thiết bị thật.

@@ -11,7 +11,7 @@ const GAMES=Object.freeze({
 const $=id=>document.getElementById(id);
 const mk=(tag,cls="",value)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(value!==undefined)x.textContent=String(value);return x;};
 const params=new URL(location.href).searchParams,game=params.get("game");
-const selected=GAMES[game];
+const selected=Object.hasOwn(GAMES,game)&&GAMES[game];
 if(!selected){
  const status=$("browserStatus");status.textContent="Chế độ chọn bàn hỗ trợ Bài Màu, Cờ Vua, Cờ Tướng/Cờ Úp và Tiến Lên.";
  document.querySelector(".room-browser-main").hidden=true;
@@ -26,18 +26,26 @@ if(!selected){
  $("browserNewRoom").href=backUrl+"?popup=create";
  $("browserCreate").addEventListener("click",()=>location.assign(backUrl+"?popup=create"));
  $("browserQuick").addEventListener("click",()=>location.assign(backUrl+"?mode=quick"));
+ $("browserByCode").href=backUrl+"?popup=join";
+ const fold=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").trim();
+ $("browserQuery").addEventListener("input",render);
+ $("browserBudget").addEventListener("change",render);
  const selectedFilter={value:"all"};
- let wallet=null,rooms=[],pending=false,requestId=0;
+ let wallet=null,rooms=[],pending=false,entering=false,requestId=0,accountId=0,listError="";
  const fmtAmount=n=>Math.round(Number(n)||0).toLocaleString("vi-VN");
  const nickname=()=>($("browserPlayer").textContent||"Học viên").trim().slice(0,24)||"Học viên";
  async function account(){
+  const token=++accountId;
   try{
    const data=await roomRequest("wallet",{},"GET");
+   if(token!==accountId)return;
    wallet=data.wallet;
    $("browserGold").textContent=fmtAmount(wallet.gold)+"G";
    $("browserPoints").textContent=fmtAmount(wallet.availablePoints??0);
    render();
   }catch(error){
+   if(token!==accountId)return;
+   wallet=null;render();
    $("browserGold").textContent="—";$("browserPoints").textContent="—";
    $("browserStatus").textContent=error?.message||"Không thể xác minh ví G.";
   }
@@ -46,7 +54,10 @@ if(!selected){
   const target=$("browserRooms");target.replaceChildren();
   // API only returns public, unexpired, waiting rooms with at least one vacant seat.
   // Therefore all three tabs can legitimately show the same set of rooms.
-  const visible=rooms.filter(r=>selectedFilter.value==="all"||
+  const query=fold($("browserQuery").value),budget=$("browserBudget").value;
+  const visible=rooms.filter(r=>!query||fold(r.host).includes(query)||fold(r.code).includes(query.replace(/[\s-]/g,"")))
+   .filter(r=>budget==="all"||r.alreadyIn||budget==="affordable"&&wallet&&wallet.gold>=requiredGold(game,r.minGold))
+   .filter(r=>selectedFilter.value==="all"||
    selectedFilter.value==="open"&&r.count<r.capacity||
    selectedFilter.value==="waiting"&&r.status==="waiting");
   const count=$("browserRoomCount");count.textContent=rooms.length+" bàn công khai đang chờ";
@@ -57,7 +68,7 @@ if(!selected){
   target.append(makeCard);
   if(!visible.length){
    const empty=mk("div","room-browser-empty");
-   empty.append(mk("strong","","Chưa có bàn công khai đang chờ."),
+   empty.append(mk("strong","",rooms.length?"Không có bàn phù hợp.":listError?"Chưa tải được danh sách bàn.":"Chưa có bàn công khai đang chờ."),
     mk("p","","Bạn có thể tạo bàn mới, chơi nhanh, hoặc vào phòng riêng tư bằng mã bạn bè gửi."));
    const joinLink=mk("a","room-browser-join-link","Nhập mã vào bàn");
    joinLink.href=backUrl+"?popup=join";empty.append(joinLink);target.append(empty);
@@ -75,32 +86,35 @@ if(!selected){
    if(!canEnter){card.classList.add("room-browser-locked");table.append(mk("span","room-browser-padlock","🔒"));}
    art.append(chip,table,player);
    const title=mk("strong","room-browser-host",String(item.host||"Học viên").slice(0,36));
-   const info=mk("small","room-browser-table-meta",formatG(tier)+(["chess","xiangqi"].includes(game)?"/ván":"/lá")+" · Bảo đảm "+formatG(needed));
-   const action=mk("button","room-browser-enter",item.alreadyIn?"TRỞ LẠI BÀN":canEnter?"VÀO BÀN":"THIẾU G");
-   action.type="button";action.disabled=!canEnter;
+   const info=mk("small","room-browser-table-meta",item.code+" · "+(game==="xiangqi"&&item.variant==="up"?"Cờ úp · ":"")+(item.timeControl?item.timeControl+" · ":"")+formatG(tier)+(["chess","xiangqi"].includes(game)?"/ván":"/lá")+" · Bảo đảm "+formatG(needed));
+   const action=mk("button","room-browser-enter",item.alreadyIn?"TRỞ LẠI BÀN":canEnter?"VÀO BÀN":wallet?"THIẾU G":"CHƯA XÁC MINH VÍ");
+   action.type="button";action.disabled=!canEnter||entering||pending;
    action.setAttribute("aria-label",item.alreadyIn?"Quay về phòng "+item.code:"Vào phòng của "+title.textContent+" "+formatG(tier));
    action.addEventListener("click",()=>void enter(item,action));
    card.append(art,title,info,action);target.append(card);
   }
-  if(!pending)$("browserStatus").textContent=visible.length+" bàn đang chờ · chỉ hiển thị phòng công khai còn ghế · cập nhật khi nhấn Làm mới.";
+  if(!pending&&!entering)$("browserStatus").textContent=listError||visible.length+" / "+rooms.length+" bàn công khai đang chờ";
  }
  async function refresh(){
-  if(pending)return;
-  pending=true;$("browserRefresh").disabled=true;
+  if(pending||entering)return;
+  pending=true;listError="";$("browserRefresh").disabled=true;render();
   $("browserStatus").textContent="Đang tải phòng công khai từ máy chủ...";
   const token=++requestId;
   try{
    const response=await roomRequest("list",{game},"GET");
    if(token!==requestId)return;
    rooms=Array.isArray(response.rooms)?response.rooms.filter(r=>
-    r.game===game&&r.status==="waiting"&&Number(r.count)<Number(r.capacity)):[];render();
+    r.game===game&&r.status==="waiting"&&Number(r.count)<Number(r.capacity)):[];
   }catch(error){
-   $("browserStatus").textContent=error?.message||"Chưa kết nối được danh sách phòng.";
-  }finally{pending=false;$("browserRefresh").disabled=false;}
+   rooms=[];listError=error?.message||"Chưa kết nối được danh sách phòng.";
+  }finally{pending=false;$("browserRefresh").disabled=false;render();}
  }
  async function enter(room,button){
-  if(pending)return;
+  if(pending||entering)return;
   if(!room.alreadyIn&&wallet&&wallet.gold<requiredGold(game,room.minGold))return;
+  entering=true;
+  $("browserRefresh").disabled=true;
+  for(const other of document.querySelectorAll(".room-browser-enter"))other.disabled=true;
   button.disabled=true;button.textContent="ĐANG VÀO...";
   $("browserStatus").textContent="Đang vào bàn "+room.code+"...";
   try{
@@ -110,9 +124,9 @@ if(!selected){
    url.searchParams.set("room",result.room.code);
    location.assign(url.href);
   }catch(error){
+   entering=false;
+   await refresh();
    $("browserStatus").textContent=error?.message||"Không thể vào phòng.";
-   button.disabled=false;button.textContent="VÀO BÀN";
-   void refresh();
   }
  }
  document.querySelectorAll("[data-browser-filter]").forEach(b=>{
@@ -142,6 +156,9 @@ if(!selected){
    }
   }catch{}
  }
+ window.addEventListener("pageshow",e=>{
+  if(e.persisted){entering=false;void account();void refresh()}
+ });
  void setUser();void account();void refresh();
  window.addEventListener("focus",()=>{void account();void refresh();});
  document.addEventListener("visibilitychange",()=>{
