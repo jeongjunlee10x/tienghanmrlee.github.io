@@ -35,6 +35,8 @@ try{
  check((await desktop.locator('#roleTag').innerText()).includes('phe tốt'),'Good role selection ignored');
  await desktop.locator('#actTask').click();
  check(await desktop.locator('.gm-puzzle-step').isVisible(),'Tutorial task inaccessible at spawn');
+ const phase=async expected=>check(await desktop.innerText('#roundTag')===expected,'Expected '+expected);
+ await phase('Đang làm nhiệm vụ');
  const sequence=(await desktop.locator('.gm-puzzle-step').innerText()).split(' → ');
  const words={'Xin chào':'안녕하세요','Cảm ơn':'감사합니다','Xin lỗi':'죄송합니다',
  'Vâng':'네','Không':'아니요','Không sao':'괜찮아요',
@@ -47,10 +49,33 @@ try{
  check((await desktop.locator('#taskProgress').getAttribute('value'))==='1','Task not awarded after correct answers');
  await desktop.locator('#actMeeting').click();
  check(await desktop.locator('.vote-list').isVisible(),'Meeting/vote UI missing');
- await desktop.locator('.vote-list button').last().click(); // Skip vote.
- check(await desktop.locator('#modal h2').isVisible(),'Vote response missing');
+ await phase('Đang họp');
+ // Control bot votes only during the actual ballot, then restore the browser RNG.
+ const ballot=async (selector,skip)=>{
+  await desktop.evaluate(skip=>{
+   window.restoreRandom=Math.random;
+   let target=false;
+   Math.random=()=>skip?0:((target=!target)?0.9:0);
+  },skip);
+  try{await selector.click()}
+  finally{await desktop.evaluate(()=>{Math.random=window.restoreRandom;delete window.restoreRandom})}
+ };
+ await ballot(desktop.locator('.vote-list button').last(),true);
+ await phase('Kết quả bỏ phiếu');
  await desktop.screenshot({path:resolve(folder,'desktop-vote.png'),fullPage:true});
- await desktop.locator('#modal button').last().click(); // Resume or start the next round before changing roles.
+ await desktop.getByRole('button',{name:'Tiếp tục',exact:true}).click();
+ await phase('Đang chơi');
+ for(const role of ['good','bad']){
+  await desktop.selectOption('#gmRole',role);
+  await desktop.click('#newGame');
+  await desktop.click('#actMeeting');
+  await ballot(desktop.locator('.vote-list button').first(),false);
+  await phase('Kết thúc');
+  check((await desktop.innerText('#modal h2')).includes('THẤT BẠI'),'No defeat after ejection');
+  await desktop.getByRole('button',{name:/Chơi lại/}).click();
+  await phase('Đang chơi');
+  check(await desktop.isEnabled('#actMeeting'),'Meeting not restored on replay');
+ }
  await desktop.locator('#gmRole').selectOption('bad');
  await desktop.locator('#newGame').click();
  check((await desktop.locator('#roleTag').innerText()).includes('PHÁ HOẠI'),'Bad role selection ignored');
