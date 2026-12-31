@@ -173,7 +173,7 @@ $('resend-email-button').addEventListener('click', async () => {
 });
 async function logOut() {
   if (!auth) return;
-  try { await signOut(auth); showView('form-view'); setMode('login'); message('message', 'Bạn đã đăng xuất thành công.', 'success'); }
+  try { await signOut(auth); import('/assets/community/push-settings.js').then(m=>m.releaseDevice(null)).catch(()=>{}); showView('form-view'); setMode('login'); message('message', 'Bạn đã đăng xuất thành công.', 'success'); }
   catch (error) { message('message', errText(error), 'error'); }
 }
 $('verify-logout-button').addEventListener('click', logOut);

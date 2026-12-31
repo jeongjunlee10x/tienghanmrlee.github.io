@@ -13,6 +13,12 @@
 <details><summary>Mã của tôi và cài đặt</summary><code id="code"></code><div class="row"><button id="copy">Sao chép</button><button id="rotate">Đổi mã</button></div>
 <form id="rename"><input aria-label="Đổi biệt danh" required maxlength="32" minlength="2" placeholder="Biệt danh mới"><button>Đổi</button></form>
 <button id="erase" class="danger">Xóa hồ sơ cộng đồng</button></details>
+<details id="pushSettings"><summary>Thông báo trên thiết bị</summary>
+<p role="status" name="state"></p><div name="options">
+<label><input name="messages" type="checkbox"> Tin nhắn mới</label>
+<p><label>Nhắc học mỗi ngày <select name="reminders"><option value="0">Tắt</option><option value="3">Tối đa 3 lần</option><option value="5">Tối đa 5 lần</option></select></label></p>
+<p><small>Theo giờ thiết bị. Nghỉ từ 22 giờ đến 6 giờ. Ngừng nhắc khi đã hoàn thành bài học trong ngày. Nội dung tin nhắn được ẩn.</small></p>
+<div class="row"><button name="subscribe" class="primary">Lưu lựa chọn</button><button name="test" hidden>Gửi thông báo thử</button><button name="off" hidden>Tắt trên máy này</button></div></div></details>
 <form id="request"><input aria-label="Mã kết bạn" required maxlength="36" placeholder="Dán mã của bạn"><button class="primary">Kết bạn</button></form>
 <h3>Bạn bè và lời mời</h3><div id="contacts"></div></aside>
 <section><div id="session" class="panel" hidden></div><nav><button id="feed">Bạn bè</button><button id="refresh">Làm mới</button></nav><h2 id="title"></h2>
