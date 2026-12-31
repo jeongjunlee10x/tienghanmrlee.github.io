@@ -16,7 +16,7 @@ const btn=(text,cl,handler)=>{
 const sections=["arenaRoomHub","arenaRoomLobby","arenaPvPBoard"];
 export function mountArenaRooms({onEnter,onExit,onWallet}){
  let game="chess",mode="friends",room=null,account=null,poll=null,working=false,epoch=0,serverClockOffset=0;
- const canvas=mountOnlineCanvas($("roomGameCanvas"),move);
+ const canvas=mountOnlineCanvas($("roomGameCanvas"),move,updateTurn);
  const clockPicker=el("label","arena-room-label arena-chess-mode-field","♟ CHẾ ĐỘ THỜI GIAN");
  const clockSelect=el("select");clockSelect.id="roomChessTimeControl";
  const presetGroups={Bullet:["1+0","2+1"],Blitz:["3+0","3+2","5+0","5+3"],
@@ -280,6 +280,16 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
    room.game==="tienlen"?"Từ 2 người có thể chơi: mọi người Sẵn sàng, chủ bàn Bắt đầu.":
    "Chờ mọi người sẵn sàng để bắt đầu ván.");
  }
+ function updateTurn(snapshot){
+  if(snapshot!==room||disconnected)return;
+  if(room.game==="tienlen"&&room.status==="playing"&&gameArea.querySelector('[data-fx-phase="deal"]')){
+   board.dataset.mrTurn=JSON.stringify(["wait","Đang chia bài"]);return;
+  }
+  const turn=room.gameState?.turn;
+  const actor=room.players.find(p=>p.seat===turn);
+  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(room.status==="finished"?["end","Kết thúc"]:
+   !actor?["wait","Đang đồng bộ"]:turn===room.seat?["me",""]:["other",actor.name]);
+ }
  function drawGame(){
   dismissInvite();
   if(!room)return;
@@ -288,10 +298,7 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   $("roomBoardTitle").textContent=gameName()+" · "+(room.status==="finished"?"Kết thúc · Đợi ván sau":"Đang đấu PvP");
   $("roomBoardCode").textContent=room.code;
   canvas.render(room);
-  const turn=room.gameState?.turn;
-  const actor=room.players.find(p=>p.seat===turn);
-  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(room.status==="finished"?["end","Kết thúc"]:
-   !actor?["wait","Đang đồng bộ"]:turn===room.seat?["me",""]:["other",actor.name]);
+  updateTurn(room);
   // Timer is rendered inside the active player's avatar by rooms-play.js,
   // not as an unrelated clock stuck in the corner of the screen.
   status("roomBoardStatus",room.status==="finished"?"Ván đã được máy chủ kết toán G; xem bài và chọn Tiếp tục.":

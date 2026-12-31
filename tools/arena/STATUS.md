@@ -56,3 +56,10 @@ Nhánh feature/arena-resume-3 từ b73c9e7, bản dự phòng backup/arena-b73c9
 Khôi phục dùng mã bàn theo mục lịch sử trình duyệt, chỉ đọc trạng thái được máy chủ xác thực. Không lưu token, bài riêng hoặc số dư trong lịch sử. Khi mất mạng, chặn thao tác trên bàn và không tự gửi lại nước đi. Còn phải thử khóa màn hình thật, xác thực chéo tài khoản, lỗi dịch vụ và đồng bộ G. Tìm kiếm chỉ áp dụng trên danh sách máy chủ trả về, tối đa 60 phòng công khai. Không hiển thị danh sách phòng riêng.
 
 Kiểm tra cục bộ bằng tools/browser-arena-recovery.mjs trên dist, browser-arena-social, browser-arena-rooms, browser-game-rooms, browser-arena-focus, 18 bộ logic ngoại tuyến và 18 bộ kiểm tra trang. Không thay đổi Supabase, Firebase, ADMIN hoặc tạo dữ liệu thật.
+
+### Kiểm tra bổ sung trước phát hành
+
+- Tái hiện Tiến lên bị kẹt khi hết giờ chia bài dù đã có đủ bài. Đã sửa cách tính giờ từ bản trạng thái máy chủ, thêm trạng thái đang chia và phản hồi khi không có gợi ý hợp lệ.
+- Sửa Bài màu khi rút một lá nhưng vẫn giữ lượt. Chạy lại thao tác rút và qua lượt. Hai ca hồi quy có trong tools/browser-arena-recovery.mjs.
+- Thử 4 phiên Chromium trên từng trò Tiến lên và Bài màu với hàm chia bài, lọc dữ liệu theo ghế và kiểm tra nước đi của dự án trong môi trường bộ nhớ. Mỗi trò đã xác nhận 4 thao tác và tải lại giữa ván. Không dùng tài khoản học viên hoặc ghi số dư.
+- Bài thử logic bổ sung gồm 30 ván Tiến lên (2, 3, 4 ghế), 10 ván Bài màu, 20 ca hòa theo thỏa thuận ở Cờ tướng và Cờ úp. Chưa xác minh dịch vụ trực tuyến thật, ghi sổ G hoặc khóa màn hình thiết bị thật.

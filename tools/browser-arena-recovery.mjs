@@ -53,7 +53,58 @@ import * as Chess from '../supabase/functions/mrlee-arena-rooms/chess-engine.js'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']})
 const pages=[],frames=[],history=[Chess.start()],notation=[];
 let outage=false;const joins=[0,0],errors=[];let expired=false
+import * as TL from '../supabase/functions/mrlee-arena-rooms/tienlen-engine.js'
+import * as Colors from '../supabase/functions/mrlee-arena-rooms/color-engine.js'
+
+// Regression: the ready timer may fire with the exact same server snapshot.
+// No new version is emitted until someone actually plays a card.
+async function cardRound(game){
+ const table=game==='colors'?Colors.newGame():TL.start(Math.random,4)
+ const seat=table.turn
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})
+ let deadline,version=1
+ try{
+  page.setDefaultTimeout(9000)
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route(/https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort())
+  await page.route('**/auth-guard.js*',r=>r.fulfill({contentType:'text/javascript',body:"document.documentElement.dataset.mrleeAuth='verified';document.getElementById('mrlee-auth-hide')?.remove();"}))
+  await page.exposeFunction('cardState',(op,p)=>{
+   deadline??=new Date(Date.now()+1700).toISOString()
+   if(op==='move'){
+    assert.equal(p.version,version)
+    if(game==='colors'){
+     if(p.kind==='draw')Colors.beginDraw(table,seat)
+     else {assert.equal(p.kind,'pass');Colors.pass(table,seat)}
+    }else TL.play(table,seat,p.ids)
+    version++
+   }
+   const gameState={turn:table.turn,counts:table.hands.map(h=>h.length),myHand:table.hands[seat],winner:null}
+   if(game==='colors')Object.assign(gameState,{top:Colors.topCard(table),activeColor:table.activeColor,events:table.events,drawnCardId:table.drawnCardId,direction:table.direction})
+   else Object.assign(gameState,{first:table.first,played:table.played,last:table.last,history:table.history,roundReadyAt:deadline})
+   return {ok:true,room:{game,seat,code:'ABCD2345',serverTime:new Date().toISOString(),version,gameState,status:'playing',minGold:5,capacity:4,players:table.hands.map((_,seat)=>({seat,name:'QA '+seat}))}}
+  })
+  await page.route('**/assets/arena/room-api.js*',r=>r.fulfill({contentType:'text/javascript',body:fakeAPI.replace('if(action==="wallet")','if(["join","state","move"].includes(action))return window.cardState(action,p);if(action==="wallet")')}))
+  const file=game==='colors'?'game-bai-mau':'game-tien-len'
+  await page.goto(ORIGIN+'/'+file+'.html?room=ABCD2345',{waitUntil:'domcontentloaded'})
+  const frame=page.frameLocator('#roomGameFrame')
+  if(game==='tienlen')await page.getByText('Đang chia bài',{exact:true}).waitFor()
+  await page.locator('#roomPlayHeading[data-mr-side=me]').waitFor()
+  if(game==='colors'){
+   await frame.getByRole('button',{name:/Rút 1 lá/}).click()
+   await frame.getByRole('button',{name:/Qua lượt/}).click()
+  }else{
+   await frame.getByRole('button',{name:/Gợi ý/}).click()
+   await frame.getByRole('button',{name:/Đánh bài/}).click()
+  }
+  await page.locator('#roomPlayHeading[data-mr-side=other]').waitFor()
+  assert.equal(version,game==='colors'?3:2)
+  console.log('PASS turn controls',game)
+ }finally{await page.close()}
+}
+
 try{
+await cardRound("colors")
+await cardRound("tienlen")
 for(const seat of [0,1]){
  const page=await browser.newPage({viewport:{width:seat?390:1280,height:840},reducedMotion:'reduce'})
  pages.push(page)
