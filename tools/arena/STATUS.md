@@ -70,3 +70,10 @@ Kiểm tra cục bộ bằng tools/browser-arena-recovery.mjs trên dist, browse
 - Cờ tướng và Cờ úp đã qua thao tác hai phiên độc lập gồm đi quân, tải lại và hòa theo thỏa thuận. Dữ liệu phòng thử nghiệm nằm trong bộ nhớ. Bài màu, Tiến lên và Địa ốc đấu máy đã thử đến kết quả, chơi lại và thoát.
 - Từ bản dự phòng backup/arena-94cfacc, nhánh feature/arena-ludo-4. Sửa lỗi không chuyển sang máy sau khi tung xúc xắc mà không thể đi. Giữ vị trí quân có thể chọn ổn định khi phát sáng. Bổ sung kiểm thử lúc không có nước đi, lượt máy và ra quân bằng 6.
 - Cá ngựa đã qua một ván 337 thao tác trên Chromium với thời gian chờ máy được rút ngắn trong bài thử, xem kết quả, chơi lại và thoát. Đã chạy kiểm thử bổ sung ở 390 và 1440 px, cả Fresh và Future. Không thay đổi thời gian chờ hoặc luật xúc xắc trên website.
+
+## Checkpoint 06 · Cá ngựa, cờ đấu máy và Goose Mystery
+
+- #161 đã hợp nhất vào 43ad69a sau 3/3 quy trình GitHub. Preview 179f0350 và website chính thức trả đúng 2 trang và 3 tài nguyên của bản dựng. Cả 2 trang chuyển khách đến đăng nhập đúng đường dẫn.
+- Cờ vua, Cờ tướng và Cờ úp đấu máy đã qua kết quả, chơi lại và thoát trong Chromium tách biệt. Lần đầu Cờ tướng dừng ở giới hạn thử 160 lượt chưa có kết quả. Ván khác kết thúc sau 37 lượt. Chưa kiểm tra đầy đủ các thế cờ lặp.
+- Dự phòng backup/arena-43ad69a, nhánh feature/arena-goose-5. Đã tái hiện nhãn kết thúc sai khi đang làm nhiệm vụ hoặc vừa bỏ phiếu mà ván còn tiếp tục. Đã phân biệt các trạng thái, kiểm thử phiếu trắng, bị loại ở hai vai trò, chơi lại và đi về sảnh. Kiểm thử hồi quy điều khiển lựa chọn của máy khi bỏ phiếu trong trình duyệt thử. Lần chạy riêng trên bản dựng dùng phiếu ngẫu nhiên bình thường, kiểm thử ở 390 px với xác thực cục bộ.
+- Chưa xác nhận điểm máy chủ, phòng có mật khẩu, chat phòng, quản trị và nhiều tài khoản trên thiết bị thật. Không ghi dữ liệu người học.
