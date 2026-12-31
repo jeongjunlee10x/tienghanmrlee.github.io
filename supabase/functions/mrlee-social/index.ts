@@ -6,7 +6,7 @@ const origin="https://mrlee-b6a.pages.dev";
 const headers={"access-control-allow-origin":origin,"access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"POST,OPTIONS","cache-control":"private,no-store","x-content-type-options":"nosniff"};
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
 const pair=new Set(["start","check","pickUp","end","choose"]);
-const ops=new Set(["join","read","request","accept","remove","block","unblock","privacy","rotate","rename","erase","post","comment","removeComment","audience","send","delete","like","unlike","report"]);
+const ops=new Set(["join","read","connect","cancelRequest","request","accept","remove","block","unblock","privacy","rotate","rename","erase","post","comment","removeComment","audience","send","delete","like","unlike","report"]);
 Deno.serve(async req=>{
  if(req.headers.get("origin")!==origin)return reply({},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
@@ -36,7 +36,7 @@ Deno.serve(async req=>{
    if(["join","rename"].includes(p.op)&&!/^([\p{L}\p{M} ._-]){2,32}$/u.test(p.body))return reply({},400);
   }
   const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data,error}=await db.rpc(pair.has(p.op)?"mrlee_pair_v1":"mrlee_feed_v3",{actor_uid:uid,p});
+  const {data,error}=await db.rpc(pair.has(p.op)?"mrlee_pair_v1":"mrlee_directory_v1",{actor_uid:uid,p});
   if(error)return reply({},error.code==="P0001"?403:400);
   return reply(data);
  }catch{return reply({},400)}

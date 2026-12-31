@@ -8,9 +8,39 @@ await db.exec(fs.readFileSync('supabase/migrations/20261230142000_social_session
 await db.exec(fs.readFileSync('supabase/migrations/20261231150000_social_inbox.sql','utf8'))
 await db.exec(fs.readFileSync('supabase/migrations/20261231210000_post_audience.sql','utf8'))
 await db.exec(fs.readFileSync('supabase/migrations/20261231220000_feed_discussion.sql','utf8'))
-const rpc=async(u,op,arg={})=>(await db.query("select public."+(['start','check','pickUp','choose','end'].includes(op)?'mrlee_pair_v1':'mrlee_feed_v3')+"($1,$2::jsonb) result",['isolated-'+u,JSON.stringify({op,...arg})])).rows[0].result
+await db.exec(`create table public.mrlee_students(firebase_uid text,full_name text,email text,status text default 'Đang học',firebase_synced_at timestamptz default now());
+ insert into public.mrlee_students(firebase_uid,full_name,email) values
+ ('isolated-New','Nguyễn Minh Đạt','private@example.invalid'),
+ ('isolated-Private','student77','student77@example.invalid');`)
+await db.exec(fs.readFileSync('supabase/migrations/20261231230000_find_members.sql','utf8'))
+const rpc=async(u,op,arg={})=>(await db.query("select public."+(['start','check','pickUp','choose','end'].includes(op)?'mrlee_pair_v1':'mrlee_directory_v1')+"($1,$2::jsonb) result",['isolated-'+u,JSON.stringify({op,...arg})])).rows[0].result
 const [a,b,c]=await Promise.all(['a','b','c'].map(u=>rpc(u,'join',{body:'Test '+u})))
 assert(!a.visible)
+const find=async u=>(await rpc(u,'read',{tab:'friends'})).directory
+const people=await find('a')
+assert.equal(people.length,4)
+assert(!JSON.stringify(people).match(/student77|isolated-|private@|example.invalid|invite|firebase|Nguyễn/))
+const nh=people.find(x=>x.name.endsWith('Đạt')).handle
+const state=async()=> (await find('a')).find(x=>x.handle===nh).state
+const ask=()=>rpc('a','connect',{handle:nh,tab:'friends'})
+await ask();await ask()
+assert.equal(await state(),'sent')
+await rpc('a','cancelRequest',{handle:nh})
+assert.equal(await state(),'available')
+await ask()
+const fresh=await rpc('New','join',{body:'New'})
+assert.equal(fresh.contacts[0].status,'received')
+assert.equal(await state(),'sent')
+await rpc('New','accept',{target:a.id})
+assert.equal(await state(),'friend')
+assert.equal((await rpc('a','cancelRequest',{handle:nh})).error,'invite')
+await rpc('a','remove',{target:fresh.id})
+assert.equal(await state(),'available')
+const bh=people.find(x=>x.person===b.id).handle
+assert.equal((await rpc('a','connect',{handle:bh})).contacts[0].status,'sent')
+await rpc('a','cancelRequest',{handle:bh})
+assert.equal((await rpc('a','read')).contacts.length,0)
+console.log('PASS direct and deferred requests, deduplication, cancellation and privacy')
 await rpc('a','request',{invite:b.invite})
 await assert.rejects(()=>rpc('a','accept',{target:b.id}))
 const item=crypto.randomUUID(),msg={room:b.id,item,body:'안녕하세요'}
@@ -80,6 +110,9 @@ assert.equal(scores.mine,2)
 assert.equal(scores.theirs,5)
 await rpc('b','end',{sid})
 await rpc('b','block',{target:a.id})
+assert(!(await find('a')).some(x=>x.person===b.id))
+assert(!(await find('b')).some(x=>x.person===a.id))
+assert.equal((await rpc('a','connect',{handle:bh})).error,'invite')
 assert.equal((await rpc('a','request',{invite:b.invite})).error,'invite')
 await assert.rejects(()=>rpc('a','send',msg))
 assert.equal((await rpc('b','read')).entries.length,0)
