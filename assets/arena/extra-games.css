@@ -32,7 +32,7 @@
 .ludo-player.yellow{border-left:4px solid #d9b02b}.ludo-player.green{border-left:4px solid #179963}
 .ludo-player.active{outline:2px solid #eaac30}
 .ludo-dice{font-size:45px;line-height:1.1}
-@keyframes ludo-pulse{to{filter:brightness(1.17);transform:scale(1.14)}}
+@keyframes ludo-pulse{to{filter:brightness(1.17);outline-color:#fff}}
 .xq-board-wrap{width:100%;max-width:600px;margin:auto;padding:8px;background:#ca995b}
 .xq-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;aspect-ratio:9/10;border:2px solid #76512d;gap:0;background:#f1d49c;user-select:none}
 .xq-square{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;border:1px solid #ba9364;background:linear-gradient(90deg,transparent 48%,#b69060 49%,#b69060 51%,transparent 52%),linear-gradient(0deg,transparent 48%,#b69060 49%,#b69060 51%,transparent 52%);padding:0;aspect-ratio:1}

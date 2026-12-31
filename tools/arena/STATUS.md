@@ -63,3 +63,10 @@ Kiểm tra cục bộ bằng tools/browser-arena-recovery.mjs trên dist, browse
 - Sửa Bài màu khi rút một lá nhưng vẫn giữ lượt. Chạy lại thao tác rút và qua lượt. Hai ca hồi quy có trong tools/browser-arena-recovery.mjs.
 - Thử 4 phiên Chromium trên từng trò Tiến lên và Bài màu với hàm chia bài, lọc dữ liệu theo ghế và kiểm tra nước đi của dự án trong môi trường bộ nhớ. Mỗi trò đã xác nhận 4 thao tác và tải lại giữa ván. Không dùng tài khoản học viên hoặc ghi số dư.
 - Bài thử logic bổ sung gồm 30 ván Tiến lên (2, 3, 4 ghế), 10 ván Bài màu, 20 ca hòa theo thỏa thuận ở Cờ tướng và Cờ úp. Chưa xác minh dịch vụ trực tuyến thật, ghi sổ G hoặc khóa màn hình thiết bị thật.
+
+## Checkpoint 05 · phát hành phòng trực tuyến và sửa Cá ngựa
+
+- PR #160, main 94cfacc. Đạt 7/7 quy trình GitHub trên 5c9044d. Đã kiểm tra 6 trang, 6 tệp mã, chuyển hướng đăng nhập cho khách trên Preview ba1ab913 và tên miền chính thức.
+- Cờ tướng và Cờ úp đã qua thao tác hai phiên độc lập gồm đi quân, tải lại và hòa theo thỏa thuận. Dữ liệu phòng thử nghiệm nằm trong bộ nhớ. Bài màu, Tiến lên và Địa ốc đấu máy đã thử đến kết quả, chơi lại và thoát.
+- Từ bản dự phòng backup/arena-94cfacc, nhánh feature/arena-ludo-4. Sửa lỗi không chuyển sang máy sau khi tung xúc xắc mà không thể đi. Giữ vị trí quân có thể chọn ổn định khi phát sáng. Bổ sung kiểm thử lúc không có nước đi, lượt máy và ra quân bằng 6.
+- Cá ngựa đã qua một ván 337 thao tác trên Chromium với thời gian chờ máy được rút ngắn trong bài thử, xem kết quả, chơi lại và thoát. Đã chạy kiểm thử bổ sung ở 390 và 1440 px, cả Fresh và Future. Không thay đổi thời gian chờ hoặc luật xúc xắc trên website.

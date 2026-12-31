@@ -247,6 +247,8 @@ export function mountLudo({onStart,onFinish,onExit}){
  rollBtn.addEventListener("click",()=>{
   if(!game||game.turn!==0||game.phase!=="roll"||done)return;
   rollLudo(game);render();bumpDice();
+  // A roll without legal moves can pass directly to a bot, skipping choose().
+  schedule();
  });
  $("ludoNew").addEventListener("click",start);
  $("ludoExit").addEventListener("click",exit);
