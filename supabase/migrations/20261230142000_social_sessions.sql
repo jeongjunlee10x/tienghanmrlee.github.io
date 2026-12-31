@@ -26,7 +26,6 @@ begin
   if not exists(select 1 from link where (sender,recipient) in ((uid,peer),(peer,uid)) and accepted)
    or not exists(select 1 from member where id=peer and not suspended) or
    exists(select 1 from ban where (actor,target) in ((uid,peer),(peer,uid))) then raise exception 'denied'; end if;
-  delete from session_pair where expires<now()-interval '10 minutes';
   if exists(select 1 from session_pair where (host in (uid,peer) or guest in (uid,peer)) and expires>now()) then return '{"error":"busy"}'; end if;
   if (select count(*) from session_pair where host=uid and created>now()-interval '5 minutes')>=6 then return '{"error":"limit"}'; end if;
   if k='audio' and coalesce(length(p->>'sdp'),0) not between 10 and 24000 then raise exception 'bad offer';end if;
