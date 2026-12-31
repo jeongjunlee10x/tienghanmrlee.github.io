@@ -1,3 +1,4 @@
+import {mountPush,releaseDevice} from './push-settings.js';
 import {getApps,initializeApp} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {firebaseConfig} from '/firebase-config.js';
@@ -41,6 +42,13 @@ async function run(op='read',extra={},success='',quiet=false){
   const changed=JSON.stringify(result);
   if(room&&!result.room){txt.value='';pending=null;page={}}
   data=result;room=result.room||'';
+  if(chat&&location.search){
+   const peer=new URLSearchParams(location.search).get('peer');
+   history.replaceState(null,'',location.pathname+'#chat');
+   if(peer&&data.contacts.some(c=>c.status==='friend'&&c.id===peer)){
+    setTimeout(()=>{if(seq===version&&chat)switchTo(peer)},0);
+   }
+  }
   if(changed!==last||!quiet)render();
   last=changed;
   $('sync').textContent='Đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN')+(page.before?' · Đang xem nội dung cũ':'');
@@ -144,7 +152,10 @@ $('composer').onsubmit=async e=>{
  if(await run(room?'send':'post',{item:sent.item,body})&&pending===sent){if(txt.value===body)txt.value='';pending=null}
 };
 let pair=null,pc=null,stream=null,locked=false,tick=null,displayed="",generation=0,connecting=null;
+mountPush($('pushSettings'),()=>user);
 onAuthStateChanged(auth,u=>{
+ $('pushSettings').open=false;
+ releaseDevice(u?.uid).catch(()=>{});
  seq++;busy=false;reset();user=u?.emailVerified?u:null;
  if(user)run();else{$('login').hidden=false;note('Đăng nhập bằng tài khoản MR LEE đã xác minh email.')}
 });
