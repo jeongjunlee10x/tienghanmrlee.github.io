@@ -1,3 +1,4 @@
+import {savedTable,rememberTable} from "./room-session.js";
 import {chooseFriend,dismissInvite} from "./friend-invite.js";
 /* Arena room controller: verified-G matching, code invites, public tables, ready flow,
    server-authoritative moves and short on-board overlays. */
@@ -48,7 +49,22 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
  };
  const risk=stake=>requiredGold(game,stake);
  const gameName=()=>GAME_LABELS[game]||game;
+ let reconnect=null,disconnected=false;
+ const board=$("arenaPvPBoard"),hub=$("arenaRoomHub"),gameArea=$("roomGameCanvas");
+ const reconnectPanel=el("div","arena-room-status");
+ const detail=el("span","");
+ const retry=btn("Thử kết nối lại","arena-action",()=>reconnect?.());
+ reconnectPanel.hidden=true;
+ reconnectPanel.append(detail,retry);
+ hub.querySelector(".arena-table-heading").after(reconnectPanel);
+ function recoveryView(active){
+  reconnectPanel.hidden=!active;
+  for(const node of hub.children){
+   if(node!==reconnectPanel&&!node.classList.contains("arena-table-heading"))node.inert=active;
+  }
+ }
  function stop(){
+  reconnect=null;disconnected=false;gameArea.inert=false;recoveryView(false);
   dismissInvite();
   epoch++;
   if(poll!==null){clearInterval(poll);poll=null;}
@@ -56,7 +72,7 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   sections.forEach(id=>$(id).hidden=true);
  }
  function leaveUI(){
-  stop();onExit();
+  rememberTable(null);stop();onExit();
  }
  async function refreshWallet(){
   const data=await roomRequest("wallet",{},"GET");
@@ -155,6 +171,11 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   acceptRoom(response.room);
  }
  function acceptRoom(value){
+  if(!["waiting","playing","finished"].includes(value.status)){
+   endSession("Bàn đã đóng. Bạn có thể chọn bàn khác.");return;
+  }
+  recoveryView(false);disconnected=false;gameArea.inert=false;
+  rememberTable(value);
   room=value;
   $("roomJoinCode").value=value.code;
   if(value.status==="waiting")drawLobby();
@@ -162,30 +183,51 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   if(poll!==null)clearInterval(poll);
   const snapshot=++epoch;
   let refreshing=false;
-  poll=setInterval(()=>{
-   if(epoch!==snapshot||!room||working||refreshing)return;
+  reconnect=async()=>{
+   if(epoch!==snapshot||!room||working||refreshing||document.hidden)return;
+   if(!navigator.onLine){lostConnection();return}
    refreshing=true;
-   void pull().catch(err=>{
-    if(epoch!==snapshot)return;
-    status("roomBoardStatus","Đang kết nối lại · "+err.message,true);
-    $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(["wait","Đang kết nối lại"]);
-    disconnected=true;
-   }).finally(()=>{refreshing=false});
-  },2400);
+   const before=room;
+   try{await pull()}
+   catch(err){
+    if(epoch!==snapshot||room!==before)return;
+    if([403,404,410].includes(err.status))endSession(err.message);
+    else lostConnection();
+   }finally{refreshing=false}
+  };
+  poll=setInterval(reconnect,2400);
  }
- let disconnected=false;
+ function endSession(message){
+  rememberTable(null);stop();onEnter();show("arenaRoomHub");
+  setTab("friends");
+  $("roomJoinCode").value="";
+  $("arenaRoomHubTitle").textContent=gameName()+" · "+message;
+  status("roomHubStatus",message,true);
+ }
+ function lostConnection(){
+  if(!room)return;
+  disconnected=true;gameArea.inert=true;
+  status("roomBoardStatus","Đang kết nối lại. Đồng hồ máy chủ vẫn chạy.",true);
+  board.dataset.mrTurn=JSON.stringify(["wait","Đang kết nối lại"]);
+ }
+ function wake(){if(!document.hidden)void reconnect?.()}
+ window.addEventListener("offline",lostConnection);
+ window.addEventListener("online",wake);
+ window.addEventListener("pageshow",e=>{if(e.persisted)wake()});
+ document.addEventListener("visibilitychange",wake);
  async function pull(){
   if(!room)return;
   const before=room,session=epoch;
   const value=await roomRequest("state",{code:room.code},"GET");
   if(!room||before!==room||session!==epoch||value.room.code!==room.code||value.room.version<room.version)return;
+  if(!navigator.onLine){lostConnection();return}
   if(value.room.serverTime)serverClockOffset=Date.parse(value.room.serverTime)-Date.now();
   if(disconnected||value.room.version!==room.version||value.room.status!==room.status){
-   disconnected=false;
+   disconnected=false;gameArea.inert=false;
    room=value.room;
    if(room.status==="waiting")drawLobby();
    else if(room.status==="playing"||room.status==="finished")drawGame();
-   else {status("roomBoardStatus","Trận đã đóng. Về sảnh để chơi ván mới.",true);}
+   else endSession("Trận đã đóng. Về sảnh để chơi ván mới.");
   }
  }
  async function copyInvite(value){
@@ -319,15 +361,16 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   void refreshWallet().catch(()=>{});
  }
  async function move(action){
-  if(!room||room.status!=="playing")return;
-  const previous=room;
+  if(!room||disconnected||room.status!=="playing")return;
+  const previous=room,session=epoch;
   try{
    const response=await roomRequest("move",{code:previous.code,version:previous.version,...action});
-   if(!room||room.code!==previous.code)return;
-   room=response.room;drawGame();
+   if(!room||session!==epoch||room.code!==previous.code||response.room.version<room.version)return;
+   room=response.room;drawGame();if(disconnected)lostConnection();
   }catch(error){
+   if(session!==epoch||room!==previous)return;
    status("roomBoardStatus",error.message,true);
-   if(error.status===409)await pull();
+   if(error.status===409||!error.status||error.status>=500){lostConnection();wake()}
    throw error;
   }
  }
@@ -345,28 +388,71 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
  async function leave(){
   if(!room){leaveUI();return;}
   const value=room;
+  if(working){status("roomBoardStatus","Đang chờ phản hồi máy chủ. Vui lòng thử lại.",true);return}
   if(value.status==="playing"&&!window.confirm(value.game==="xiangqi"?
     "Rời giữa ván Cờ Tướng/Cờ Úp tính là ĐẦU HÀNG và mất G theo luật. Bạn chắc chắn?":
-    "Rời giữa ván sẽ hủy trận và hoàn G đã giữ cho mọi người. Bạn chắc chắn?"))return;
+    "Rời giữa ván sẽ hủy trận và hoàn G đã giữ cho mọi người. Bạn chắc chắn?")){
+   if(window!==parent)parent.postMessage({marker:"mrlee-game-room",event:"stay",game},location.origin);
+   return;
+  }
   await withBusy(async()=>{
-   await roomRequest("leave",{code:value.code});
-   leaveUI();
+   try{
+    await roomRequest("leave",{code:value.code});
+    leaveUI();
+   }catch(error){
+    if([403,404,410].includes(error.status)){leaveUI();return}
+    if(window!==parent)parent.postMessage({marker:"mrlee-game-room",event:"stay",game},location.origin);
+    throw error;
+   }
   });
  }
  function tryInvite(){
   const params=new URLSearchParams(location.search);
-  const code=normalizeRoomCode(params.get("room"));
-  const requested=params.get("game");
-  if(/^[A-Z2-9]{8}$/.test(code)&&requested in GAME_LABELS){
-   openHub(requested,"friends");
-   const wait=setInterval(()=>{
-    if(!account)return;
-    clearInterval(wait);
-    $("roomJoinCode").value=code;
-    void withBusy(async()=>join(code));
-   },300);
-   setTimeout(()=>clearInterval(wait),10000);
-  }
+  const direct=window===parent&&!params.has("room");
+  const requested=direct?history.state?.arenaTable?.game:params.get("game");
+  if(!Object.hasOwn(GAME_LABELS,requested))return;
+  const code=direct?savedTable(requested):normalizeRoomCode(params.get("room"));
+  if(!/^[A-Z2-9]{8}$/.test(code))return;
+  const resume=direct||params.get("resume")==="1";
+  stop();game=requested;onEnter();show("arenaRoomHub");
+  clockPicker.hidden=!["chess","xiangqi"].includes(game);
+  $("arenaRoomHubTitle").textContent=gameName();
+  $("roomGamePill").textContent=gameName();
+  $("roomJoinCode").value=code;
+  recoveryView(true);
+  const session=epoch;
+  let pending=false;
+  reconnect=async()=>{
+   if(session!==epoch||pending)return;
+   pending=true;retry.hidden=true;
+   detail.textContent=resume?"Đang khôi phục trận đấu…":"Đang kiểm tra mã bàn…";
+   try{
+    const response=resume?await roomRequest("state",{code},"GET"):
+     await roomRequest("join",{code,nickname:name()});
+    if(session!==epoch)return;
+    if(!resume&&response.room.code===code&&response.room.game!==game){
+     const routes={chess:"game-co-vua",colors:"game-bai-mau",tienlen:"game-tien-len",xiangqi:"game-co-tuong"};
+     if(Object.hasOwn(routes,response.room.game)){
+      const target=new URL(routes[response.room.game]+".html",location.href);
+      target.searchParams.set("room",code);
+      const host=window!==parent&&document.documentElement.classList.contains("arena-embedded")?parent:window;
+      host.location.replace(target.href);return;
+     }
+    }
+    if(response.room.game!==game||response.room.code!==code){
+     endSession("Mã bàn không khớp trò chơi.");return;
+    }
+    acceptRoom(response.room);
+   }catch(error){
+    if(session!==epoch)return;
+    if([400,403,404,409,410,423].includes(error.status)){
+     endSession(error.message);return;
+    }
+    detail.textContent="Chưa kết nối được. "+error.message+" ";
+    retry.hidden=false;
+   }finally{pending=false}
+  };
+  void reconnect();
  }
  document.querySelectorAll("[data-room-action]").forEach(node=>{
   node.addEventListener("click",()=>openHub(node.dataset.roomGame,node.dataset.roomAction));

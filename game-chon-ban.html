@@ -45,6 +45,13 @@
    <div class="room-browser-title"><div><small>♟️ PHÒNG CHƠI TRỰC TUYẾN</small><h2 id="browserTitle">Danh sách bàn</h2></div>
     <button type="button" id="browserCreate" class="room-browser-create-top">＋ Tạo bàn</button>
    </div>
+   <div class="room-find" role="search" aria-label="Tìm phòng">
+    <input type="search" id="browserQuery" placeholder="Tên chủ bàn hoặc mã phòng" aria-label="Tên chủ bàn hoặc mã phòng" maxlength="60" autocomplete="off">
+    <select id="browserBudget" aria-label="Lọc theo ví và thành viên">
+     <option value="all">Mọi mức G</option><option value="affordable">Đủ G vào bàn</option><option value="mine">Bàn của tôi</option>
+    </select>
+    <a id="browserByCode" href="mrlee-game-arena.html">Nhập mã riêng</a>
+   </div>
    <p id="browserStatus" role="status" aria-live="polite">Đang tải danh sách bàn công khai...</p>
    <div id="browserRooms" class="room-browser-grid" aria-live="polite"></div>
   </section>

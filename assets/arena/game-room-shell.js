@@ -1,3 +1,4 @@
+import {savedTable,rememberTable} from "./room-session.js";
 /* MR LEE standalone room menus: existing Arena engines run in a same-origin iframe.
  * G/points are read exclusively from the Firebase-verified Arena Edge API.
  */
@@ -129,13 +130,13 @@ function frameFailure(message){
  const p=txt("strong",message||"Không thể tải bàn chơi.");p.className="game-room-error-detail";
  const row=document.createElement("div");row.className="game-room-recovery-actions";
  const retry=txt("button","↻ Thử tải lại");retry.type="button";
- retry.addEventListener("click",()=>start(playingMode||"bot",{code:inviteCode()}));
+ retry.addEventListener("click",()=>start(playingMode||"bot",{code:inviteCode(),resume:savedTable(game)}));
  const back=txt("button","← Chọn chế độ");back.type="button";
  back.addEventListener("click",reset);
  row.append(retry,back);loader.append(p,row);
  playStatus("Bàn chơi chưa mở được. Có thể thử lại mà không bị trừ G.");
 }
-function start(mode,{auto=false,code=""}={}){
+function start(mode,{auto=false,code="",resume=""}={}){
  if(mode==="quick"&&!current.online)mode="bot";
  if(mode!=="bot"&&!current.online){status("⚠️ "+current.name+" hiện mới hỗ trợ đấu máy.");return;}
  if(!["bot","quick","friends","browse"].includes(mode))return;
@@ -146,7 +147,8 @@ function start(mode,{auto=false,code=""}={}){
  url.searchParams.set("mode",mode);
   if(["chess","xiangqi"].includes(game))url.searchParams.set("time",chessTimeSelect.value);
   if(localModeSelect)url.searchParams.set(LOCAL_GAME_MODES[game].param,localModeSelect.value);
- const invite=code||inviteCode();
+ const invite=mode==="friends"?(resume||code||inviteCode()):"";
+ if(resume)url.searchParams.set("resume","1");
  if(invite&&current.online)url.searchParams.set("room",invite);
  $("roomPlayHeading").textContent=current.name+" · "+(mode==="bot"?"Đấu máy":mode==="quick"?"Chơi nhanh":mode==="browse"?"Chọn bàn":"Chơi với bạn");
  lobby.hidden=true;stage.hidden=false;document.body.classList.add("game-room-in-play");
@@ -163,6 +165,8 @@ function start(mode,{auto=false,code=""}={}){
  }},11000);
 }
 function reset(){
+ rememberTable(null);
+ delete $("roomPlayHeading").dataset.mrSide;
  playingMode="";hasBooted=false;frameLoaded=false;openAttempt++;
  frame.src="about:blank";
  stage.hidden=true;lobby.hidden=false;document.body.classList.remove("game-room-in-play");
@@ -200,6 +204,7 @@ window.addEventListener("message",event=>{
  const msg=event.data;if(msg?.marker!=="mrlee-game-room"||msg.game!==game)return;
  if(msg.event==="started"){hasBooted=true;$("roomFrameLoading").hidden=true;playStatus("");}
  if(msg.event==="returned")reset();
+ if(msg.event==="stay")playStatus("");
  if(msg.event==="error"&&!hasBooted)frameFailure(msg.message||"Không thể mở bàn chơi.");
 });
 const friendPopup=current.online?mountArenaFriendPopup({
@@ -209,7 +214,7 @@ const friendPopup=current.online?mountArenaFriendPopup({
   getVariant:()=>localModeSelect?.value||"xiangqi",
  nickname:()=>($("roomPlayer")?.textContent||"Học viên").trim().slice(0,24)||"Học viên",
  onWallet:updateWallet,
- onAccepted:room=>{void loadWallet();start("friends",{code:room.code});}
+ onAccepted:room=>{rememberTable(room);void loadWallet();start("friends",{resume:room.code});}
 }):null;
 // V24: real tier cards open the authenticated create-room dialog.
 if(game==="tienlen"){
@@ -334,6 +339,7 @@ $("roomDaily").addEventListener("click",()=>{
 const mode=new URL(location.href).searchParams.get("mode");
 const popup=new URL(location.href).searchParams.get("popup");
 if(inviteCode()&&current.online)start("friends",{auto:true});
+else if(current.online&&savedTable(game)&&!mode&&!popup)start("friends",{auto:true,resume:savedTable(game)});
 else if(mode==="friends"&&current.online)friendPopup?.open("create");
 else if(mode==="browse"&&current.online)start("browse",{auto:true});
 else if(["quick","bot"].includes(mode))start(mode,{auto:true});
