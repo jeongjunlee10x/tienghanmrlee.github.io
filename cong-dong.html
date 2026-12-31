@@ -1,8 +1,68 @@
 <!doctype html><html lang="vi" data-mrlee-v3-ui="1" data-mrlee-v3-scope="site"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Góc bạn học · MR LEE</title><link rel="stylesheet" href="assets/branding/site-logo.css?v=20261103-glow-v1" data-mrlee-v22="branding"><script defer src="assets/branding/site-logo.js?v=20261104-native-v5" data-mrlee-v22="branding"></script>
 <link rel="stylesheet" href="assets/mrlee-ui2027/v3-unified.css?v=20261122-fresh-future-v4" data-mrlee-v3-ui="1"><script defer src="assets/mrlee-ui2027/v3-runtime.js?v=20261127-mpa" data-mrlee-v3-runtime="1"></script>
-<link rel="stylesheet" href="/assets/community/ui.css"></head><body>
-<header><img src="/assets/branding/logo-mrlee.png" alt=""><strong>MR LEE / Bạn học</strong><a href="/">Trang chủ</a><button id="theme">Future</button></header>
-<main><div class="hero"><b>함께 공부해요 · MR LEE</b><h1 id="heading">Bảng tin</h1><p>Tìm bạn bằng mã riêng, chia sẻ bài học và luyện viết tiếng Hàn. Chỉ bạn bè đã xác nhận mới xem được bảng tin của bạn.</p></div>
+<link rel="stylesheet" href="/assets/community/ui.css"><style>
+#audienceBox{display:flex;align-items:center;gap:9px;flex-basis:100%;flex-wrap:wrap}
+#audienceBox[hidden]{display:none!important}
+#audienceBox label{font-weight:650}
+#audience{flex:0 1 auto;min-height:44px;padding:8px 14px}
+.scope{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:18px;margin:6px 6px 0 0;font-size:13px;font-weight:650}
+.scope.public{background:var(--brand);color:white}
+@media(max-width:600px){#audienceHint{flex-basis:100%}}
+#community header{padding:5px 10px!important;gap:7px!important;min-height:48px!important;padding-right:104px!important}
+#community header img{width:34px!important;height:34px!important}
+#community header>a{display:none!important}
+#community header button{min-height:36px;padding:4px 9px}
+#community #mrlee-page-tools{position:absolute!important;top:5px!important;right:8px!important;left:auto!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;z-index:9905!important}
+#community #mr4-switcher{display:none!important}
+#community #mrleeContactNative,#community #mrleeContactNative>summary{min-height:36px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+#community #mrleeContactNative>summary{background:var(--brand)!important;padding:4px 9px!important;color:white!important}
+#community main{margin:6px auto 120px!important;padding:0!important;width:min(96%,920px)!important}
+#community #heading{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);margin:0!important}
+#community #socialTabs:not([hidden]){display:grid!important;grid-template-columns:.75fr 1.28fr 1.22fr;gap:4px;margin:0 0 6px}
+#community #socialTabs a{min-width:0;min-height:42px;font-size:clamp(12px,3.5vw,15px);padding:5px 1px!important;text-decoration:none;white-space:nowrap}
+#community #socialTabs [aria-current]{background:var(--brand)!important;color:white!important}
+#alertCount{background:#b41344;color:white;padding:1px 5px;border-radius:20px;margin-left:3px;font-size:11px}
+#community #notice:empty,#community [hidden]{display:none!important}
+#community #notice{min-height:0;margin:6px 0}
+#community #workspace{margin:0;padding:0;gap:6px}
+#community #controls{margin:0;justify-content:space-between}
+#community #controls button{font-size:13px;padding:4px 10px;min-height:34px}
+#community #composer{margin:4px 0;padding:9px;gap:6px}
+#community #audienceBox{font-size:13px;gap:6px}
+#community #audience{min-height:36px;padding:4px}
+#community #composer textarea{padding:8px;min-height:58px}
+#community #composer small{font-size:12px}
+#community #composer #send{min-height:38px}
+#community article,#community .panel{padding:12px;margin:6px 0}
+#community #alerts button{display:block;width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}
+#community #alerts small{display:block}
+#community #commentForm input{min-width:100px}
+#community #stream:empty{display:none}
+#community #sync{font-size:11px}
+#community #contentPane{min-width:0}
+
+#community #contentPane.feed #composer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#community #contentPane.feed #composer textarea{grid-column:1/-1;grid-row:1;width:100%;height:54px;min-height:52px}
+#community #contentPane.feed #composer>small{display:none}
+#community #contentPane.feed #audienceBox{grid-row:2;grid-column:1}
+#community #contentPane.feed #send{grid-row:2;grid-column:2}
+#community #contentPane.feed #refresh{font-size:0;width:36px;height:36px;min-height:36px;padding:0}
+#community #contentPane.feed #refresh::before{content:'↻';font-size:21px}
+#community #contentPane.feed #composer{padding-right:52px}
+#community #contentPane.feed #controls{z-index:1}
+#community #contentPane.feed #audienceHint{display:none}
+#community #socialTabs a{transition:none!important;transform:none!important}
+#community #contentPane.feed #controls{float:none;position:absolute;right:9px;top:14px;margin:0}
+#community #contentPane.feed{position:relative}
+#community #contentPane.feed #audienceBox{padding-right:0}
+#community #contentPane.feed #audienceHint{flex-basis:100%}
+@media(max-width:410px){#community #audienceBox label{position:absolute;clip-path:inset(50%)}}
+</style></head><body id="community">
+<header><img src="/assets/branding/logo-mrlee.png" alt=""><strong>MR LEE</strong><a href="/">Trang chủ</a><button id="theme">Future</button></header>
+<main><h1 id="heading">Bảng tin</h1>
+<nav id="socialTabs" aria-label="Bảng tin">
+<a href="#feed">News</a><a href="#friends">Thêm bạn bè</a><a href="#alerts">Thông báo <b id="alertCount" hidden></b></a>
+</nav>
 <div id="notice" role="status">Đang kiểm tra phiên đăng nhập…</div>
 <a id="login" href="/dang-nhap.html?next=cong-dong.html" hidden>Đăng nhập MR LEE</a>
 <button id="retry" hidden>Thử lại</button>
@@ -15,8 +75,13 @@
 <button id="erase" class="danger">Xóa hồ sơ cộng đồng</button></details>
 <form id="request"><input aria-label="Mã kết bạn" required maxlength="36" placeholder="Dán mã của bạn"><button class="primary">Kết bạn</button></form>
 <h3>Bạn bè và lời mời</h3><div id="contacts"></div></aside>
-<section><div id="session" class="panel" hidden></div><nav><button id="feed">Bạn bè</button><button id="refresh">Làm mới</button></nav><h2 id="title"></h2>
-<div id="thread"><form class="panel" id="composer"><textarea required maxlength="1500" rows="3" aria-label="Nội dung"></textarea><button class="primary" id="send"></button><small>Không gửi liên kết hay thông tin cá nhân.</small></form>
-<div id="stream"></div><nav><button id="latest" hidden>Về mới nhất</button><button id="more" hidden>Xem cũ hơn</button></nav>
+<section id="contentPane"><div id="session" class="panel" hidden></div><nav id="controls"><button id="backNews" hidden>← News</button><button id="feed">Bạn bè</button><button id="refresh" title="Làm mới" aria-label="Làm mới">Làm mới</button></nav><h2 id="title"></h2>
+<div id="alerts" hidden></div><div id="thread"><form class="panel" id="composer"><div id="audienceBox">
+<label for="audience">Ai có thể xem?</label>
+<select id="audience" autocomplete="off" aria-describedby="audienceHint"><option value="friends" selected>Bạn bè</option><option value="public">Công khai</option></select>
+<small id="audienceHint" aria-live="polite">Chỉ bạn và bạn bè đã xác nhận.</small></div><textarea required maxlength="1500" rows="2" aria-label="Nội dung"></textarea><button class="primary" id="send"></button><small>Không gửi liên kết hay thông tin cá nhân.</small></form>
+<div id="stream"></div><div id="discussion" hidden>
+<form id="commentForm"><input id="commentText" required maxlength="600" aria-label="Bình luận" placeholder="Viết bình luận…"><button class="primary">Gửi</button></form>
+<div id="comments"></div><button id="newReplies" hidden>Mới nhất</button><button id="oldReplies" hidden>Bình luận cũ hơn</button></div><nav><button id="latest" hidden>Về mới nhất</button><button id="more" hidden>Xem cũ hơn</button></nav>
 </div><small id="sync"></small></section></div></main>
-<script type="module" src="/assets/community/client.js"></script></body></html>
+<script type="module" src="/assets/community/client.js?v=discussion3"></script></body></html>
