@@ -33,7 +33,16 @@ try{
    await page.locator("#ludoBoard .ludo-cell").first().waitFor();
    assert.equal(await page.locator("#ludoBoard .ludo-cell").count(),196);
    assert.equal(await page.locator("#ludoBoard .ludo-pawn").count(),16);
+   // Four ones leave all horses in the stable, returning the turn to the human.
+   await page.evaluate(()=>{window.originalRandom=Math.random;Math.random=()=>0.01});
    await page.locator("#ludoRoll").click();
+   await page.waitForFunction(()=>!document.querySelector("#ludoRoll").disabled,null,{timeout:6000});
+   assert.match(await page.locator("#ludoHistory").textContent(),/Jun.*tung được 1/);
+   await page.evaluate(()=>{Math.random=()=>0.99});
+   await page.locator("#ludoRoll").click();
+   await page.locator('#ludoBoard [data-pawn="0-0"]').click();
+   assert.equal(await page.locator('#ludoBoard [data-pawn="0-0"]').getAttribute('data-progress'),'0');
+   await page.evaluate(()=>{Math.random=window.originalRandom;delete window.originalRandom});
    await page.locator("#ludoExit").click();
    await page.evaluate(()=>document.querySelector('#arenaCatalog button[data-game="xiangqi"]')?.click());
    assert.equal(await page.locator("#xqBoard .xq-square").count(),90);

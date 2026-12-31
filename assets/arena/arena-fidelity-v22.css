@@ -341,7 +341,7 @@ html.arena-embedded[data-embedded-game="ludo"] .ludo-pawn.legal{
  animation:arena-v22-legal-horse .8s ease-in-out infinite alternate
 }
 @keyframes arena-v22-legal-horse{
- to{filter:brightness(1.12) drop-shadow(0 3px 4px #0005);transform:translate3d(0,-3px,0)}
+ to{filter:brightness(1.12) drop-shadow(0 0 5px #ffc841)}
 }
 @media(prefers-reduced-motion:reduce){
  .xq-piece.arena-v22-flip-open,.arena-v22-control-in,.ludo-pawn.legal{
