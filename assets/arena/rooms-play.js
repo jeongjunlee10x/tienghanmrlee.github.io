@@ -166,7 +166,8 @@ export function mountOnlineCanvas(root,onMove){
   }
   if(room.isHost)click(room.locked?"🔓 Mở khóa bàn":"🔒 Khóa bàn","arena-soft",()=>actions.lock?.());
   click("📋 Sao chép mã","arena-soft",()=>actions.copy?.());
-  click("🔗 Mời bạn","arena-soft",()=>actions.invite?.());
+  click("Mời qua Trò chuyện","arena-primary",()=>actions.friend?.(),room.locked||count>=room.capacity);
+  click("🔗 Sao chép liên kết","arena-soft",()=>actions.invite?.());
   click("↻ Làm mới","arena-soft",()=>actions.refresh?.());
   if(room.game==="chess"){
    const position=Chess.start(),preview=el("div","arena-chess-preview");

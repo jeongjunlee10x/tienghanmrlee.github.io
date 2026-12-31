@@ -233,6 +233,7 @@ export function mountXiangqi({onStart,onFinish,onExit}){
  function render(){
   if(!g||root.hidden)return;
   const legal=g.turn===1?xiangqiLegal(g,1):[];
+  root.dataset.mrTurn=JSON.stringify(g.winner!==null?["end","Kết thúc"]:(g.turn===1?["me",""]:["other","Máy · Đen"]));
   const oppBar=$("xqOppBar"),meBar=$("xqMeBar");
   for(const [bar,active] of [[oppBar,g.turn===-1],[meBar,g.turn===1]]){
    bar?.classList.toggle("is-turn",active&&g.winner===null);

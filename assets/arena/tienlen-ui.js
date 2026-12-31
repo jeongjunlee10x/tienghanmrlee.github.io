@@ -84,7 +84,7 @@ export function mountTienLen({onStart,onFinish,onExit,getGold=()=>0,getPlayerNam
  }
  function finish(){
   if(done||!game||game.winner===null)return;
-  done=true;stop();
+  done=true;root.dataset.mrTurn=JSON.stringify(["end","Kết thúc"]);stop();
   const won=game.winner===0;
   const otherTwos=game.hands.filter((h,i)=>i!==game.winner).flat().filter(c=>c.rank===15).length;
   message.textContent=(won?"Bạn về nhất!":NAMES[game.winner]+" về nhất!")+
@@ -201,6 +201,7 @@ export function mountTienLen({onStart,onFinish,onExit,getGold=()=>0,getPlayerNam
  }
  function render(){
   if(!game||root.hidden)return;
+  root.dataset.mrTurn=JSON.stringify(busy&&!done?["wait","Đang xử lý"]:done||game.winner!==null?["end","Kết thúc"]:(game.turn===0?["me",""]:["other",NAMES[game.turn]]));
   const playable=game.turn===0&&game.winner===null&&!busy&&!done;
   opponents.replaceChildren(...[1,2,3].map(renderSeat));
   $("tlRoundBadge").textContent="Lượt "+(game.rounds+1);

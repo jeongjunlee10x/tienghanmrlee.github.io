@@ -1,3 +1,4 @@
+import {chooseFriend,dismissInvite} from "./friend-invite.js";
 /* Arena room controller: verified-G matching, code invites, public tables, ready flow,
    server-authoritative moves and short on-board overlays. */
 import {roomRequest,normalizeRoomCode,GOLD_TIERS,GOLD_PER_POINT,formatG,requiredGold,
@@ -48,6 +49,7 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
  const risk=stake=>requiredGold(game,stake);
  const gameName=()=>GAME_LABELS[game]||game;
  function stop(){
+  dismissInvite();
   epoch++;
   if(poll!==null){clearInterval(poll);poll=null;}
   room=null;working=false;canvas.clear();
@@ -159,28 +161,45 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   else drawGame();
   if(poll!==null)clearInterval(poll);
   const snapshot=++epoch;
+  let refreshing=false;
   poll=setInterval(()=>{
-   if(epoch!==snapshot||!room||working)return;
+   if(epoch!==snapshot||!room||working||refreshing)return;
+   refreshing=true;
    void pull().catch(err=>{
     if(epoch!==snapshot)return;
-    status(room?.status==="waiting"?"roomLobbyStatus":"roomBoardStatus",err.message,true);
-   });
+    status("roomBoardStatus","Đang kết nối lại · "+err.message,true);
+    $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(["wait","Đang kết nối lại"]);
+    disconnected=true;
+   }).finally(()=>{refreshing=false});
   },2400);
  }
+ let disconnected=false;
  async function pull(){
   if(!room)return;
+  const before=room,session=epoch;
   const value=await roomRequest("state",{code:room.code},"GET");
-  if(!room||value.room.code!==room.code)return;
+  if(!room||before!==room||session!==epoch||value.room.code!==room.code||value.room.version<room.version)return;
   if(value.room.serverTime)serverClockOffset=Date.parse(value.room.serverTime)-Date.now();
-  if(value.room.version!==room.version||value.room.status!==room.status){
+  if(disconnected||value.room.version!==room.version||value.room.status!==room.status){
+   disconnected=false;
    room=value.room;
    if(room.status==="waiting")drawLobby();
    else if(room.status==="playing"||room.status==="finished")drawGame();
    else {status("roomBoardStatus","Trận đã đóng. Về sảnh để chơi ván mới.",true);}
   }
  }
+ async function copyInvite(value){
+  const current=room;
+  try{
+   await navigator.clipboard.writeText(value);
+   if(room===current)status("roomBoardStatus","Đã sao chép · "+value);
+  }catch{
+   if(room===current)status("roomBoardStatus","Hãy sao chép thủ công · "+value,true);
+  }
+ }
  function drawLobby(){
   if(!room)return;
+  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(["wait","Chờ người chơi · "+room.players.length+"/"+room.capacity]);
   // Waiting is an in-table state, not a separate lobby screen.
   show("arenaPvPBoard");
   $("roomBoardTitle").textContent=gameName()+" · Đang chờ "+room.players.length+"/"+room.capacity;
@@ -191,7 +210,11 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   $("roomLobbyCount").textContent=room.players.length+"/"+room.capacity+" người";
   const mine=room.players.find(p=>p.seat===room.seat);
   $("roomToggleReady").textContent=mine?.ready?"Bỏ sẵn sàng":"✓ Tôi đã sẵn sàng";
+  const code=room.code;
+  const canInvite=()=>room?.code===code&&room.status==="waiting"&&!room.locked&&room.players.length<room.capacity;
+  if(!canInvite())dismissInvite();
   canvas.waiting(room,{
+   friend:()=>{if(canInvite())void chooseFriend(room,canInvite)},
    ready:()=>$("roomToggleReady").click(),
    lock:()=>void withBusy(async()=>{
     if(!room?.isHost)throw Error("Chỉ chủ bàn được khóa hoặc mở khóa.");
@@ -205,12 +228,10 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
     if(room.status==="playing")drawGame();else drawLobby();
     await refreshWallet();
    }),
-   copy:()=>void navigator.clipboard?.writeText(room.code).catch(e=>
-    status("roomBoardStatus",e?.message||"Không sao chép được mã.",true)),
-   invite:()=>void navigator.clipboard?.writeText(new URL(({
+   copy:()=>void copyInvite(code),
+   invite:()=>void copyInvite(new URL(({
     chess:"game-co-vua.html",xiangqi:"game-co-tuong.html",tienlen:"game-tien-len.html",colors:"game-bai-mau.html"
-   })[room.game]+"?room="+room.code,location.href).href).catch(e=>
-    status("roomBoardStatus",e?.message||"Không sao chép được liên kết.",true)),
+   })[room.game]+"?room="+code,location.href).href),
    refresh:()=>void withBusy(pull)
   });
   status("roomBoardStatus",room.locked?"🔒 Chủ bàn đã khóa. Người đang ngồi vẫn có thể chơi.":
@@ -218,12 +239,17 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
    "Chờ mọi người sẵn sàng để bắt đầu ván.");
  }
  function drawGame(){
+  dismissInvite();
   if(!room)return;
   if(room.serverTime)serverClockOffset=Date.parse(room.serverTime)-Date.now();
   show("arenaPvPBoard");
   $("roomBoardTitle").textContent=gameName()+" · "+(room.status==="finished"?"Kết thúc · Đợi ván sau":"Đang đấu PvP");
   $("roomBoardCode").textContent=room.code;
   canvas.render(room);
+  const turn=room.gameState?.turn;
+  const actor=room.players.find(p=>p.seat===turn);
+  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(room.status==="finished"?["end","Kết thúc"]:
+   !actor?["wait","Đang đồng bộ"]:turn===room.seat?["me",""]:["other",actor.name]);
   // Timer is rendered inside the active player's avatar by rooms-play.js,
   // not as an unrelated clock stuck in the corner of the screen.
   status("roomBoardStatus",room.status==="finished"?"Ván đã được máy chủ kết toán G; xem bài và chọn Tiếp tục.":

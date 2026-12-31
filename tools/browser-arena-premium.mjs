@@ -134,7 +134,7 @@ try{
   await zone.locator("#mzCards .mz-card").first().waitFor();
   assert.equal(await zone.locator("#mzCards .mz-card").count(),10);
   assert.equal(await zone.locator("#mzCards .mz-cover-art").count(),10);
-  assert.equal(await zone.locator("#mzCards .mz-cover-glow").count(),10);
+  assert.equal(await zone.locator("#mzCards .mz-cover-art img").count(),10);
   assert.equal(await zone.locator("#mzArena .mz-play-brand img").count(),1);
   await zone.waitForFunction(()=>document.querySelector("#mzCards button")?.disabled===false,null,{timeout:12000});
   await zone.locator("#mzCards button").first().click();

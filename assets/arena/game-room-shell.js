@@ -155,7 +155,6 @@ function start(mode,{auto=false,code=""}={}){
  frame.src=url.href;
  // Automatic rotation is requested only from an explicit user gesture.
  // If the browser refuses orientation lock, the interface stays playable.
- if(!auto&&!portraitBoard&&activeMobile()&&portrait())void tryLandscape();
  if(auto&&activeMobile()&&portrait()&&!portraitBoard)playStatus("📱 Có thể xoay ngang để mở rộng bàn chơi.");
  else playStatus("");
  const seq=openAttempt;

@@ -24,11 +24,11 @@ function notify(message,kind,points){
  showNext()
 }
 function showNext(){
- if(showing||!notices.length||document.hidden)return;
+ if(showing||!notices.length||document.hidden||document.documentElement.hasAttribute('data-mr-playing'))return;
  showing=true;
  const {message,kind,points}=notices.shift();
  const panel=$('#messages'),el=document.createElement('div');
- el.className='toast';el.textContent=message;panel.replaceChildren(el);
+ el.notice={message,kind,points};el.className='toast';el.textContent=message;panel.replaceChildren(el);
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(kind){
  el.classList.add('celebrate');
@@ -50,6 +50,12 @@ function showNext(){
  timer=setTimeout(()=>el.click(),kind?1000:1900)
 }
 document.addEventListener('visibilitychange',showNext);
+document.addEventListener('mrlee:game-mode',e=>{
+ if(e.detail.active){
+  const el=$('#messages .toast');
+  if(el&&showing){clearTimeout(timer);notices.unshift(el.notice);el.remove();showing=false}
+ }else showNext();
+});
 function shareDaily(){
  if(home && uid && state.me)window.dispatchEvent(new CustomEvent('studio:daily',{detail:{uid,day:state.today,me:state.me}}))
 }

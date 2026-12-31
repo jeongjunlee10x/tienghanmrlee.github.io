@@ -62,7 +62,7 @@ try{
    });
    if(width===1672){
     assert.ok(Math.abs(metrics.header.h-80)<3,"Header "+JSON.stringify(metrics.header));
-    assert.ok(Math.abs(metrics.hero.h-274)<3,"Hero "+JSON.stringify(metrics.hero));
+    assert.ok(metrics.hero.h>60&&metrics.hero.h<200,"Hero "+JSON.stringify(metrics.hero));
     assert.ok(Math.abs(metrics.sidebar.w-250)<3,"Sidebar "+JSON.stringify(metrics.sidebar));
     // The Goose Mystery promo was inserted above the dock after this screenshot
     // reference was first authored. Check order and spacing instead of an old

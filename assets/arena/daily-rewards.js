@@ -105,7 +105,15 @@ export function mountDailyRewards(){
  function error(message){
   const node=$("arenaDailyError");node.textContent=message||"";node.hidden=!message;
  }
- function show(){if(!dialog.open)dialog.showModal();}
+ let deferred=false;
+ function show(){
+  if(document.documentElement.hasAttribute('data-mr-playing')){deferred=true;return}
+  if(!dialog.open)dialog.showModal();
+ }
+ document.addEventListener('mrlee:game-mode',e=>{
+  if(e.detail.active&&dialog.open){deferred=true;dialog.close()}
+  if(!e.detail.active&&deferred){deferred=false;show()}
+ });
  async function refresh(auto=false,recover=false){
   if(busy&&!recover)return;
   const request=++revision;
