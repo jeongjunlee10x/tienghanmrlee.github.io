@@ -8,10 +8,18 @@ const note=s=>$('notice').textContent=s;
 const el=(t,v,c='')=>{const n=document.createElement(t);n.textContent=v;n.className=c;return n};
 const button=(v,f,c)=>{const b=el('button',v,c);b.onclick=f;return b};
 let user=null,data=null,room='',page={},busy=false,seq=0,last='',pending=null;
-const errors={pilot:'Cộng đồng đang thử nghiệm với tài khoản được cấp quyền.',limit:'Bạn thao tác quá nhanh. Hãy chờ một phút.',invite:'Mã không hợp lệ hoặc không thể kết bạn.',content:'Vui lòng bỏ liên kết, email và số điện thoại.'};
+const errors={audience:'Không thể đổi người xem. Hãy làm mới bảng tin.',pilot:'Cộng đồng đang thử nghiệm với tài khoản được cấp quyền.',limit:'Bạn thao tác quá nhanh. Hãy chờ một phút.',invite:'Mã không hợp lệ hoặc không thể kết bạn.',content:'Vui lòng bỏ liên kết, email và số điện thoại.'};
 let chat=location.hash==='#chat';
 function badge(n){dispatchEvent(new CustomEvent('mr-unread',{detail:n}))}
+const audience=$('audience');
+const publicHint='Mọi thành viên đã đăng nhập và tham gia cộng đồng MR LEE đều có thể xem bài viết và biệt danh của bạn.';
+function explain(){
+ $('audienceHint').textContent=audience.value==='public'?publicHint:'Chỉ bạn và bạn bè đã xác nhận.';
+}
+function friendsOnly(){audience.value='friends';explain()}
+audience.onchange=explain;
 function reset(){
+ friendsOnly();
  badge(0);
  clearPair();
  data=null;room='';page={};last='';pending=null;txt.value='';
@@ -53,12 +61,13 @@ async function run(op='read',extra={},success='',quiet=false){
 }
 function switchTo(id='',next={}){
  if(busy||txt.value&&!confirm('Bỏ nội dung đang soạn để chuyển trang?'))return;
- txt.value='';pending=null;page=next;room=id;last='';
+ txt.value='';pending=null;friendsOnly();page=next;room=id;last='';
  $('workspace').hidden=true;run();
 }
 function layout(){
  $('heading').textContent=chat?'Trò chuyện':'Bảng tin';
  $('friends').hidden=!chat;
+ $('audienceBox').hidden=chat;
  $('workspace').style.gridTemplateColumns=chat?'':'1fr';
  $('feed').hidden=!chat||!room;
  $('thread').hidden=chat&&!room;
@@ -88,7 +97,7 @@ function render(){
  $('privacy').textContent=data.visible?'Ẩn trạng thái hoạt động':'Bật hiển thị online';
  const peer=data.contacts.find(c=>c.id===room);
  $('feed').setAttribute('aria-pressed',String(!peer));
- $('title').textContent=peer?'Trò chuyện · '+peer.name:chat?'Chọn bạn để nhắn tin':'Chia sẻ với bạn bè';
+ $('title').textContent=peer?'Trò chuyện · '+peer.name:chat?'Chọn bạn để nhắn tin':'Tạo bài viết';
  txt.placeholder=peer?'Viết tin nhắn…':'Hôm nay bạn học được gì?';
  $('send').textContent=peer?'Gửi tin':'Đăng bài';
  const list=$('contacts');list.replaceChildren();
@@ -112,6 +121,14 @@ function render(){
   const own=e.author===data.id,article=el('article','',own?'mine':''),row=el('div','','row');
   article.append(el('strong',e.name+'  '),el('time',new Date(e.sent).toLocaleString('vi-VN')),el('p',e.body,'copy'),row);
   const item=e.id;
+  if(!room){
+   const published=e.audience==='public';
+   article.insertBefore(el('div',published?'Công khai':'Bạn bè',published?'scope public':'scope'),article.firstChild);
+   if(own)row.append(button(published?'Chỉ bạn bè':'Chuyển sang công khai',()=>{
+    const prompt=published?'Giới hạn bài này cho bạn bè đã xác nhận?':publicHint+' Chuyển bài này sang công khai?';
+    if(confirm(prompt))run('audience',{item,audience:published?'friends':'public'},'Đã cập nhật người xem.');
+   }));
+  }
   if(!room)row.append(button('화이팅 · '+e.likes,()=>run(e.liked?'unlike':'like',{item}),e.liked?'primary':''));
   row.append(own?button('Xóa',()=>confirm('Xóa nội dung này?')&&run('delete',{item}),'danger'):button('Báo cáo',()=>confirm('Gửi nội dung này cho người kiểm duyệt?')&&run('report',{item},'Đã gửi báo cáo.')));
   stream.append(article);
@@ -138,10 +155,11 @@ for(const [form,op] of [['signup','join'],['rename','rename'],['request','reques
 }
 $('composer').onsubmit=async e=>{
  e.preventDefault();if(busy||chat!==Boolean(room)||!txt.value.trim())return;
- const body=txt.value;
- if(!pending||pending.body!==body||pending.room!==room)pending={body,room,item:crypto.randomUUID()};
+ const body=txt.value,scope=room?null:audience.value;
+ if(scope==='public'&&!confirm(publicHint+' Đăng công khai?'))return;
+ if(!pending||pending.body!==body||pending.room!==room||pending.scope!==scope)pending={body,room,scope,item:crypto.randomUUID()};
  const sent=pending;page={};last='';
- if(await run(room?'send':'post',{item:sent.item,body})&&pending===sent){if(txt.value===body)txt.value='';pending=null}
+ if(await run(room?'send':'post',{item:sent.item,body,...(scope?{audience:scope}:{})})&&pending===sent){if(txt.value===body)txt.value='';friendsOnly();pending=null}
 };
 let pair=null,pc=null,stream=null,locked=false,tick=null,displayed="",generation=0,connecting=null;
 onAuthStateChanged(auth,u=>{
