@@ -144,6 +144,7 @@ function renderOpponents(g){
 function render(){
  const g=state.game;
  if(!g||$("arenaTable").hidden)return;
+  $("arenaTable").dataset.mrTurn=JSON.stringify(g.winner!==null?["end","Kết thúc"]:(g.turn===0?["me",""]:["other",PLAYER_NAMES[g.turn]]));
  renderOpponents(g);
  const top=$("arenaTopCard");top.replaceChildren(presentCard(topCard(g)));
  top.setAttribute("aria-label","Lá trên bàn: "+cardLabel(topCard(g))+"; màu "+COLOR_VI[g.activeColor]);

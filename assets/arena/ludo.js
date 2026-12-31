@@ -172,6 +172,7 @@ export function mountLudo({onStart,onFinish,onExit}){
  function render(){
   if(!game||root.hidden)return;
   const g=game,canChoose=g.turn===0&&g.phase==="choose",allowed=canChoose?ludoMoves(g):[];
+  root.dataset.mrTurn=JSON.stringify(g.winner!==null?["end","Kết thúc"]:(g.turn===0?["me",""]:["other",NAMES[g.turn]]));
   board.dataset.activePlayers=String(g.activePlayers);
   const oppBar=$("ludoOppBar"),meBar=$("ludoMeBar");
   const activeOpp=g.turn!==0&&g.winner===null,activeMe=g.turn===0&&g.winner===null;

@@ -30,7 +30,7 @@ export async function roomRequest(action,params={},method="POST"){
  const response=await fetch(url.href,{
   method,headers,
   body:method==="GET"?undefined:JSON.stringify(params),
-  cache:"no-store"
+  cache:"no-store",signal:AbortSignal.timeout(15000)
  });
  let data;
  try{data=await response.json();}catch{throw new Error("Máy chủ phòng trả dữ liệu không hợp lệ.");}

@@ -44,7 +44,7 @@ function hudFor(id,selector){
  return hud;
 }
 function announce(id,text,kind){
- if(!playing(id))return;
+ if(!playing(id)||document.documentElement.hasAttribute("data-mr-playing"))return;
  const def=entries.find(v=>v[0]===id);if(!def)return;
  const hud=hudFor(id,def[1]);if(!hud)return;
  let content=String(text||"").replace(/\s+/g," ").trim();
@@ -57,7 +57,7 @@ function announce(id,text,kind){
  timeouts.set(id,setTimeout(()=>{hud.hidden=true;hud.dataset.message="";},/thắng|thua|hòa|hoàn thành/i.test(content)?5500:3000));
 }
 function syncOrientationPrompt(){
- const show=phone()&&portrait()&&!!currentId&&!rotateDismissed&&!portraitPreferred();
+ const show=!document.documentElement.hasAttribute("data-mr-playing")&&phone()&&portrait()&&!!currentId&&!rotateDismissed&&!portraitPreferred();
  if(!show){portraitPrompt?.remove();portraitPrompt=null;return;}
  if(!portraitPrompt){
   portraitPrompt=document.createElement("div");
@@ -153,7 +153,7 @@ document.addEventListener("click",event=>{
  if(startsArena||startsZone||entersPvP){
   refreshActive();
   // PvP readiness is a direct user gesture before the async server begins the game.
-  if(phone()&&(currentId||entersPvP))void requestMobileLandscape();
+  // Rotation and full screen are user-initiated via the existing controls.
  }
  if(target.closest('[data-fullscreen-target]')){
   // The existing fullscreen controller handles the target. Lock orientation

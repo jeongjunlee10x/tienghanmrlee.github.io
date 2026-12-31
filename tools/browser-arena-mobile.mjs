@@ -58,25 +58,25 @@ try{
    });
    await page.evaluate(()=>document.querySelector('#arenaCatalog button[data-game="colors"]')?.click());
    await page.waitForFunction(()=>document.body.classList.contains("arena-mobile-playing"),null,{timeout:7000});
-   await page.locator("#arenaTable .arena-live-hud").waitFor({state:"visible",timeout:7000});
-   assert.match((await page.locator("#arenaTable .arena-live-hud").textContent())||"",/lượt|chờ|bài/i);
+   await page.locator("#arenaTable [data-mr-side]").waitFor({state:"visible"});
+   assert.equal(await page.locator(".arena-live-hud:visible").count(),0);
    const attempts=await page.evaluate(()=>window.__mrleeOrientation);
-   assert.ok(attempts.fullscreen>=1,"Must request fullscreen from a real game click");
+   assert.equal(attempts.fullscreen,0);
    assert.equal(await page.locator('#arenaTable > .arena-events').evaluate(n=>getComputedStyle(n).display),"none");
-   assert.equal(await page.locator("#arenaTable .arena-live-hud").evaluate(n=>!!n.closest(".arena-board")),true);
-   if(height>width)assert.equal(await page.locator("#arenaTable .arena-rotate-prompt").isVisible(),true);
-   else assert.equal(await page.locator("#arenaTable .arena-rotate-prompt").isVisible(),false);
+   assert.equal(await page.locator(".arena-rotate-prompt:visible").count(),0);
+
+
    await page.locator("#arenaExit").click();
    assert.equal(await page.locator("#arenaTable").isVisible(),false);
    await page.evaluate(()=>document.querySelector('#arenaCatalog button[data-game="chess"]')?.click());
    await page.locator("#chessBoard .chess-square").first().waitFor({state:"visible",timeout:7000});
    await page.locator("#chessStatus").evaluate(n=>n.textContent="Chiếu! Đến lượt bạn.");
-   await page.locator("#arenaChess .arena-live-hud").waitFor({state:"visible",timeout:4000});
-   assert.match((await page.locator("#arenaChess .arena-live-hud").textContent())||"",/Chiếu/);
+   await page.locator("#arenaChess [data-mr-side]").waitFor({state:"visible"});
+   assert.equal(await page.locator(".arena-live-hud:visible").count(),0);
    await page.locator("#chessExit").click();
    await page.evaluate(()=>document.querySelector('#arenaCatalog button[data-game="tienlen"]')?.click());
-   await page.locator("#tlBoard .arena-live-hud").waitFor({state:"visible",timeout:12000});
-   assert.equal(await page.locator("#tlBoard .arena-live-hud").evaluate(n=>!!n.closest(".tl-board")),true);
+   await page.locator("#arenaTienLen [data-mr-side]").waitFor({state:"visible"});
+   assert.equal(await page.locator(".arena-live-hud:visible").count(),0);
    assert.equal(await page.locator('#arenaTienLen > .arena-events').evaluate(n=>getComputedStyle(n).display),"none");
    if(width>height){
     const h=await page.locator("#tlBoard").evaluate(n=>Math.round(n.getBoundingClientRect().height));
@@ -84,7 +84,7 @@ try{
    }
    await page.locator("#tlExit").click();
    assert.deepEqual(runtimeErrors,[],"Browser runtime errors: "+runtimeErrors.join(" | "));
-   console.log("PASS Arena mobile "+width+"×"+height+" "+theme+" • fullscreen request, overlay, responsive boards");
+   console.log("PASS Arena mobile "+width+"×"+height+" "+theme+" • explicit fullscreen only, inline turns, responsive boards");
   }finally{await context.close();}
  }
  // Game Zone retains lesson-specific feedback in the on-board overlay.
@@ -105,10 +105,10 @@ try{
   await page.locator("#mzCards button").first().click();
   await page.locator("#mzGame .mz-pair-grid").waitFor({state:"visible",timeout:10000});
   await page.locator("#mzFeedback").evaluate(n=>n.textContent="Đáp án đúng! +7 điểm");
-  await page.locator("#mzArena .arena-live-hud").waitFor({state:"visible",timeout:4000});
-  assert.match(await page.locator("#mzArena .arena-live-hud").textContent(),/Đáp án đúng/);
-  const overlay=await page.locator("#mzArena .arena-live-hud").evaluate(n=>n.parentElement.id==="mzArena");
-  assert.equal(overlay,true);
+   assert.equal(await page.locator("#mzFeedback").isVisible(),true);
+   assert.match(await page.locator("#mzFeedback").textContent(),/Đáp án đúng/);
+   assert.equal(await page.locator(".arena-live-hud:visible").count(),0);
+
   await page.locator("#mzBack").click();
   assert.equal(await page.locator("#mzArena").isVisible(),false);
   assert.deepEqual(errors,[]);

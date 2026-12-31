@@ -159,20 +159,27 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   else drawGame();
   if(poll!==null)clearInterval(poll);
   const snapshot=++epoch;
+  let refreshing=false;
   poll=setInterval(()=>{
-   if(epoch!==snapshot||!room||working)return;
+   if(epoch!==snapshot||!room||working||refreshing)return;
+   refreshing=true;
    void pull().catch(err=>{
     if(epoch!==snapshot)return;
-    status(room?.status==="waiting"?"roomLobbyStatus":"roomBoardStatus",err.message,true);
-   });
+    status("roomBoardStatus","Đang kết nối lại · "+err.message,true);
+    $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(["wait","Đang kết nối lại"]);
+    disconnected=true;
+   }).finally(()=>{refreshing=false});
   },2400);
  }
+ let disconnected=false;
  async function pull(){
   if(!room)return;
+  const before=room,session=epoch;
   const value=await roomRequest("state",{code:room.code},"GET");
-  if(!room||value.room.code!==room.code)return;
+  if(!room||before!==room||session!==epoch||value.room.code!==room.code||value.room.version<room.version)return;
   if(value.room.serverTime)serverClockOffset=Date.parse(value.room.serverTime)-Date.now();
-  if(value.room.version!==room.version||value.room.status!==room.status){
+  if(disconnected||value.room.version!==room.version||value.room.status!==room.status){
+   disconnected=false;
    room=value.room;
    if(room.status==="waiting")drawLobby();
    else if(room.status==="playing"||room.status==="finished")drawGame();
@@ -181,6 +188,7 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
  }
  function drawLobby(){
   if(!room)return;
+  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(["wait","Chờ người chơi · "+room.players.length+"/"+room.capacity]);
   // Waiting is an in-table state, not a separate lobby screen.
   show("arenaPvPBoard");
   $("roomBoardTitle").textContent=gameName()+" · Đang chờ "+room.players.length+"/"+room.capacity;
@@ -224,6 +232,10 @@ export function mountArenaRooms({onEnter,onExit,onWallet}){
   $("roomBoardTitle").textContent=gameName()+" · "+(room.status==="finished"?"Kết thúc · Đợi ván sau":"Đang đấu PvP");
   $("roomBoardCode").textContent=room.code;
   canvas.render(room);
+  const turn=room.gameState?.turn;
+  const actor=room.players.find(p=>p.seat===turn);
+  $("arenaPvPBoard").dataset.mrTurn=JSON.stringify(room.status==="finished"?["end","Kết thúc"]:
+   !actor?["wait","Đang đồng bộ"]:turn===room.seat?["me",""]:["other",actor.name]);
   // Timer is rendered inside the active player's avatar by rooms-play.js,
   // not as an unrelated clock stuck in the corner of the screen.
   status("roomBoardStatus",room.status==="finished"?"Ván đã được máy chủ kết toán G; xem bài và chọn Tiếp tục.":

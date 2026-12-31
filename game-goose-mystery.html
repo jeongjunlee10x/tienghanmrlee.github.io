@@ -83,7 +83,7 @@ function newGame(){
  const pos=[[140,185],[800,185],[145,420],[800,425],[455,270],[540,335]];
  bots=pos.map((p,i)=>({x:p[0],y:p[1],c:palette[i+1],name:'BOT '+(i+1),alive:true,bad:false,speed:rnd(75,105),tx:p[0],ty:p[1],think:0,act:rnd(13,17)}));
  if(role==='good')bots[Math.floor(Math.random()*bots.length)].bad=true;
- tasks=taskDefs.map(t=>({...t,done:false}));bodies=[];phase='play';$('overlay').hidden=true;
+ tasks=taskDefs.map(t=>({...t,done:false}));bodies=[];phase='play';$('overlay').dataset.match='1';$('overlay').hidden=true;
  $('roleTag').textContent=role==='good'?'🪽 Bạn là NGỖNG (phe tốt)':'🕵️ Bạn là KẺ PHÁ HOẠI';
  $('actKill').hidden=role!=='bad';$('actTask').hidden=role==='bad';
  say(role==='good'?'Hoàn thành 6 nhiệm vụ và tìm kẻ phá hoại.':'Ẩn danh tính, hạ người chơi khác để chiến thắng.');
@@ -161,10 +161,10 @@ function vote(pick){
  if(ejected)ejected.alive=false;bodies=[];phase='vote_result';check();if(phase==='end')return;update();
  const box=$('modal');box.replaceChildren();const h=document.createElement('h2');h.textContent='🗳️ Kết quả bỏ phiếu';box.append(h);
  const p=document.createElement('p');p.textContent=ejected?ejected.name+' bị loại. '+(ejected.bad?'Đó là kẻ phá hoại!':'Đó là người vô tội!'):'Không đủ phiếu để loại ai.';box.append(p);
- if(phase!=='end'){const go=document.createElement('button');go.className='primary';go.textContent='Tiếp tục';go.onclick=()=>{phase='play';$('overlay').hidden=true;update()};box.append(go)}
+ if(phase!=='end'){const go=document.createElement('button');go.className='primary';go.textContent='Tiếp tục';go.onclick=()=>{phase='play';$('overlay').dataset.match='1';$('overlay').hidden=true;update()};box.append(go)}
  else{const go=document.createElement('button');go.className='primary';go.textContent='Chơi ván mới';go.onclick=newGame;box.append(go)}
 }
-function finish(win,why){phase='end';keys.clear();update();const box=$('modal');box.replaceChildren();let h=document.createElement('h2');h.textContent=(win?'🏆 CHIẾN THẮNG':'💀 THẤT BẠI');box.append(h);
+function finish(win,why){delete $('overlay').dataset.match;phase='end';keys.clear();update();const box=$('modal');box.replaceChildren();let h=document.createElement('h2');h.textContent=(win?'🏆 CHIẾN THẮNG':'💀 THẤT BẠI');box.append(h);
  const p=document.createElement('p');p.textContent=why;box.append(p);const b=document.createElement('button');b.className='primary';b.textContent='↻ Chơi lại';b.onclick=newGame;box.append(b);$('overlay').hidden=false}
 function check(){
  if(!['play','meeting','vote_result'].includes(phase))return;

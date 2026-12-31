@@ -126,7 +126,7 @@ export function mountChess({onStart,onFinish,onExit}){
  }
  function finish(end){
   if(done)return;
-  done=true;stop();
+  done=true;root.dataset.mrTurn=JSON.stringify(["end","Kết thúc"]);stop();
   const result=end.winner===1?"win":end.winner===-1?"loss":"draw";
   note.textContent=end.reason+" · "+(result==="win"?"Bạn thắng!":result==="loss"?"Máy thắng.":"Hòa.");
   onFinish(result,"Cờ vua",root);
@@ -180,6 +180,7 @@ export function mountChess({onStart,onFinish,onExit}){
  }
  function draw(){
   if(root.hidden||!history.length)return;
+  root.dataset.mrTurn=JSON.stringify(done?["end","Kết thúc"]:(history.at(-1).t===1?["me",""]:["other","Máy · Đen"]));
   const s=history.at(-1),allowed=legal(s),targets=new Set(allowed.filter(m=>m[0]===picked).map(m=>m[1]));
   const last=traces.at(-1)||[];
   board.dataset.theme=boardTheme.value;

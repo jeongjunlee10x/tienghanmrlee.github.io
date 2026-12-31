@@ -187,6 +187,7 @@ export function mountEstate({onStart,onFinish,onExit}){
  function render(){
   if(!g||root.hidden)return;
   const p=g.players[g.turn],yourTurn=g.turn===0&&!done;
+  root.dataset.mrTurn=JSON.stringify(g.winner!==null?["end","Kết thúc"]:(g.turn===0?["me",""]:["other",p.name]));
   const oppBar=$("estateOppBar"),meBar=$("estateMeBar");
   oppBar?.classList.toggle("is-turn",g.turn!==0&&g.winner===null);
   meBar?.classList.toggle("is-turn",g.turn===0&&g.winner===null);
