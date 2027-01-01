@@ -22,6 +22,62 @@ require('firebase/compat/firestore');
   const signed=env.authenticatedContext(uid,{email_verified:true}).firestore();
   const guest=env.unauthenticatedContext().firestore();
   const unverified=env.authenticatedContext('other_reader_987',{email_verified:false}).firestore();
+  const workbookRef='users/'+uid+'/workbookBest/hocvien-001.6.15';
+  const slot='users/'+uid+'/practiceTransfer/topik';
+  const foreign=env.authenticatedContext('isolated_b',{email_verified:true}).firestore();
+  for(const client of [foreign,guest,env.authenticatedContext(uid,{email_verified:false}).firestore()]){
+    for(const key of [workbookRef,slot]){
+      await assertFails(client.doc(key).get());
+      await assertFails(client.doc(key).set(key===slot?{body:'demo'}:{marks:[6]}));
+    }
+  }
+  const seenPath=workbookRef.replace('workbookBest','workbookSeen');
+  const seenDoc=signed.doc(seenPath);
+  await assertSucceeds(seenDoc.set({round:0,marks:[0,111]}));
+  await assertFails(foreign.doc(seenPath).get());
+  await assertFails(seenDoc.set({round:0,marks:[0]}));
+  await assertFails(seenDoc.set({round:1,marks:[112]}));
+  await assertSucceeds(seenDoc.set({round:1,marks:[]}));
+  await assertFails(seenDoc.set({round:0,marks:[1]}));
+  const wb=signed.doc(workbookRef),box=signed.doc(slot);
+  await assertSucceeds(wb.set({marks:[6,104]}));
+  await assertSucceeds(wb.set({marks:firebase.firestore.FieldValue.arrayUnion(5)},{merge:true}));
+  await assertFails(wb.set({marks:[5]}));
+  await assertFails(wb.update({marks:[5,6,104,105]}));
+  await assertFails(wb.update({points:9}));
+  await assertFails(signed.doc(workbookRef+'9').set({marks:[1]}));
+  await assertFails(box.set({body:'x'.repeat(96001)}));
+  await assertSucceeds(box.set({body:'draft'}));
+  await assertFails(box.set({body:'overwrite'}));
+  await assertFails(foreign.doc(slot).delete());
+  await assertSucceeds(box.set({received:'a'.repeat(36)}));
+  await assertFails(box.set({received:'b'.repeat(36)}));
+  await assertSucceeds(box.set({body:'next'}));
+  await assertSucceeds(box.delete());
+  console.log('PASS private Workbook union and one-use TOPIK transfer');
+
+  const deckPath='users/'+uid+'/deckProgress/1.15';
+  const deck=signed.doc(deckPath);
+  const otherDeckUser=env.authenticatedContext('second_learner',{email_verified:true}).firestore();
+  const unchecked=env.authenticatedContext(uid,{email_verified:false}).firestore();
+  const learn=(ref,...ids)=>ref.set({known:firebase.firestore.FieldValue.arrayUnion(...ids)},{merge:true});
+  await assertSucceeds(deck.get());
+  for(const client of [guest,otherDeckUser,unchecked]){
+    await assertFails(client.doc(deckPath).get());
+    await assertFails(learn(client.doc(deckPath),2));
+  }
+  await assertFails(learn(signed.doc(deckPath+'0'),1));
+  await assertSucceeds(learn(deck,1,2));
+  await Promise.all([assertSucceeds(learn(deck,2,3)),assertSucceeds(learn(deck,1,4))]);
+  require('node:assert/strict').deepEqual((await deck.get()).data().known.sort(),[1,2,3,4]);
+  for(const known of [[1],[1,2,3,4,4],[1,2,3,4,256],[1,2,3,4,-1],[1,2,3,4,'5']])
+    await assertFails(deck.set({known}));
+  await assertFails(deck.update({points:100}));
+  await assertFails(deck.delete());
+  await assertFails(otherDeckUser.doc(deckPath).get());
+  await assertFails(signed.collection('users/'+uid+'/deckProgress').get());
+  console.log('PASS deckProgress owner, concurrent union, validation, no delete or rewards');
+
   await assertFails(guest.doc(path).set(data));
   await assertFails(unverified.doc(path).set({...data,uid:'other_reader_987'}));
   await assertSucceeds(signed.doc(path).set(data));

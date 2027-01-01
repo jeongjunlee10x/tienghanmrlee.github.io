@@ -6914,7 +6914,7 @@ async function renderVocab(d){
  $('lessonVocabHeading').textContent='Bài '+d.bai+' · '+d.title;
  if(!n){hint.textContent='Chưa có từ vựng.';return}
  const id=d.cap+'.'+d.bai;
- const {deckOwner,deckState}=await import('./assets/studio/deck-state.js');
+ const {deckOwner,deckState}=await import('./assets/studio/deck-state.js?v=sync1');
  const owner=await deckOwner(box);
  const state=deckState(owner,id,cards);
  const {known,cursor:resume}=state;
@@ -7048,6 +7048,24 @@ async function renderVocab(d){
  };
  if(state.review && count(section(i))===section(i).items.length)reviewBatch(section(i),state.review);
  else draw();
+ if(owner){
+   const label=document.createElement('small');
+   label.dataset.deckSync='';
+   hint.after(label);
+   function syncStatus(value){
+     label.textContent=value==='local'?(state.saved?'Đã lưu trên máy · Chờ đồng bộ':'Chưa thể lưu tiến độ'):
+       value==='synced'?'Đã đồng bộ từ đã thuộc':'Đang đồng bộ từ đã thuộc…';
+   }
+   function refreshMarks(){
+     if(review||!box.querySelector('.leeFace'))return;
+     const focused=document.activeElement?.dataset?.act;
+     draw();
+     if(['next','prev','flip','listen'].includes(focused))
+       box.querySelector('[data-act="'+focused+'"]')?.focus({preventScroll:true});
+   }
+   import('./assets/studio/deck-sync.js').then(m=>m.connectDeck(owner,id,state,refreshMarks,syncStatus))
+     .catch(()=>syncStatus('local'));
+ }
 }
 let recorder=null,parts=[],activeAudio=null;
 async function toggleRecord(btn,play){
@@ -7133,16 +7151,24 @@ function renderQuiz(d,questions){
     else{const inp=document.createElement('input');inp.className='mr-new-input';inp.lang='ko';inp.placeholder='Nhập từ tiếng Hàn';const b=document.createElement('button');b.type='button';b.className='mr-new-btn primary';b.textContent='Kiểm tra';b.onclick=()=>grade(inp.value);inp.onkeydown=e=>{if(e.key==='Enter')grade(inp.value);};answers.append(inp,b);}
   };draw();
 }
-function renderWorkbook(d,units){
+async function renderWorkbook(d,units){
   const target=$('lessonWorkbook');
   if(!target)return;
-  const profile=(()=>{try{return localStorage.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{return 'hocvien-001'}})();
-  let progress={};try{progress=JSON.parse(localStorage.getItem(`MRLEE.PRO.WORKBOOK.${profile}.${d.cap}.${d.bai}`)||'{}')}catch{}
+  const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+  const profile=(()=>{try{return practiceDB.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{return 'hocvien-001'}})();
+  let progress={};try{progress=JSON.parse(practiceDB.getItem(`MRLEE.PRO.WORKBOOK.${profile}.${d.cap}.${d.bai}`)||'{}')}catch{}
+  function paint(progress){
   target.innerHTML=units.map((ex,i)=>{
     const done=progress[ex.id];
     const url=`mrlee-bai-tap-pro.html?cap=${d.cap}&bai=${d.bai}&tap=${i+1}`;
     return `<a class="mr-new-btn" href="${url}" style="display:block;text-align:left;padding:12px;min-width:170px;max-width:100%;white-space:normal">${i+1}. ${esc(ex.title)}<br><small>${ex.questions.length} câu · ${done?`Điểm tốt nhất ${done.best}/6`:'Chưa làm'}</small></a>`;
   }).join('');
+  }
+  paint(progress);
+  if(practiceDB.cloud){
+    const key='MRLEE.PRO.WORKBOOK.'+profile+'.'+d.cap+'.'+d.bai;
+    import('./assets/studio/practice-cloud.js').then(m=>m.watchWorkbook(practiceDB,key,units,paint,()=>{})).catch(()=>{});
+  }
 }
 
 const room=document.body?.dataset?.room;

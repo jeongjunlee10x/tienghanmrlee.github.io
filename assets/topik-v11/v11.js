@@ -1,16 +1,75 @@
 /* TOPIK PRO V11: course and genuinely operable practice room (simulated-original questions). */
-(()=>{'use strict';const $=(s,ctx=document)=>ctx.querySelector(s), $$=(s,ctx=document)=>Array.from(ctx.querySelectorAll(s));const H=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const KEYS='MRLEE.TOPIK.V10.';const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEYS+k))??f}catch{return f}};const set=(k,v)=>{try{localStorage.setItem(KEYS+k,JSON.stringify(v))}catch{}};let data=null,bank=null,manifest={},level=1,day=1,session=null,ticker=null;const alert=(s)=>{const a=$('#v10-alert');if(a)a.textContent=s};const vScore=()=>window.MRLEE_SCORE_V10;
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+await window.mrleeScoreReady;
+const $=(s,ctx=document)=>ctx.querySelector(s), $$=(s,ctx=document)=>Array.from(ctx.querySelectorAll(s));const H=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const KEYS='MRLEE.TOPIK.V10.';const get=(k,f)=>{try{return JSON.parse(practiceDB.getItem(KEYS+k))??f}catch{return f}};const set=(k,v)=>{try{practiceDB.setItem(KEYS+k,JSON.stringify(v))}catch{}};let data=null,bank=null,manifest={},level=1,day=1,session=null,ticker=null;const alert=(s)=>{const a=$('#v10-alert');if(a)a.textContent=s};const vScore=()=>window.MRLEE_SCORE_V10;
 function cards(title,inner,id){return `<section class="v10-card v10-section-anchor" id="${id}"><h2>${title}</h2>${inner}</section>`}
-function speak(audio,id,levelArg,dayArg){
+// Retain one upcoming daily track only. Never autoplay or prefetch exam audio.
+let upcoming=null,pauseControl=null;
+function releaseUpcoming(){
+ if(!upcoming)return;
+ const {player}=upcoming;
+ upcoming=null;
+ player.removeAttribute('src');
+ player.load();
+}
+function prepare(item){
+ if(!item||!navigator.onLine||navigator.connection?.saveData||
+    /2g/.test(navigator.connection?.effectiveType||''))return;
+ const path=`assets/topik-v10/audio/${level}/${day}/${item.id}.mp3`;
+ if(!manifest[path]||upcoming?.path===path)return;
+ releaseUpcoming();
+ const player=new Audio();
+ player.preload='auto';
+ player.src=path;
+ upcoming={path,player};
+}
+function resetListening(){
+ stopListening();
+ releaseUpcoming();
+}
+function stopListening(){
+ pauseControl?.remove();
+ pauseControl=null;
+ const previous=window.__mrleeAudio;
+ window.__mrleeAudio=null;
+ previous?.pause();
+ window.speechSynthesis?.cancel();
+}
+window.addEventListener('pagehide',resetListening);
+function speak(audio,id,levelArg,dayArg,button){
+ stopListening();
  const path=`assets/topik-v10/audio/${levelArg}/${dayArg}/${id}.mp3`;
  const isDaily=levelArg===1||levelArg===2;
  if(isDaily && manifest[path]){
-  if(window.__mrleeAudio)try{window.__mrleeAudio.pause()}catch(_){}
-  const player=new Audio(path);
+
+  const player=upcoming?.path===path&&!upcoming.player.error?upcoming.player:new Audio(path);
+  if(upcoming?.player===player)upcoming=null;
+  else releaseUpcoming();
   window.__mrleeAudio=player;
-  player.play().catch(err=>{
+  const pause=document.createElement('button');
+  pause.type='button';
+  pause.textContent='Tạm dừng';
+  pauseControl=pause;
+  button.after(pause);
+  player.onended=()=>{if(window.__mrleeAudio===player)stopListening()};
+  pause.onclick=()=>{
+   if(window.__mrleeAudio!==player)return;
+   if(player.paused){
+    pause.textContent='Tạm dừng';
+    player.play().catch(fallback);
+   }else{
+    player.pause();
+    pause.textContent='Tiếp tục';
+   }
+  };
+  function fallback(err){
+   if(err?.name==='AbortError'&&player.paused)return;
+   if(window.__mrleeAudio!==player)return;
+   stopListening();
    alert('MP3 chưa phát được ('+String(err?.message||'kiểm tra đường dẫn')+'). Đang thử giọng đọc trình duyệt.');say(audio)
-  });return;
+  }
+  player.play().catch(fallback);return;
  }
  if(isDaily) alert('Câu này chưa có MP3 trong manifest hoặc file chưa được tải lên website. Đang dùng giọng trình duyệt.');
  say(audio);
@@ -56,7 +115,7 @@ if(list.length && list.length<=100 && review.length<=120){
     review
   }}));
 }}
-function lesson(){const x=data.lessons[String(level)][day-1];if(!x)return;const max=level===1?30:60;const select=$('#v10-day');if(select){select.innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i+1===day?'selected':''}>Ngày ${i+1}</option>`).join('')};const status=get(`DONE-${level}-${day}`,{});
+function lesson(){resetListening();const x=data.lessons[String(level)][day-1];if(!x)return;const max=level===1?30:60;const select=$('#v10-day');if(select){select.innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i+1===day?'selected':''}>Ngày ${i+1}</option>`).join('')};const status=get(`DONE-${level}-${day}`,{});
 const vocab=cards('I. TỪ VỰNG · 어휘',`<label class="v11-search-label">Tìm nhanh trong ${x.vocabulary.length} từ vựng <input type="search" id="v11-search-words" placeholder="Nhập từ Hàn hoặc nghĩa tiếng Việt…" aria-label="Tìm từ vựng trong ngày"></label><p class="v10-muted">${H(x.sourceLesson)} · ${x.vocabulary.length} từ theo chủ đề, học xong mới chuyển sang mẫu câu và luyện đề.</p><div class="v10-words">${x.vocabulary.map((w,i)=>`<div class="v10-word"><b lang="ko">${H(w.ko)}</b><span>${H(w.vi)}</span></div>`).join('')}</div><div class="v10-toolbar"><button type="button" data-mark="vocab">✓ Đã học từ vựng</button><span class="v10-muted">${status.vocab?'Đã đánh dấu hoàn thành':''}</span></div>`,'v10-vocab');
 const grammar=cards('II. NGỮ PHÁP · 문법',`<p class="v10-muted">4 điểm ngữ pháp trọng tâm/ôn tập, có nghĩa, cách dùng và ví dụ.</p><div class="v10-grammar-grid">${x.grammar.map((g,i)=>`<article class="v10-grammar"><h3>${i+1}. ${H(g.pattern)}</h3><b>${H(g.meaning)}</b><p>${H(g.usage)}</p><blockquote><b lang="ko">${H(g.example||'Xem ví dụ trong bài')}</b><br><span class="v10-muted">${H(g.vi)}</span></blockquote></article>`).join('')}</div><div class="v10-toolbar"><button data-mark="grammar" type="button">✓ Đã học ngữ pháp</button></div>`,'v10-grammar');
 const examples=cards('III. VÍ DỤ MẪU CÂU · 예문',`<p class="v10-muted">Đọc sau khi đã học từ và ngữ pháp ở trên.</p>${x.examples.map((ex,i)=>`<div class="v10-example"><b>${i+1}. <span lang="ko">${H(ex.ko)}</span></b><span>${H(ex.vi)}</span></div>`).join('')}`,'v10-examples');
@@ -67,13 +126,13 @@ let writing='';if(level===2){const w=x.writing,work=x.workshop,prev=get(`DRAFT-$
 $('#v10-app').innerHTML=`<section class="v10-card"><span class="v10-eyebrow" style="color:#e32978">TOPIK ${level===1?'I':'II'} · NGÀY ${day}/${max}</span><h2>${H(x.title)}</h2><div class="v10-badges"><span>${x.vocabulary.length} từ vựng</span><span>4 ngữ pháp</span><span>${x.examples.length} mẫu câu</span><span>12 bài tập</span><span>20 câu nghe</span>${level===2?'<span>Viết TOPIK II</span>':''}</div><p class="v10-muted">Chủ đề tiếng Hàn: ${H(x.theme)} · Bước 1 từ vựng → bước 2 ngữ pháp → bước 3 mẫu câu → bài tập → nghe.</p><div class="v10-progress"><span style="width:${(Number(!!status.vocab)+Number(!!status.grammar))*50}%"></span></div>${x.last?'<p class="v10-warning">Ngày cuối: ôn toàn bộ, sau đó sang phòng luyện đề để làm bài thi thử đủ số câu.</p><a class="v10-btn v10-blue" href="topik-phong-luyen-v10.html">Làm đề thi thử tổng hợp →</a>':''}</section>`+`<nav class="v11-lesson-steps" aria-label="Các bước học hôm nay"><a href="#v10-vocab">① Từ vựng</a><a href="#v10-grammar">② Ngữ pháp</a><a href="#v10-examples">③ Mẫu câu</a><a href="#v10-irregular">Bảng 7 bất quy tắc</a><a href="#v10-quiz">④ Bài tập</a><a href="#v10-listening">⑤ Luyện nghe</a>${level===2?'<a href="#v10-writing">⑥ Viết TOPIK II</a>':''}</nav>`+vocab+grammar+examples+irr+quiz+listen+writing;
 $('#v10-part').value='all';applyPart();try{history.replaceState(null,'',`?level=${level}&day=${day}`)}catch{}
 }
-function applyPart(){const p=$('#v10-part')?.value||'all';['vocab','grammar','examples','quiz','listening','writing','irregular'].forEach(s=>{const el=$(`#v10-${s}`);if(el)el.hidden=(p!=='all'&&s!==p&&(s!=='irregular'||p!=='grammar'))})}
+function applyPart(){resetListening();const p=$('#v10-part')?.value||'all';if(p==='listening')prepare(data.lessons[String(level)][day-1]?.listening[0]);['vocab','grammar','examples','quiz','listening','writing','irregular'].forEach(s=>{const el=$(`#v10-${s}`);if(el)el.hidden=(p!=='all'&&s!==p&&(s!=='irregular'||p!=='grammar'))})}
 function bootLesson(){const params=new URLSearchParams(location.search);level=params.get('level')==='2'?2:1;day=Number(params.get('day')||1);day=Math.max(1,Math.min(level===1?30:60,Number.isFinite(day)?day:1));$('#v10-level').value=String(level);lesson();
 const part=params.get('part');
 if(['grammar','vocab'].includes(part)){$('#v10-part').value=part;applyPart()}
 $('#v10-level').addEventListener('change',e=>{level=Number(e.target.value);day=1;lesson()});$('#v10-day').addEventListener('change',e=>{day=Number(e.target.value);lesson()});$('#v10-prev').addEventListener('click',()=>{day=Math.max(1,day-1);lesson()});$('#v10-next').addEventListener('click',()=>{day=Math.min(level===1?30:60,day+1);lesson()});$('#v10-part').addEventListener('change',applyPart);
 $('#v10-app').addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;const x=data.lessons[String(level)][day-1];if(button.dataset.mark){const s=get(`DONE-${level}-${day}`,{});s[button.dataset.mark]=true;set(`DONE-${level}-${day}`,s);button.textContent='✓ Hoàn thành';return}
-if(button.dataset.play!==undefined){const i=Number(button.dataset.play);if(button.closest('#v10-listening')){const item=x.listening[i];if(item)speak(item.audio,item.id,level,day)}return}
+if(button.dataset.play!==undefined){const i=Number(button.dataset.play);if(button.closest('#v10-listening')){const item=x.listening[i];if(item){speak(item.audio,item.id,level,day,button);prepare(x.listening[i+1])}}return}
 if(button.id==='v10-grade-quiz'){const host=$('#v10-quiz');if(host&&!host.dataset.graded){grade(host,x.questions,'quiz','bai-hoc-topik',`v10-day-${level}-${day}-quiz`);host.dataset.graded='true'}return}
 if(button.id==='v10-grade-listen'){const host=$('#v10-listening');if(host&&!host.dataset.graded){grade(host,x.listening,'listen','nghe-topik',`v10-day-${level}-${day}-listen`);host.dataset.graded='true'}return}});
 $('#v10-app').addEventListener('input',e=>{if(e.target.id==='v11-search-words'){const q=e.target.value.trim().toLocaleLowerCase('vi');$$('.v10-word',document.querySelector('#v10-vocab')).forEach(n=>{n.hidden=!((n.textContent||'').toLocaleLowerCase('vi').includes(q))});return;}if(e.target.id==='v10-write'){set(`DRAFT-${level}-${day}`,e.target.value);const s=$('#v10-write-count');if(s)s.textContent=`${Array.from(e.target.value).length} ký tự · Đã lưu trên thiết bị · Chưa được chấm bởi giáo viên`}})}
@@ -84,12 +143,218 @@ for(const [key,select] of [['level',levelSelect],['format',fmt],['mode',mode]]){
  const value=params.get(key);
  if([...select.options].some(o=>o.value===value))select.value=value;
 }
-$('#v10-start-exam').addEventListener('click',()=>{if(session&&!session.finished){$('#v10-room').scrollIntoView();return}level=Number(levelSelect.value);const format=fmt.value,choice=mode.value,configuration=data.mock[String(level)][format];let questions=[];const source=bank.filter(q=>q.level===level);const listening=source.filter(q=>q.kind==='listening'),reading=source.filter(q=>q.kind==='reading');const bad=new Set(get('WRONG_IDS',[]));if(choice==='mock')questions=[...listening.slice(0,configuration.listening),...reading.slice(0,configuration.reading)];else if(choice==='listening')questions=listening.slice(0,20);else if(choice==='reading')questions=reading.slice(0,20);else questions=source.filter(q=>bad.has(q.id)).slice(0,20);if(!questions.length){alert('Chưa có câu sai để ôn. Hãy làm một lượt Nghe hoặc Đọc trước.');return}
-window.speechSynthesis?.cancel();
-const qlist=questions.map((q,i)=>({...q,id:q.id,kind:q.kind,question:q.prompt,stem:q.kind==='reading'?q.passage+'\n'+q.prompt:q.prompt,audio:q.passage,points:5}));const writing=(choice==='mock'?examWritings(level,format):[]);let duration=choice==='mock'?configuration.minutes*60:(choice==='listening'?30:40)*60;session={qlist,writing,mode:choice,level,format,start:Date.now(),duration,finished:false,code:Date.now().toString(36)};for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=true;const room=$('#v10-room');room.innerHTML=`<div class="v10-room-timer"><b>TOPIK ${level===1?'I':'II'} · ${H(format)} · ${H(choice)}</b><span id="v10-clock"></span></div><section class="v10-card"><h2>Phần Nghe – Đọc</h2><p class="v10-muted">${qlist.length} câu tự biên soạn mô phỏng. Câu Nghe dùng giọng đọc tiếng Hàn của trình duyệt. Đề cuối khóa có bài viết không tự chấm.</p><div id="v10-exam-list">${qlist.map((q,i)=>questionMarkup(q,i,`exam-${session.code}-`,q.kind==='listening')).join('')}</div>${writing.length?`<h2>Phần Viết (${writing.length} câu)</h2><p class="v10-warning">Bài Viết cần giáo viên chấm. Điểm trắc nghiệm hiển thị tách biệt, không tự quy đổi thành điểm TOPIK chính thức.</p>${writing.map(w=>`<section class="v10-writing-task"><h3>${w.no}. ${H(w.title)}</h3><p lang="ko" style="white-space:pre-wrap">${H(w.prompt)}</p><textarea class="v10-draft" data-write="${w.no}" aria-label="Câu viết ${w.no}" placeholder="Nhập bài bằng tiếng Hàn..." spellcheck="false"></textarea></section>`).join('')}`:''}<div class="v10-toolbar"><button id="v10-submit-exam" type="button">Nộp bài và xem điểm</button><strong class="v10-score" aria-live="polite"></strong></div></section>`;
-const clock=$('#v10-clock');const clockUpdate=()=>{if(!session||session.finished)return;const left=Math.max(0,duration-Math.floor((Date.now()-session.start)/1000));window.MRLeeMotion?.clock(clock,left);clock.textContent=`⏱ ${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left===0)finish()};if(ticker)clearInterval(ticker);ticker=setInterval(clockUpdate,1000);clockUpdate();room.scrollIntoView({behavior:'smooth'});
+// Only restore local practice. Never trust stored markup, answer keys or grades.
+const draftKey='DRAFT-V8-1';
+const area=$('#v10-room'),startButton=$('#v10-start-exam');
+let draft=null,fields=[],writingFields=[],saveTimer;
+function seconds(l,f,m){
+ return (m==='mock'?data.mock[String(l)][f].minutes:m==='listening'?30:40)*60;
+}
+function valid(d){
+ if(!d||![1,2].includes(d.level)||!['IBT','PBT'].includes(d.format)||
+    !['mock','reading','listening','review'].includes(d.mode)||
+    !Number.isSafeInteger(d.start)||d.start<=0||d.start>Date.now()||
+    typeof d.token!=='string'||!/^[-a-z0-9]{1,80}$/.test(d.token)||
+    !Number.isSafeInteger(d.revision)||!Array.isArray(d.ids)||!d.ids.length||
+    d.ids.length>100||new Set(d.ids).size!==d.ids.length||
+    !Array.isArray(d.answers)||d.answers.length!==d.ids.length||
+    !Array.isArray(d.texts)||d.texts.length!==(d.mode==='mock'?examWritings(d.level,d.format).length:0)||
+    !Number.isInteger(d.last)||d.last<0||d.last>=d.ids.length+d.texts.length||
+    !d.texts.every(t=>typeof t==='string'))return false;
+ const source=new Map(bank.filter(q=>q.level===d.level).map(q=>[q.id,q]));
+ return d.ids.every((id,i)=>{
+  const q=source.get(id),a=d.answers[i];
+  return q&&(a===null||(Number.isInteger(a)&&a>=0&&a<q.choices.length));
+ });
+}
+function ownsDraft(){
+ const saved=get(draftKey,null);
+ return saved?.token===draft.token&&saved.revision===draft.revision;
+}
+function conflict(){
+ clearInterval(ticker);
+ clearTimeout(saveTimer);saveTimer=null;
+ session.finished=true;
+ for(const el of $$('button,input,textarea',area))el.disabled=true;
+ alert('Bản nháp đã thay đổi ở tab khác. Tải lại trang để xem phiên mới nhất.');
+ $('#v10-clock').textContent='Phiên đã thay đổi · Tải lại trang';
+}
+function persist(){
+ clearTimeout(saveTimer);saveTimer=null;
+ if(!draft||session.finished)return;
+ if(!ownsDraft())return conflict();
+ draft.revision++;
+ set(draftKey,draft);
+ if(practiceDB.temporary)alert('Chỉ lưu tạm trong trang này. Hãy nộp trước khi đóng trang.');
+}
+area.addEventListener('input',e=>{
+ if(!draft||session.finished)return;
+ if(Date.now()>=session.start+session.duration*1000){
+  restoreInputs();finish();return;
+ }
+ const el=e.target;
+ if(el.matches('input[type=radio]')){
+  const i=fields.indexOf(el.closest('.v10-question'));
+  if(i<0)return;
+  draft.answers[i]=Number(el.value);
+  draft.last=i;
+  persist();
+ }else if(el.matches('[data-write]')){
+  const i=writingFields.indexOf(el);
+  if(i<0)return;
+  draft.texts[i]=el.value;
+  draft.last=fields.length+i;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(persist,180);
+ }
 });
-function finish(){if(!session||session.finished)return;session.finished=true;clearInterval(ticker);window.speechSynthesis?.cancel();for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=false;const container=$('#v10-room .v10-card');if(!container)return;const list=session.qlist;grade(container,list,'exam',session.mode==='mock'?'thi-topik':'luyen-de-topik',`v10-exam-${session.level}-${session.format}-${session.code}`);const writing=$$('[data-write]',container);writing.forEach(box=>{box.readOnly=true});const filled=writing.filter(x=>x.value.trim()).length;if(writing.length){const p=document.createElement('p');p.className='v10-warning';p.textContent=`Đã nhập ${filled}/${writing.length} câu Viết. Chưa chấm điểm bài viết; cần giáo viên đánh giá, kết quả trắc nghiệm chỉ là điểm tạm.`;container.appendChild(p);const key=`WRITING-EXAM-${session.code}`;set(key,writing.map(x=>({no:x.dataset.write,text:x.value})));}const newButton=$('#v10-submit-exam');if(newButton)newButton.disabled=true;const clock=$('#v10-clock');if(clock){window.MRLeeMotion?.clock(clock,0);clock.textContent+=' · Đã nộp'};}
+function restoreInputs(){
+ fields.forEach((field,i)=>$$('input',field).forEach(el=>el.checked=Number(el.value)===draft.answers[i]));
+ writingFields.forEach((el,i)=>el.value=draft.texts[i]);
+}
+function flush(){if(saveTimer&&draft&&!session.finished&&ownsDraft())persist()}
+window.addEventListener('pagehide',flush);
+function reconcile(){
+ if(transferring)return;
+ if(!draft){offer();return}
+ if(session.finished)return;
+ if(!ownsDraft())return conflict();
+ if(Date.now()>=session.start+session.duration*1000)finish();
+}
+window.addEventListener('pageshow',reconcile);
+window.addEventListener('storage',reconcile);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else reconcile()});
+const resume=document.createElement('button');
+resume.type='button';
+resume.className='v10-btn v10-blue';
+resume.id='v10-resume';
+startButton.after(resume);
+// A single private transfer slot. Explicit transfer never starts a fresh timer.
+let transferring=false;
+const transfer=document.createElement('button');
+transfer.type='button';
+transfer.className='v10-btn v10-blue';
+transfer.id='v10-transfer';
+if(practiceDB.cloud)resume.after(transfer);
+function transferLabel(){
+ const active=draft&&!session?.finished;
+ transfer.textContent=active?'Chuyển bài sang máy khác':'Nhận bài từ máy khác';
+ transfer.disabled=transferring||!!(!active&&get(draftKey,null));
+ if(!active&&transfer.disabled)transfer.textContent='Tiếp tục hoặc nộp bài trên máy này trước khi nhận';
+}
+transfer.onclick=async()=>{
+ if(transferring||!navigator.onLine){alert('Cần kết nối mạng để chuyển bài.');return}
+ if(practiceDB.temporary){alert('Cần bật lưu trữ trên máy để chuyển bài an toàn.');return}
+ const active=draft&&!session?.finished;
+ if(!active&&get(draftKey,null)){alert('Máy này đang có bài chưa nộp.');return}
+ if(active&&!confirm('Lưu bài vào tài khoản và dừng trên máy này? Đồng hồ vẫn chạy. Trên máy khác, mở phòng luyện và chọn Nhận bài.'))return;
+ if(active){flush();if(!ownsDraft())return conflict()}
+ const payload=active?JSON.stringify(draft):null;
+ stopListening();
+ transferring=true;
+ transferLabel();
+ startButton.disabled=resume.disabled=true;
+ area.inert=true;
+ alert('Đang kết nối tài khoản…');
+ try{
+  const channel=await practiceDB.cloud('practiceTransfer','topik');
+  if(active){
+   if(new TextEncoder().encode(payload).length>96000)throw Error('size');
+   await channel.transaction(old=>{
+     if(!ownsDraft()||session.finished)throw Error('stale');
+     if(old?.body&&old.body!==payload)throw Error('occupied');
+     return old?.body?undefined:{body:payload};
+   });
+   if(!ownsDraft())throw Error('stale');
+   session.finished=true;clearInterval(ticker);stopListening();
+   practiceDB.removeItem(KEYS+draftKey);
+   draft=null;area.replaceChildren();
+   for(const control of [levelSelect,fmt,mode])control.disabled=false;
+   alert('Đã chuyển. Mở phòng luyện trên máy nhận với cùng tài khoản và chọn Nhận bài từ máy khác.');
+  }else{
+   const old=await channel.transaction(()=>undefined);
+   const backup=get('TRANSFER-BACKUP',null);
+   let restored;
+   if(old?.received&&backup?.receipt===old.received){
+     restored=backup.draft;
+   }else{
+     if(!old?.body)throw Error('empty');
+     restored=JSON.parse(old.body);
+     if(!valid(restored))throw Error('invalid');
+     if(get(draftKey,null))throw Error('stale');
+     const receipt=crypto.randomUUID();
+     set('TRANSFER-BACKUP',{draft:restored,receipt});
+     if(practiceDB.temporary||get('TRANSFER-BACKUP',null)?.receipt!==receipt)throw Error('storage');
+     await channel.transaction(current=>{
+       if(current?.body!==old.body||get(draftKey,null)||get('TRANSFER-BACKUP',null)?.receipt!==receipt)throw Error('stale');
+       return {received:receipt};
+     });
+   }
+   if(!valid(restored)||get(draftKey,null))throw Error('stale');
+   set(draftKey,restored);
+   if(!practiceDB.temporary)practiceDB.removeItem(KEYS+'TRANSFER-BACKUP');
+   alert('Đã nhận bản nháp. Chọn nút tiếp tục hoặc nộp bài nếu đã hết giờ.');
+  }
+ }catch(e){
+  const messages={empty:'Không có bài đang chờ nhận.',occupied:'Đã có bài đang chờ nhận. Hãy nhận bài đó trước khi chuyển bài mới.',invalid:'Bản nháp không phù hợp với bộ đề trên máy này.',size:'Bài viết quá lớn để chuyển. Bài vẫn còn trên máy.',stale:'Phiên đã thay đổi. Tải lại để kiểm tra.'};
+  alert(messages[e.message]||'Chuyển bài chưa thành công. Kiểm tra kết nối và thử lại.');
+ }finally{
+  transferring=false;
+  area.inert=false;
+  startButton.disabled=!!draft&&!session?.finished;
+  resume.disabled=false;
+  if(!draft||session.finished)offer();
+  else {transferLabel();reconcile()}
+ }
+};
+function offer(){
+ transferLabel();
+ const d=get(draftKey,null);
+ resume.hidden=!valid(d);
+ resume.style.display=resume.hidden?'none':'';
+ if(!resume.hidden)resume.textContent=(Date.now()>=d.start+seconds(d.level,d.format,d.mode)*1000?'Hết giờ · Nộp bản nháp TOPIK ':'Tiếp tục TOPIK ')+(d.level===2?'II':'I')+' '+d.format+' · '+d.answers.filter(a=>a!==null).length+'/'+d.ids.length+' câu';
+}
+offer();
+resume.onclick=()=>{
+ const d=get(draftKey,null);
+ if(!valid(d)){offer();alert('Bản nháp không còn khả dụng.');return}
+ if(Date.now()>=d.start+seconds(d.level,d.format,d.mode)*1000&&!confirm('Đã hết giờ. Nộp bản nháp để xem kết quả?'))return;
+ levelSelect.value=String(d.level);fmt.value=d.format;mode.value=d.mode;
+ begin(d);
+};
+startButton.addEventListener('click',()=>begin(null));
+function begin(previous){
+ if(session&&!session.finished){area.scrollIntoView();return}
+ const old=get(draftKey,null);
+ if(!previous&&old&&!confirm('Bắt đầu bài mới sẽ thay thế bản nháp trên thiết bị này. Tiếp tục?'))return;
+ level=Number(levelSelect.value);const format=fmt.value,choice=mode.value,configuration=data.mock[String(level)][format];let questions=[];const source=bank.filter(q=>q.level===level);const listening=source.filter(q=>q.kind==='listening'),reading=source.filter(q=>q.kind==='reading');const bad=new Set(get('WRONG_IDS',[]));if(choice==='mock')questions=[...listening.slice(0,configuration.listening),...reading.slice(0,configuration.reading)];else if(choice==='listening')questions=listening.slice(0,20);else if(choice==='reading')questions=reading.slice(0,20);else questions=source.filter(q=>bad.has(q.id)).slice(0,20);if(previous){
+ const index=new Map(source.map(q=>[q.id,q]));
+ questions=previous.ids.map(id=>index.get(id));
+}
+if(!questions.length){alert('Chưa có câu sai để ôn. Hãy làm một lượt Nghe hoặc Đọc trước.');return}
+window.speechSynthesis?.cancel();
+const qlist=questions.map((q,i)=>({...q,id:q.id,kind:q.kind,question:q.prompt,stem:q.kind==='reading'?q.passage+'\n'+q.prompt:q.prompt,audio:q.passage,points:5}));const writing=(choice==='mock'?examWritings(level,format):[]);const duration=seconds(level,format,choice);session={qlist,writing,mode:choice,level,format,start:previous?.start??Date.now(),duration,finished:false,code:''};
+draft=previous||{token:session.start.toString(36)+'-'+Math.random().toString(36).slice(2),revision:0,
+ start:session.start,level,format,mode:choice,ids:questions.map(q=>q.id),
+ answers:questions.map(()=>null),texts:writing.map(()=>''),last:0};
+session.code=draft.token;transferLabel();
+resume.hidden=true;resume.style.display='none';
+if(!previous)set(draftKey,draft);
+for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=true;const room=$('#v10-room');room.innerHTML=`<div class="v10-room-timer"><b>TOPIK ${level===1?'I':'II'} · ${H(format)} · ${H(choice)}</b><span id="v10-clock"></span></div><section class="v10-card"><h2>Phần Nghe – Đọc</h2><p class="v10-muted">${qlist.length} câu tự biên soạn mô phỏng. Câu Nghe dùng giọng đọc tiếng Hàn của trình duyệt. Đề cuối khóa có bài viết không tự chấm.</p><div id="v10-exam-list">${qlist.map((q,i)=>questionMarkup(q,i,`exam-${session.code}-`,q.kind==='listening')).join('')}</div>${writing.length?`<h2>Phần Viết (${writing.length} câu)</h2><p class="v10-warning">Bài Viết cần giáo viên chấm. Điểm trắc nghiệm hiển thị tách biệt, không tự quy đổi thành điểm TOPIK chính thức.</p>${writing.map(w=>`<section class="v10-writing-task"><h3>${w.no}. ${H(w.title)}</h3><p lang="ko" style="white-space:pre-wrap">${H(w.prompt)}</p><textarea class="v10-draft" data-write="${w.no}" aria-label="Câu viết ${w.no}" placeholder="Nhập bài bằng tiếng Hàn..." spellcheck="false"></textarea></section>`).join('')}`:''}<div class="v10-toolbar"><button id="v10-submit-exam" type="button">Nộp bài và xem điểm</button><strong class="v10-score" aria-live="polite"></strong></div></section>`;
+fields=$$('.v10-question',room);
+writingFields=$$('[data-write]',room);
+restoreInputs();
+persist();
+if(session.finished)return;
+const clock=$('#v10-clock');const clockUpdate=()=>{if(!session||session.finished)return;const left=Math.max(0,duration-Math.floor((Date.now()-session.start)/1000));window.MRLeeMotion?.clock(clock,left);clock.textContent=`⏱ ${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left===0)finish()};if(ticker)clearInterval(ticker);ticker=setInterval(clockUpdate,1000);clockUpdate();
+const target=previous&&draft?[...fields,...writingFields][draft.last]:null;
+(target||room).scrollIntoView({block:target?'center':'start'});
+}
+function finish(){if(transferring||!session||session.finished)return;clearTimeout(saveTimer);saveTimer=null;
+if(!ownsDraft())return conflict();
+session.finished=true;clearInterval(ticker);stopListening();for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=false;const container=$('#v10-room .v10-card');if(!container)return;const list=session.qlist;grade(container,list,'exam',session.mode==='mock'?'thi-topik':'luyen-de-topik',`v10-exam-${session.level}-${session.format}-${session.code}`);const writing=$$('[data-write]',container);writing.forEach(box=>{box.readOnly=true});const filled=writing.filter(x=>x.value.trim()).length;if(writing.length){const p=document.createElement('p');p.className='v10-warning';p.textContent=`Đã nhập ${filled}/${writing.length} câu Viết. Chưa chấm điểm bài viết; cần giáo viên đánh giá, kết quả trắc nghiệm chỉ là điểm tạm.`;container.appendChild(p);const key=`WRITING-EXAM-${session.code}`;set(key,writing.map(x=>({no:x.dataset.write,text:x.value})));}const newButton=$('#v10-submit-exam');if(newButton)newButton.disabled=true;const clock=$('#v10-clock');if(clock){window.MRLeeMotion?.clock(clock,0);clock.textContent+=' · Đã nộp'}
+if(ownsDraft())practiceDB.removeItem(KEYS+draftKey);
+draft=null;offer();}
 $('#v10-room').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn||!session)return;if(btn.dataset.play!==undefined){const i=Number(btn.dataset.play);const q=session.qlist[i];if(q&&q.kind==='listening')speak(q.audio,q.id,'mock',session.code)}else if(btn.id==='v10-submit-exam')finish()});}
 const startExam=$('#v10-start-exam');
 if(startExam)startExam.disabled=true;

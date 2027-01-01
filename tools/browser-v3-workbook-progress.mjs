@@ -28,6 +28,10 @@ const root=process.cwd(), localKey=(b='1',profile='hocvien-001')=>['MRLEE','WB10
 const server=http.createServer(async(req,res)=>{
  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
  try{
+  if(pathname==='/assets/studio/learner-store.js'){
+   res.writeHead(200,{'content-type':'text/javascript'});
+   res.end('export function currentStore(){return localStorage}');return;
+  }
   if(pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(markup);return}
   if(pathname==='/assets/workbook-v2/bank-cap-1.json'){
    res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});

@@ -1,7 +1,9 @@
 /* MR LEE Workbook 10K — supplemental, strictly current-lesson practice.
  * No Spark award or forged grade events: existing verified 15 units are untouched.
  */
-(()=>{'use strict';
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+
  const $=id=>document.getElementById(id);
  const root=$('work10kPanel'),cap=$('workLevel'),lesson=$('workLesson'),profile=$('workProfile');
  if(!root||!cap||!lesson||!profile)return;
@@ -9,8 +11,56 @@
  let session=null,serial=0;
  const bankKey=()=>cap.value+'-'+lesson.value;
  const historyKey=()=>['MRLEE','WB10K','V1',profile.value.trim().replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,48)||'hocvien-001',cap.value,lesson.value].join('.');
- function getSeen(key=historyKey()){try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{return new Set()}}
- function putSeen(seen,key=historyKey()){try{localStorage.setItem(key,JSON.stringify([...seen]))}catch{}}
+ function getSeen(key=historyKey()){try{return new Set(JSON.parse(practiceDB.getItem(key)||'[]'))}catch{return new Set()}}
+ function putSeen(seen,key=historyKey()){try{practiceDB.setItem(key,JSON.stringify([...seen]))}catch{}}
+ let activeKey='',unsubscribe,link,timer,connecting=0;
+ function generation(k){return Number(practiceDB.getItem(k+'.round'))||0}
+ function queue(k){
+   if(k!==activeKey||!link)return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>send(k),1500);
+ }
+ async function send(k){
+   if(k!==activeKey||!link)return;
+   const {channel,items}=link;
+   const round=generation(k),seen=getSeen(k);
+   const marks=items.flatMap((q,i)=>seen.has(q.id)?[i]:[]);
+   try{
+     await channel.transaction(old=>{
+       if(!old||old.round<round)return {round,marks};
+       if(old.round>round||marks.every(i=>old.marks.includes(i)))return;
+       return {round,marks:[...new Set([...old.marks,...marks])]};
+     });
+   }catch{/* The scoped local record is retried when the lesson reopens. */}
+ }
+ async function connect(k,items){
+   if(!practiceDB.cloud)return;
+   const run=++connecting;
+   unsubscribe?.();link=null;activeKey=k;
+   try{
+     const channel=await practiceDB.cloud('workbookSeen',k.slice('MRLEE.WB10K.V1.'.length));
+     if(run!==connecting||historyKey()!==k)return;
+     link={channel,items};
+     unsubscribe=channel.watch(old=>{
+       if(run!==connecting||historyKey()!==k)return;
+       const round=generation(k);
+       if(!old||old.round<round){if(round||getSeen(k).size)queue(k);return}
+       const next=old.round>round?new Set():getSeen(k);
+       for(const i of old.marks)if(items[i])next.add(items[i].id);
+       putSeen(next,k);
+       practiceDB.setItem(k+'.round',old.round);
+       if(next.size>old.marks.length)queue(k);
+       if(!session)void refreshStatusOnly();
+     },()=>{});
+   }catch{/* Local practice remains available. */}
+ }
+ window.addEventListener('online',async()=>{
+   const k=historyKey();
+   try{
+     const pack=await loadCap(cap.value);
+     if(k===historyKey())void connect(k,pack.lessons[lesson.value]||[]);
+   }catch{}
+ });
  function shuffle(list){const items=list.slice();for(let i=items.length-1;i>0;i--){let j;
    if(globalThis.crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);j=a[0]%(i+1)}
    else j=Math.floor(Math.random()*(i+1));
@@ -31,6 +81,7 @@
    const pack=await loadCap(cap.value);
    if(id!==serial)return;
    const items=pack.lessons[lesson.value]||[],seen=getSeen();
+   void connect(historyKey(),items);
    const left=items.filter(x=>!seen.has(x.id)).length;
    message('Cấp '+cap.value+' · Bài '+lesson.value+' · '+items.length+' câu được duyệt theo dữ liệu bài học · '
     +left+' câu chưa luyện trong vòng hiện tại. Mỗi lượt ưu tiên câu và từ chưa gặp.');
@@ -58,7 +109,8 @@
  // Bind progress to the session's original profile and lesson, even if an input
  // is edited while the current card remains on screen.
  function markSeen(q,key){
-   const seen=getSeen(key);seen.add(q.id);putSeen(seen,key);
+   if(session.round!==generation(key))return;
+   const seen=getSeen(key);seen.add(q.id);putSeen(seen,key);queue(key);
  }
  function make(tag,className,textContent){
    const el=document.createElement(tag);if(className)el.className=className;
@@ -127,7 +179,7 @@
     const unseen=(pack.lessons[lesson.value]||[]).filter(q=>!getSeen().has(q.id));
     if(!unseen.length){message('Đã luyện hết bộ câu hỏi của bài này. Có thể mở vòng mới khi muốn ôn lại.');return}
     const list=choose(unseen,Math.min(requested,unseen.length));
-    window.MRLeeMotion?.resetStreak();session={questions:list,index:0,correct:0,total:0,answered:false,historyKey:historyKey()};
+    window.MRLeeMotion?.resetStreak();session={questions:list,index:0,correct:0,total:0,answered:false,historyKey:historyKey(),round:generation(historyKey())};
     area.hidden=false;area.scrollIntoView({behavior:'smooth',block:'start'});
     message('Đang luyện '+list.length+' câu mới; đáp án lấy từ nội dung bài học hiện tại.');
     next();
@@ -139,7 +191,11 @@
  });
  $('wb10kReset').addEventListener('click',()=>{
    if(!confirm('Mở vòng luyện mới cho Bài '+lesson.value+'? Lịch sử kết quả của 15 bộ Workbook sẽ không bị xóa.'))return;
-   try{localStorage.removeItem(historyKey())}catch{}
+   try{
+     const k=historyKey();
+     practiceDB.setItem(k+'.round',generation(k)+1);
+     practiceDB.removeItem(k);
+   }catch{}
    void refresh();
  });
  for(const el of [cap,lesson])el.addEventListener('change',()=>{void refresh()});

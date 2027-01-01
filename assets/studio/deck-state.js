@@ -25,7 +25,7 @@ export async function deckOwner(box) {
     }
     authSdk.onAuthStateChanged(auth,check);
     window.addEventListener('pageshow',check);
-    return {uid:user.uid,valid};
+    return {uid:user.uid,valid,app};
   } catch {
     return null;
   }
@@ -56,6 +56,17 @@ export function deckState(owner, id, cards) {
       state.saved=true;
     } catch { state.saved=false; }
   }
+  state.include = indexes => {
+    if(!owner?.valid())return false;
+    const before=known.size;
+    for(const index of indexes)if(valid(index))known.add(index);
+    if(before===known.size)return false;
+    try{
+      merge();
+      localStorage.setItem(key,JSON.stringify([...known]));
+    }catch{state.saved=false}
+    return true;
+  };
   state.mark = index => {
     if(!valid(index)) return;
     known.add(index);
@@ -64,6 +75,7 @@ export function deckState(owner, id, cards) {
       merge();
       localStorage.setItem(key,JSON.stringify([...known]));
     } catch {state.saved=false;}
+    state.onMark?.();
   };
   state.remember = (index,flipped,review=null) => {
     if(!owner?.valid() || !valid(index)) return;

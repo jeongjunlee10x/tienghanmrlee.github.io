@@ -72,19 +72,36 @@ function reset(){
  for(const id of ['join','workspace','retry','login'])$(id).hidden=true;
  for(const id of ['signup','rename','request'])$(id).reset();
 }
+// A background read must not lock the send, comment or navigation controls.
+let background=null,pollTimer=null;
+function cancelRead(){
+ background?.abort();
+ background=null;
+}
+function scheduleRead(){
+ clearTimeout(pollTimer);
+ if(!user||!data||document.hidden||!navigator.onLine||page.before||page.until)return;
+ pollTimer=setTimeout(refresh,room?3000:15000);
+}
 async function run(op='read',extra={},success='',quiet=false){
  if(!user)return false;
  if(busy){if(!quiet)note('Đang đồng bộ, vui lòng thử lại sau giây lát.');return false}
- const version=seq;
- busy=true;
+ if(quiet&&background)return false;
+ if(!quiet)cancelRead();
+ clearTimeout(pollTimer);
+ const version=seq,controller=new AbortController();
+ if(quiet)background=controller;
+ else busy=true;
+ const currentRequest=()=>version===seq&&(!quiet||background===controller);
+ const deadline=setTimeout(()=>controller.abort(),15000);
  try{
   const token=await user.getIdToken();
-  if(version!==seq)return false;
+  if(!currentRequest())return false;
   const payload={op,...page,...extra,tab:tab.slice(1),active:document.hidden?'no':'yes'};
   if(room)payload.room=room;
-  const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),cache:'no-store'});
+  const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'});
   const result=await r.json();
-  if(version!==seq)return false;
+  if(!currentRequest())return false;
   if(!r.ok||result.error){
    if([401,403].includes(r.status)){reset();$('login').hidden=false}
    note(errors[result.error]||'Không thể thực hiện. Kiểm tra phiên đăng nhập, mã và nội dung.');
@@ -101,9 +118,16 @@ async function run(op='read',extra={},success='',quiet=false){
   if(!quiet)note(success);
   return true;
  }catch{
-  if(version===seq){note('Không thể kết nối. Nội dung chưa gửi vẫn ở ô soạn.');$('retry').hidden=false}
+  if(currentRequest()){note('Không thể kết nối. Nội dung chưa gửi vẫn ở ô soạn.');$('retry').hidden=false}
   return false;
- }finally{if(version===seq)busy=false}
+ }finally{
+  clearTimeout(deadline);
+  if(currentRequest()){
+    if(quiet)background=null;
+    else busy=false;
+    scheduleRead();
+  }
+ }
 }
 function switchTo(id='',next={}){
  if(busy||(txt.value||comment.value)&&!confirm('Bỏ nội dung đang soạn để chuyển trang?'))return;
@@ -269,14 +293,16 @@ $('composer').onsubmit=async e=>{
 };
 let pair=null,pc=null,stream=null,locked=false,tick=null,displayed="",generation=0,connecting=null;
 onAuthStateChanged(auth,u=>{
- seq++;busy=false;reset();user=u?.emailVerified?u:null;
+ cancelRead();clearTimeout(pollTimer);seq++;busy=false;reset();user=u?.emailVerified?u:null;
  if(user)run();else{$('login').hidden=false;note('Đăng nhập bằng tài khoản MR LEE đã xác minh email.')}
 });
 function refresh(){if(!document.hidden&&user&&data&&!page.before&&!page.until)run('read',{},'',true)}
-document.addEventListener('visibilitychange',refresh);
+function suspendReads(){clearTimeout(pollTimer);cancelRead()}
+document.addEventListener('visibilitychange',()=>document.hidden?suspendReads():refresh());
+window.addEventListener('offline',suspendReads);
 window.addEventListener('online',refresh);
-setInterval(refresh,15000);
-setInterval(()=>{if(room)refresh()},4000);
+window.addEventListener('pagehide',suspendReads);
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 function clearPair(){
  generation++;clearTimeout(connecting);clearTimeout(tick);tick=null;
  if(pc){pc.onconnectionstatechange=null;pc.close();pc=null}

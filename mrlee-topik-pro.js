@@ -1,18 +1,20 @@
 /* MR LEE TOPIK PRO: independent adaptive practice, no official score claim. */
-(()=>{'use strict';
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+
 const $=s=>document.getElementById(s), els={profile:$('proProfile'),level:$('proLevel'),kind:$('proKind'),plan:$('proPlan'),size:$('proSize'),game:$('proGame')};
 const enc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let bank=[],session=null,now=Date.now();
 let config={profile:'hocvien-001',level:'1',kind:'all',days:'60',size:'20'};
 function storageKey(){return 'MRLEE.TOPIK.PRO.V3.'+config.profile}
 function defaultProgress(){return{answers:{},sessions:[],start:Date.now()}}
-function readState(){try{let p=JSON.parse(localStorage.getItem(storageKey())||'null');if(p&&p.answers&&p.sessions)return p}catch{}return defaultProgress()}
+function readState(){try{let p=JSON.parse(practiceDB.getItem(storageKey())||'null');if(p&&p.answers&&p.sessions)return p}catch{}return defaultProgress()}
 let state=readState();
-function save(){try{localStorage.setItem(storageKey(),JSON.stringify(state))}catch(e){console.warn('Tiến độ không được lưu:',e)}}
+function save(){try{practiceDB.setItem(storageKey(),JSON.stringify(state))}catch(e){console.warn('Tiến độ không được lưu:',e)}}
 function syncConfig(){
  const name=(els.profile.value.trim()||'hocvien-001').replace(/[^\w-]/g,'_').slice(0,48);
  config={profile:name,level:els.level.value,kind:els.kind.value,days:els.plan.value,size:els.size.value};
- try{localStorage.setItem('MRLEE.PRO.PROFILE',name)}catch{}
+ try{practiceDB.setItem('MRLEE.PRO.PROFILE',name)}catch{}
  state=readState();session=null;stats();
  const elapsed=Math.max(0,Math.floor((Date.now()-state.start)/86400000));
  els.game.innerHTML=`<h2>Sẵn sàng luyện</h2><p>Lộ trình ${config.days} ngày · ngày ${Math.min(elapsed+1,Number(config.days))}/${config.days} · bài phù hợp trình độ và các câu cần ôn.</p>`;
@@ -78,7 +80,7 @@ function finish(){let s=session;let pct=Math.round(s.correct/Math.max(1,s.items.
  $('proAgain').onclick=()=>start(false);$('proRetry').onclick=()=>start(true);session=null;}
 function exportProgress(){let blob=new Blob([JSON.stringify({profile:config.profile,exported:new Date().toISOString(),data:state},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='MRLEE_TOPIK_PRO_'+config.profile+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $('proStart').onclick=()=>start(false);$('proReview').onclick=()=>start(true);$('proExport').onclick=exportProgress;
-try{els.profile.value=localStorage.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{}
+try{els.profile.value=practiceDB.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{}
 [els.profile,els.level,els.kind,els.plan,els.size].forEach(e=>e.addEventListener('change',syncConfig));
 els.profile.addEventListener('blur',syncConfig);
 fetch('mrlee-pro-topik.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{if(!Array.isArray(data)||data.length<200)throw Error('Ngân hàng không hợp lệ');bank=data;syncConfig()}).catch(e=>{els.game.innerHTML='<h2>Không tải được ngân hàng</h2><p>'+enc(e.message)+'</p><p>Kiểm tra mrlee-pro-topik.json và mở bằng localhost, không dùng file://.</p>'});
