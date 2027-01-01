@@ -6914,7 +6914,7 @@ async function renderVocab(d){
  $('lessonVocabHeading').textContent='Bài '+d.bai+' · '+d.title;
  if(!n){hint.textContent='Chưa có từ vựng.';return}
  const id=d.cap+'.'+d.bai;
- const {deckOwner,deckState}=await import('./assets/studio/deck-state.js');
+ const {deckOwner,deckState}=await import('./assets/studio/deck-state.js?v=sync1');
  const owner=await deckOwner(box);
  const state=deckState(owner,id,cards);
  const {known,cursor:resume}=state;
@@ -7048,6 +7048,24 @@ async function renderVocab(d){
  };
  if(state.review && count(section(i))===section(i).items.length)reviewBatch(section(i),state.review);
  else draw();
+ if(owner){
+   const label=document.createElement('small');
+   label.dataset.deckSync='';
+   hint.after(label);
+   function syncStatus(value){
+     label.textContent=value==='local'?(state.saved?'Đã lưu trên máy · Chờ đồng bộ':'Chưa thể lưu tiến độ'):
+       value==='synced'?'Đã đồng bộ từ đã thuộc':'Đang đồng bộ từ đã thuộc…';
+   }
+   function refreshMarks(){
+     if(review||!box.querySelector('.leeFace'))return;
+     const focused=document.activeElement?.dataset?.act;
+     draw();
+     if(['next','prev','flip','listen'].includes(focused))
+       box.querySelector('[data-act="'+focused+'"]')?.focus({preventScroll:true});
+   }
+   import('./assets/studio/deck-sync.js').then(m=>m.connectDeck(owner,id,state,refreshMarks,syncStatus))
+     .catch(()=>syncStatus('local'));
+ }
 }
 let recorder=null,parts=[],activeAudio=null;
 async function toggleRecord(btn,play){

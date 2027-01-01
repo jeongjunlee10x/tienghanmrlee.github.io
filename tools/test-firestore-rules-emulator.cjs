@@ -22,6 +22,28 @@ require('firebase/compat/firestore');
   const signed=env.authenticatedContext(uid,{email_verified:true}).firestore();
   const guest=env.unauthenticatedContext().firestore();
   const unverified=env.authenticatedContext('other_reader_987',{email_verified:false}).firestore();
+  const deckPath='users/'+uid+'/deckProgress/1.15';
+  const deck=signed.doc(deckPath);
+  const otherDeckUser=env.authenticatedContext('second_learner',{email_verified:true}).firestore();
+  const unchecked=env.authenticatedContext(uid,{email_verified:false}).firestore();
+  const learn=(ref,...ids)=>ref.set({known:firebase.firestore.FieldValue.arrayUnion(...ids)},{merge:true});
+  await assertSucceeds(deck.get());
+  for(const client of [guest,otherDeckUser,unchecked]){
+    await assertFails(client.doc(deckPath).get());
+    await assertFails(learn(client.doc(deckPath),2));
+  }
+  await assertFails(learn(signed.doc(deckPath+'0'),1));
+  await assertSucceeds(learn(deck,1,2));
+  await Promise.all([assertSucceeds(learn(deck,2,3)),assertSucceeds(learn(deck,1,4))]);
+  require('node:assert/strict').deepEqual((await deck.get()).data().known.sort(),[1,2,3,4]);
+  for(const known of [[1],[1,2,3,4,4],[1,2,3,4,256],[1,2,3,4,-1],[1,2,3,4,'5']])
+    await assertFails(deck.set({known}));
+  await assertFails(deck.update({points:100}));
+  await assertFails(deck.delete());
+  await assertFails(otherDeckUser.doc(deckPath).get());
+  await assertFails(signed.collection('users/'+uid+'/deckProgress').get());
+  console.log('PASS deckProgress owner, concurrent union, validation, no delete or rewards');
+
   await assertFails(guest.doc(path).set(data));
   await assertFails(unverified.doc(path).set({...data,uid:'other_reader_987'}));
   await assertSucceeds(signed.doc(path).set(data));
