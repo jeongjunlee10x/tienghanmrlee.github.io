@@ -10,3 +10,10 @@
 - node tools/check-exam-resume.mjs kiểm tra cả 16 đợt qua hàm xử lý máy chủ và 16 đợt luyện tập, thứ tự câu và lựa chọn, chấm kết quả, từ chối sai tài khoản và quá hạn. Chỉ giả lập dịch vụ xác thực trong bộ nhớ tiến trình kiểm thử.
 - Chromium 360 px, dịch vụ mô phỏng cục bộ. Đã chọn đáp án, tải lại, tiếp tục, thử nộp ngoại tuyến, kết nối lại, nhấn nộp hai lần, xem kết quả, kiểm tra xóa bản nháp, đổi tài khoản và bài hết hạn. Giả lập nộp lỗi khi hết giờ, không còn gửi mỗi giây.
 - Bảo vệ gửi trùng trong cùng màn hình. Chưa chứng minh chống gửi trùng ở nhiều thiết bị. API này không phát thưởng ví.
+
+## Đợt web 04
+
+- node tools/check-deck-state.mjs kiểm tra hai tài khoản, khóa riêng theo bài, ghi từ phiên cũ, dữ liệu cũ, tab mới và bộ nhớ bị chặn.
+- Chromium tách biệt với Firebase mô phỏng. Kiểm tra 90/90 trang từ vựng, mỗi trang lật thẻ đầu, kiểm tra CSS 1 giây, đánh dấu đã thuộc và tải lại để đối chiếu từ kế tiếp. Luân phiên 12 độ rộng. Không phải kiểm tra từng từ ở mọi độ rộng.
+- Bài 1 cấp 1 ở 360 px. Tải lại mặt sau, chuyển A sang B rồi về A, đối chiếu khóa cũ, học xong mốc đầu, trả lời câu ôn và tải lại câu kế tiếp.
+- 18/18 bộ kiểm tra tĩnh và kiểm tra Pages đạt. Chưa xác minh bằng danh tính thật hoặc học viên thật.
