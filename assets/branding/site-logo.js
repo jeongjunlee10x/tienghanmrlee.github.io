@@ -76,7 +76,8 @@
   document.getElementById('mrleeContactDock')?.remove();
  }
  function favicon(){
-  let found=false;for(const link of document.querySelectorAll('link[rel~="icon"]')){if(!isOfficialAsset(link.getAttribute('href')||link.href))link.href=OFFICIAL;link.type='image/png';found=true;}
+  let found=false;for(const link of document.querySelectorAll('link[rel~="icon"]')){if(link.href===new URL('logo-mrlee-288.png',OFFICIAL).href){found=true;continue}
+   if(!isOfficialAsset(link.getAttribute('href')||link.href))link.href=OFFICIAL;link.type='image/png';found=true;}
   if(!found){const link=document.createElement('link');link.rel='icon';link.type='image/png';link.href=OFFICIAL;document.head.appendChild(link);}
  }
  function start(){applyElement(document.body);favicon();loadImageQuality();if(!isGameOrAdminPage())loadContactDock();
