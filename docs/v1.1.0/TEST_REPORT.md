@@ -24,3 +24,11 @@
 - Đạt 25 kiểm tra Workbook, 10.000 câu thuộc 90 bài, nộp TOPIK I/II PBT và IBT, kiểm tra tĩnh 18/18 và kiểm tra gói Pages.
 - Chạy node tools/check-learner-store.mjs để kiểm tra đổi UID, từ chối ghi từ phiên cũ, lưu tạm khi bị chặn và bảo toàn khóa cũ.
 - Lịch sử chung cũ chưa rõ chủ sở hữu được giữ nguyên, không tự gán. Phân tách trong giao diện không mã hóa dữ liệu máy. Cần kiểm thử thêm trên thiết bị thật với tài khoản thử riêng và kiểm tra đồng bộ liên thiết bị.
+
+### Đợt 06 · Phục hồi phòng luyện TOPIK
+
+- Nền cdf8586, nhánh dự phòng backup/v110-cdf8586. Theo dõi Preview, Actions và production ở PR feature/v110-topik-restore.
+- Chạy tools/browser-topik-submit.mjs trên Chromium. Đã kiểm tra TOPIK I và II, PBT và IBT, ghi nháp, tải lại, giữ giờ bắt đầu, giữ chữ Hàn, nộp một lần, ôn câu sai, hết giờ và phiên cũ bị thay thế.
+- Bản dựng Pages với Firebase mô phỏng ở 360 và 1366 px. Kiểm tra A → B → A và tiếp tục ở tab thứ hai. Không sử dụng tài khoản học viên.
+- Mỗi tài khoản có một bản nháp phòng luyện trên trình duyệt này. Bắt đầu bài mới cần xác nhận thay thế. Mất điện đột ngột có thể mất phần chữ vừa gõ trong khoảng chờ lưu 180 ms. Chưa đồng bộ bản nháp liên thiết bị. Không dùng đồng hồ hoặc điểm luyện cục bộ để cấp thưởng.
+- Tiếp tục đo trên thiết bị thật, thử kết nối gián đoạn và xác minh đăng nhập bằng tài khoản thử riêng trước nghiệm thu 1.1.0.
