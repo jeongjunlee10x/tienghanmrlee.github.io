@@ -159,6 +159,7 @@ function valid(d){
     d.ids.length>100||new Set(d.ids).size!==d.ids.length||
     !Array.isArray(d.answers)||d.answers.length!==d.ids.length||
     !Array.isArray(d.texts)||d.texts.length!==(d.mode==='mock'?examWritings(d.level,d.format).length:0)||
+    !Number.isInteger(d.last)||d.last<0||d.last>=d.ids.length+d.texts.length||
     !d.texts.every(t=>typeof t==='string'))return false;
  const source=new Map(bank.filter(q=>q.level===d.level).map(q=>[q.id,q]));
  return d.ids.every((id,i)=>{
@@ -214,6 +215,7 @@ function restoreInputs(){
 function flush(){if(saveTimer&&draft&&!session.finished&&ownsDraft())persist()}
 window.addEventListener('pagehide',flush);
 function reconcile(){
+ if(transferring)return;
  if(!draft){offer();return}
  if(session.finished)return;
  if(!ownsDraft())return conflict();
@@ -227,7 +229,86 @@ resume.type='button';
 resume.className='v10-btn v10-blue';
 resume.id='v10-resume';
 startButton.after(resume);
+// A single private transfer slot. Explicit transfer never starts a fresh timer.
+let transferring=false;
+const transfer=document.createElement('button');
+transfer.type='button';
+transfer.className='v10-btn v10-blue';
+transfer.id='v10-transfer';
+if(practiceDB.cloud)resume.after(transfer);
+function transferLabel(){
+ const active=draft&&!session?.finished;
+ transfer.textContent=active?'Chuyển bài sang máy khác':'Nhận bài từ máy khác';
+ transfer.disabled=transferring||!!(!active&&get(draftKey,null));
+ if(!active&&transfer.disabled)transfer.textContent='Tiếp tục hoặc nộp bài trên máy này trước khi nhận';
+}
+transfer.onclick=async()=>{
+ if(transferring||!navigator.onLine){alert('Cần kết nối mạng để chuyển bài.');return}
+ if(practiceDB.temporary){alert('Cần bật lưu trữ trên máy để chuyển bài an toàn.');return}
+ const active=draft&&!session?.finished;
+ if(!active&&get(draftKey,null)){alert('Máy này đang có bài chưa nộp.');return}
+ if(active&&!confirm('Lưu bài vào tài khoản và dừng trên máy này? Đồng hồ vẫn chạy. Trên máy khác, mở phòng luyện và chọn Nhận bài.'))return;
+ if(active){flush();if(!ownsDraft())return conflict()}
+ const payload=active?JSON.stringify(draft):null;
+ stopListening();
+ transferring=true;
+ transferLabel();
+ startButton.disabled=resume.disabled=true;
+ area.inert=true;
+ alert('Đang kết nối tài khoản…');
+ try{
+  const channel=await practiceDB.cloud('practiceTransfer','topik');
+  if(active){
+   if(new TextEncoder().encode(payload).length>96000)throw Error('size');
+   await channel.transaction(old=>{
+     if(!ownsDraft()||session.finished)throw Error('stale');
+     if(old?.body&&old.body!==payload)throw Error('occupied');
+     return old?.body?undefined:{body:payload};
+   });
+   if(!ownsDraft())throw Error('stale');
+   session.finished=true;clearInterval(ticker);stopListening();
+   practiceDB.removeItem(KEYS+draftKey);
+   draft=null;area.replaceChildren();
+   for(const control of [levelSelect,fmt,mode])control.disabled=false;
+   alert('Đã chuyển. Mở phòng luyện trên máy nhận với cùng tài khoản và chọn Nhận bài từ máy khác.');
+  }else{
+   const old=await channel.transaction(()=>undefined);
+   const backup=get('TRANSFER-BACKUP',null);
+   let restored;
+   if(old?.received&&backup?.receipt===old.received){
+     restored=backup.draft;
+   }else{
+     if(!old?.body)throw Error('empty');
+     restored=JSON.parse(old.body);
+     if(!valid(restored))throw Error('invalid');
+     if(get(draftKey,null))throw Error('stale');
+     const receipt=crypto.randomUUID();
+     set('TRANSFER-BACKUP',{draft:restored,receipt});
+     if(practiceDB.temporary||get('TRANSFER-BACKUP',null)?.receipt!==receipt)throw Error('storage');
+     await channel.transaction(current=>{
+       if(current?.body!==old.body||get(draftKey,null)||get('TRANSFER-BACKUP',null)?.receipt!==receipt)throw Error('stale');
+       return {received:receipt};
+     });
+   }
+   if(!valid(restored)||get(draftKey,null))throw Error('stale');
+   set(draftKey,restored);
+   if(!practiceDB.temporary)practiceDB.removeItem(KEYS+'TRANSFER-BACKUP');
+   alert('Đã nhận bản nháp. Chọn nút tiếp tục hoặc nộp bài nếu đã hết giờ.');
+  }
+ }catch(e){
+  const messages={empty:'Không có bài đang chờ nhận.',occupied:'Đã có bài đang chờ nhận. Hãy nhận bài đó trước khi chuyển bài mới.',invalid:'Bản nháp không phù hợp với bộ đề trên máy này.',size:'Bài viết quá lớn để chuyển. Bài vẫn còn trên máy.',stale:'Phiên đã thay đổi. Tải lại để kiểm tra.'};
+  alert(messages[e.message]||'Chuyển bài chưa thành công. Kiểm tra kết nối và thử lại.');
+ }finally{
+  transferring=false;
+  area.inert=false;
+  startButton.disabled=!!draft&&!session?.finished;
+  resume.disabled=false;
+  if(!draft||session.finished)offer();
+  else {transferLabel();reconcile()}
+ }
+};
 function offer(){
+ transferLabel();
  const d=get(draftKey,null);
  resume.hidden=!valid(d);
  resume.style.display=resume.hidden?'none':'';
@@ -256,7 +337,7 @@ const qlist=questions.map((q,i)=>({...q,id:q.id,kind:q.kind,question:q.prompt,st
 draft=previous||{token:session.start.toString(36)+'-'+Math.random().toString(36).slice(2),revision:0,
  start:session.start,level,format,mode:choice,ids:questions.map(q=>q.id),
  answers:questions.map(()=>null),texts:writing.map(()=>''),last:0};
-session.code=draft.token;
+session.code=draft.token;transferLabel();
 resume.hidden=true;resume.style.display='none';
 if(!previous)set(draftKey,draft);
 for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=true;const room=$('#v10-room');room.innerHTML=`<div class="v10-room-timer"><b>TOPIK ${level===1?'I':'II'} · ${H(format)} · ${H(choice)}</b><span id="v10-clock"></span></div><section class="v10-card"><h2>Phần Nghe – Đọc</h2><p class="v10-muted">${qlist.length} câu tự biên soạn mô phỏng. Câu Nghe dùng giọng đọc tiếng Hàn của trình duyệt. Đề cuối khóa có bài viết không tự chấm.</p><div id="v10-exam-list">${qlist.map((q,i)=>questionMarkup(q,i,`exam-${session.code}-`,q.kind==='listening')).join('')}</div>${writing.length?`<h2>Phần Viết (${writing.length} câu)</h2><p class="v10-warning">Bài Viết cần giáo viên chấm. Điểm trắc nghiệm hiển thị tách biệt, không tự quy đổi thành điểm TOPIK chính thức.</p>${writing.map(w=>`<section class="v10-writing-task"><h3>${w.no}. ${H(w.title)}</h3><p lang="ko" style="white-space:pre-wrap">${H(w.prompt)}</p><textarea class="v10-draft" data-write="${w.no}" aria-label="Câu viết ${w.no}" placeholder="Nhập bài bằng tiếng Hàn..." spellcheck="false"></textarea></section>`).join('')}`:''}<div class="v10-toolbar"><button id="v10-submit-exam" type="button">Nộp bài và xem điểm</button><strong class="v10-score" aria-live="polite"></strong></div></section>`;
@@ -269,7 +350,7 @@ const clock=$('#v10-clock');const clockUpdate=()=>{if(!session||session.finished
 const target=previous&&draft?[...fields,...writingFields][draft.last]:null;
 (target||room).scrollIntoView({block:target?'center':'start'});
 }
-function finish(){if(!session||session.finished)return;clearTimeout(saveTimer);saveTimer=null;
+function finish(){if(transferring||!session||session.finished)return;clearTimeout(saveTimer);saveTimer=null;
 if(!ownsDraft())return conflict();
 session.finished=true;clearInterval(ticker);stopListening();for(const control of [levelSelect,fmt,mode,$('#v10-start-exam')])control.disabled=false;const container=$('#v10-room .v10-card');if(!container)return;const list=session.qlist;grade(container,list,'exam',session.mode==='mock'?'thi-topik':'luyen-de-topik',`v10-exam-${session.level}-${session.format}-${session.code}`);const writing=$$('[data-write]',container);writing.forEach(box=>{box.readOnly=true});const filled=writing.filter(x=>x.value.trim()).length;if(writing.length){const p=document.createElement('p');p.className='v10-warning';p.textContent=`Đã nhập ${filled}/${writing.length} câu Viết. Chưa chấm điểm bài viết; cần giáo viên đánh giá, kết quả trắc nghiệm chỉ là điểm tạm.`;container.appendChild(p);const key=`WRITING-EXAM-${session.code}`;set(key,writing.map(x=>({no:x.dataset.write,text:x.value})));}const newButton=$('#v10-submit-exam');if(newButton)newButton.disabled=true;const clock=$('#v10-clock');if(clock){window.MRLeeMotion?.clock(clock,0);clock.textContent+=' · Đã nộp'}
 if(ownsDraft())practiceDB.removeItem(KEYS+draftKey);

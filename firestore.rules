@@ -53,6 +53,78 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt']);
       allow delete: if false;
 
+      // Client-side practice only. The leaderboard ignores these documents.
+      match /workbookBest/{scope} {
+        function allowedWorkbook() {
+          return owner(uid) && scope.matches('^[a-zA-Z0-9_-]{1,48}[.][1-6][.]([1-9]|1[0-5])$');
+        }
+        function validScores() {
+          let marks=request.resource.data.marks;
+          return request.resource.data.keys().hasOnly(['marks'])
+            && marks is list && marks.size()>0 && marks.size()<=105
+            && marks.toSet().size()==marks.size()
+            && marks.hasOnly([
+              0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+              15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+              30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44,
+              45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+              60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
+              75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+              90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104
+            ]);
+        }
+        allow get: if allowedWorkbook();
+        allow create: if allowedWorkbook() && validScores();
+        allow update: if allowedWorkbook() && validScores()
+          && request.resource.data.marks.hasAll(resource.data.marks);
+      }
+
+      match /workbookSeen/{scope} {
+        function allowedSeen() {
+          return owner(uid) && scope.matches('^[a-zA-Z0-9_-]{1,48}[.][1-6][.]([1-9]|1[0-5])$');
+        }
+        function validSeen() {
+          let incoming=request.resource.data;
+          return incoming.keys().hasOnly(['marks','round'])
+            && incoming.round is int && incoming.round>=0 && incoming.round<=1000000
+            && incoming.marks is list && incoming.marks.size()<=112
+            && incoming.marks.toSet().size()==incoming.marks.size()
+            && incoming.marks.hasOnly([
+              0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+              16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+              32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+              48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
+              64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+              80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+              96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111
+            ]);
+        }
+        allow get: if allowedSeen();
+        allow create: if allowedSeen() && validSeen();
+        allow update: if allowedSeen() && validSeen()
+          && (request.resource.data.round>resource.data.round ||
+             (request.resource.data.round==resource.data.round &&
+              request.resource.data.marks.hasAll(resource.data.marks)));
+      }
+
+      match /practiceTransfer/topik {
+        function envelope() {
+          return request.resource.data.keys().hasOnly(['body'])
+            && request.resource.data.body is string
+            && request.resource.data.body.size()>0 && request.resource.data.body.size()<=96000;
+        }
+        function receipt() {
+          return request.resource.data.keys().hasOnly(['received'])
+            && request.resource.data.received is string
+            && request.resource.data.received.matches('^[a-f0-9-]{36}$');
+        }
+        allow get: if owner(uid);
+        allow create: if owner(uid) && envelope();
+        allow update: if owner(uid) && (('body' in resource.data && receipt())
+          || ('received' in resource.data && envelope()));
+        allow delete: if owner(uid);
+      }
+
       // Private, monotonic flashcard marks only. No scores or grade events.
       match /deckProgress/{deck} {
         function validDeck() {

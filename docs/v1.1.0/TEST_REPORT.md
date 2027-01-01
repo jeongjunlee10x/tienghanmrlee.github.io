@@ -39,3 +39,10 @@
 - Mỗi tài khoản đã xác minh có một tài liệu riêng cho mỗi bài tại users/{uid}/deckProgress/{cap.bai}. Chỉ gộp chỉ số từ đã thuộc. Vị trí, mặt thẻ và hàng ôn giữ riêng trên trình duyệt. Không cấp điểm qua dữ liệu này.
 - Chạy node tools/check-deck-state.mjs, node tools/check-deck-sync.mjs, node tools/check-learner-store.mjs và node tools/test-score-policy.cjs. Chromium tách biệt 360 và 1366 px cùng danh tính mô phỏng A, 390 px danh tính B. Thử mất mạng, nối lại, không đổi thẻ đang xem, không chuyển tiến độ sang B. Đã sửa lỗi nhận cùng một trạng thái liên tục làm hoãn ghi.
 - Khi mất mạng, mở lại bài trên cùng thiết bị để gửi các từ còn thiếu nếu đã thoát trang. Chưa thử tài khoản học viên thật hoặc thiết bị thật. Không đồng bộ nháp TOPIK qua kênh này.
+
+### Đợt 10 · Workbook và chuyển bài TOPIK · 02/01/2027
+
+- Nền af972a8, dự phòng backup/v110-af972a8. Theo dõi kết quả CI, Preview và phát hành ở PR feature/v110-practice-transfer.
+- Workbook gộp điểm tốt nhất của 15 bộ theo UID, tên hồ sơ, cấp và bài. Ngân hàng 10.000 câu gộp câu đã trả lời trong cùng vòng. Đổi vòng trên máy này có hiệu lực với máy khác khi kết nối lại. Không lấy dữ liệu luyện để cấp thưởng. Số lần làm và phiên đang giải giữ tại thiết bị.
+- Trong phòng luyện TOPIK, chọn Chuyển bài sang máy khác. Đăng nhập cùng tài khoản ở máy nhận và chọn Nhận bài từ máy khác, sau đó chọn Tiếp tục. Một bài chờ mỗi tài khoản, đồng hồ tiếp tục chạy. Từ chối thay bài chưa nhận. Nếu kết nối gián đoạn, kiểm tra trên máy gửi và thử lại trên cùng máy nhận. Bài viết chỉ chuyển khi người học yêu cầu.
+- Đã thử Chromium với 3 phiên Firebase mô phỏng A/A/B, giữ đáp án, chữ Hàn và giờ bắt đầu, không nhận lặp, đồng bộ điểm luyện và đặt lại vòng WB10K. Bốn luồng TOPIK PBT/IBT, 25 kiểm tra Workbook, 10.000 câu thuộc 90 bài và gói Pages đạt cục bộ. Cần xác minh tài khoản thử riêng trên máy thật.

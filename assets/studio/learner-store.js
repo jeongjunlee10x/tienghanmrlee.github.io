@@ -31,6 +31,7 @@ export function learnerStore(owner, getStorage=()=>window.localStorage) {
       memory.delete(key);
       apply(key,(db,k)=>db.removeItem(k),()=>{});
     },
+    cloud:owner?((...args)=>import("./practice-cloud.js").then(m=>m.connector(owner)(...args))):null,
     get temporary(){return temporary}
   };
 }
