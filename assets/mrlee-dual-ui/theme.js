@@ -72,10 +72,16 @@ function cardTheme(link){
  if(/hoc-bong|tim-truong/.test(href))return 'schools';
  return which(href+' '+link.textContent);
 }
+// A relative url() in a custom property resolves against the consuming
+// stylesheet. Use the site directory instead, including subpath deployments.
+const themeRoot=document.currentScript?.src
+ ?new URL('../../',document.currentScript.src)
+ :new URL('./',document.baseURI);
+function sceneURL(path){return 'url("'+new URL(path,themeRoot).href+'")'}
 function decorate(){
  html.dataset.mrleeScene=which(path);
- html.style.setProperty('--mrlee-scene','url("'+asset(which(path))+'")');
- html.style.setProperty('--mrlee-scene-photo','url("assets/v306/images/'+(photos[which(path)]||'learning-roadmap.webp')+'")');
+ html.style.setProperty('--mrlee-scene',sceneURL(asset(which(path))));
+ html.style.setProperty('--mrlee-scene-photo',sceneURL('assets/v306/images/'+(photos[which(path)]||'learning-roadmap.webp')));
  doc.querySelectorAll('.destination-grid a.destination,.quick-links a,.shortcuts a.shortcut,.mr-new-grid a,.mrlee-topik-shortcuts a').forEach(a=>{
   if(a.querySelector('.mrlee-card-visual'))return;if(!a.matches('.destination'))a.classList.add('mrlee-custom-future-card');
   const s=doc.createElement('span');s.className='mrlee-card-visual';s.setAttribute('aria-hidden','true');
