@@ -75,6 +75,48 @@ const parent=page.frameLocator('#roomGameFrame')
 await parent.locator('#'+section).waitFor()
 await page.waitForTimeout(850)
 
+if (['colors','tienlen'].includes(game)){
+const tl=game==='tienlen'
+const pick=tl?'#tlHand button':'#arenaHand button'
+const tray=tl?'#tlPlay':'#arenaDraw'
+await parent.locator(tray).waitFor({state:'visible',timeout:15000})
+const checks=[[320,640],[360,760],[375,812],[390,844],[412,915],[430,932],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[640,320],[844,390]]
+for (const [width,height] of checks){
+ await page.setViewportSize({width,height})
+ await page.waitForTimeout(160)
+ const result=await parent.locator('#'+section).evaluate((node,{pick,tl,tray})=>{
+ const cards=[...node.querySelectorAll(pick)]
+ const buttons=[node.querySelector(tray)]
+ if(tl)buttons.push(node.querySelector('#tlPass'))
+ const bad=[]
+ for(const n of [...cards,...buttons]){
+  const r=n.getBoundingClientRect()
+  const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+  if(!n.contains(hit)||r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1||r.height<43)bad.push([n.id||n.dataset.cardId, Math.round(r.x),Math.round(r.y),Math.round(r.height),hit?.className])
+ }
+ const left=buttons[0].getBoundingClientRect(),right=buttons.at(-1).getBoundingClientRect()
+ if(Math.abs((left.left+right.right)/2-innerWidth/2)>9)bad.push('off center')
+ return [cards.length,bad]
+ },{pick,tl,tray})
+ console.log(game,width,JSON.stringify(result))
+ if(result[1].length||result[0]!== (tl?13:7))process.exitCode=1
+}
+if(tl){
+ await page.setViewportSize({width:390,height:844})
+ for (const idx of [0,6,12]){
+ const card=parent.locator(pick).nth(idx)
+ await card.tap()
+ assert.equal(await card.getAttribute('aria-pressed'),'true')
+ await page.setViewportSize({width:844,height:390})
+ await page.waitForTimeout(100)
+ assert.equal(await card.getAttribute('aria-pressed'),'true')
+ await card.tap()
+ assert.equal(await card.getAttribute('aria-pressed'),'false')
+ await page.setViewportSize({width:390,height:844})
+ }
+ console.log('PASS select rotate deselect')
+}
+}
 for(const width of [320,360,375,390,412,430,768,1024,1280,1366,1440,1920]){
  await page.setViewportSize({width,height:width<768?740:850});
  await page.waitForTimeout(90);

@@ -59,3 +59,22 @@ html.arena-reference-v1 #arenaRefHero .arena-ref-gift-sum b{font-size:12px}
 #arenaFriends button:first-child{width:auto;float:right}
 #arenaFriends button:disabled{background:#075d50}
 #arenaFriends p{clear:both}
+
+/* Preserve all three room controls and the turn indicator on narrow phones. */
+@media(max-width:540px){
+ html[data-mr-playing=roomPlay] #roomPlay .game-room-play-head{
+  display:grid!important;grid-template-columns:64px minmax(0,1fr) 105px!important;
+  padding:2px 4px!important;gap:3px!important;
+ }
+ html[data-mr-playing=roomPlay] #roomPlay .game-room-play-head>div{
+  display:flex!important;gap:2px!important;min-width:0!important;
+ }
+ html[data-mr-playing=roomPlay] #roomPlay .game-room-play-head button{
+  min-width:0!important;min-height:44px!important;padding:2px!important;white-space:normal!important;
+  font-size:11px!important;line-height:1.1!important;overflow-wrap:normal!important;
+ }
+ html[data-mr-playing=roomPlay] #roomPlay #roomTryFullscreen{flex:0 0 44px!important;font-size:18px!important}
+ html[data-mr-playing=roomPlay] #roomPlay #roomTryLandscape{flex:1 1 auto!important}
+ html[data-mr-playing=roomPlay] #roomPlay #roomPlayHeading{margin:0!important;text-align:center!important}
+ html[data-mr-playing=roomPlay] #roomPlay #roomPlayStatus{grid-column:1/-1}
+}
