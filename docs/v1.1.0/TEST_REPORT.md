@@ -4,3 +4,9 @@
 - ffprobe đọc thời lượng 124/124. Chromium cục bộ bắt đầu phát 124 câu, thử tốc độ 0,8 và chuyển câu trong bài thi.
 - Kiểm tra bố cục 12 trang × 12 độ rộng và nhấn 5 đích ở 320 và 1366 px. Đã kiểm tra ẩn/hiện thanh khi vào/thoát bài, bộ đếm riêng và kiểm tra cập nhật thủ công.
 - Môi trường tách biệt giả lập xác thực, đề thi và sự kiện bộ đếm. Không sử dụng tài khoản học viên. Chưa kiểm tra tính điểm thật.
+
+## Đợt web 03
+
+- node tools/check-exam-resume.mjs kiểm tra cả 16 đợt qua hàm xử lý máy chủ và 16 đợt luyện tập, thứ tự câu và lựa chọn, chấm kết quả, từ chối sai tài khoản và quá hạn. Chỉ giả lập dịch vụ xác thực trong bộ nhớ tiến trình kiểm thử.
+- Chromium 360 px, dịch vụ mô phỏng cục bộ. Đã chọn đáp án, tải lại, tiếp tục, thử nộp ngoại tuyến, kết nối lại, nhấn nộp hai lần, xem kết quả, kiểm tra xóa bản nháp, đổi tài khoản và bài hết hạn. Giả lập nộp lỗi khi hết giờ, không còn gửi mỗi giây.
+- Bảo vệ gửi trùng trong cùng màn hình. Chưa chứng minh chống gửi trùng ở nhiều thiết bị. API này không phát thưởng ví.

@@ -1,9 +1,9 @@
 // MR.LEE - kiểm tra Online: giao diện dùng API chấm điểm phía máy chủ.
 // Không nhập mrlee-online-bank.js vào trình duyệt.
 import { LEVELS } from './mrlee-online-catalog.js';
-import { startPracticeExam, finishPracticeExam } from './assets/v302/practice-engine.js';
+import { startPracticeExam, finishPracticeExam } from './assets/v302/practice-engine.js?v=110r1';
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
-import { getAuth, reload } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+import { getAuth, reload, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
 
 const $ = id => document.getElementById(id);
@@ -64,14 +64,78 @@ function makeBatches() {
     list.append(card);
   }
 }
+// Only the current tab retains an unfinished attempt. The server checks the
+// signed ticket, owner and original expiry again before returning questions.
+const draftKey = 'mrlee:online:tab:v1';
+let owner = '', practiceState = null, savedDraft = null, lastQuestion = -1;
+const auth = isFirebaseConfigured ? getAuth(getApps()[0] || initializeApp(firebaseConfig)) : null;
+const restoreButton = document.createElement('button');
+restoreButton.type='button';
+restoreButton.className='start-btn';
+restoreButton.hidden=true;
+$('select-view').prepend(restoreButton);
+function clearDraft() {
+  savedDraft=null;
+  restoreButton.hidden=true;
+  try { sessionStorage.removeItem(draftKey); } catch {}
+}
+function saveAttempt() {
+  if (!ticket || completed || !owner || owner!==auth?.currentUser?.uid) return;
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({owner,level:selectedLevel,batch:activeBatch,
+      ticket:localPracticeMode ? null : ticket, practiceState, responses, deadline, lastQuestion}));
+  } catch {
+    notify('Không thể lưu trong tab này. Hãy giữ trang mở đến khi nộp bài.');
+  }
+}
+function findAttempt(user) {
+  if (owner && (user?.uid!==owner || !user?.emailVerified)) {
+    clearDraft();
+    clearInterval(interval);
+    owner=''; ticket=null; activeBatch=-1; completed=true;
+    responses=[]; examItems=[]; practiceState=null;
+    $('questions').replaceChildren();
+    $('answer-review').replaceChildren();
+    show('select-view');
+  }
+  if (!user || !user.emailVerified) { clearDraft(); return; }
+  if (starting || submitting || activeBatch>=0) return;
+  try {
+    const draft=JSON.parse(sessionStorage.getItem(draftKey));
+    if (!draft) return;
+    if (draft.owner!==user.uid || !['sc1','sc2'].includes(draft.level) ||
+        !Number.isInteger(draft.batch) || draft.batch<0 || draft.batch>7 ||
+        !Number.isFinite(draft.deadline) || draft.deadline+30000<Date.now() ||
+        !Array.isArray(draft.responses) || (!draft.practiceState && typeof draft.ticket!=='string')) {
+      clearDraft();
+      return;
+    }
+    owner=user.uid;
+    savedDraft=draft;
+    restoreButton.textContent='Tiếp tục '+TITLE[draft.level]+' · Kiểm tra lần '+(draft.batch+1);
+    restoreButton.hidden=false;
+  } catch { clearDraft(); }
+}
+if (auth) onAuthStateChanged(auth,findAttempt);
+restoreButton.addEventListener('click',()=>{
+  if (savedDraft) void startBatch(savedDraft.batch,savedDraft);
+});
+function lockChoices(lock) {
+  $('questions').querySelectorAll('input').forEach(el=>{el.disabled=lock;});
+}
+function retryNotice(message) {
+  notify(message);
+  $('mrlee-quiz-alert').scrollIntoView({block:'nearest'});
+}
 async function firebaseToken() {
   if (!isFirebaseConfigured) throw new Error('Firebase chưa được cấu hình.');
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  const auth = getAuth(app);
   await auth.authStateReady();
   const user = auth.currentUser;
   if (!user) throw new Error('Bạn cần đăng nhập trước khi làm bài.');
+  if (owner && owner!==user.uid) throw new Error('Tài khoản đã thay đổi.');
+  owner=user.uid;
   await reload(user);
+  if (auth.currentUser?.uid!==user.uid) throw new Error('Tài khoản đã thay đổi.');
   if (!auth.currentUser?.emailVerified) throw new Error('Vui lòng xác minh email trước khi làm bài.');
   return auth.currentUser.getIdToken(true);
 }
@@ -95,6 +159,7 @@ async function quizApi(body) {
       'invalid-answers': 'Dữ liệu câu trả lời không hợp lệ.'
     }[data.error] || `Máy chủ báo lỗi: ${String(data.error || response.status).slice(0, 100)}`;
     const err = new Error(explanation);
+    err.code=data.error;
     if (data.error === 'quiz-api-not-configured') err.code = 'EXAM_API_UNAVAILABLE';
     throw err;
   }
@@ -137,14 +202,14 @@ function renderQuestions() {
     const q = examItems[i];
     const card = document.createElement('article'); card.className = 'question-card';
     const top = document.createElement('div'); top.className = 'question-top';
-    top.innerHTML = `<span>CÂU ${i + 1}/${examItems.length} · BÀI ${q.lessonNumber}</span><span class="kind">${safe(q.type)}</span>`;
+    top.innerHTML = `<span>CÂU ${i + 1}/${examItems.length} · BÀI ${safe(q.lessonNumber)}</span><span class="kind">${safe(q.type)}</span>`;
     const h = document.createElement('h3'); h.textContent = q.text;
     card.append(top, h);
     q.choices.forEach((choice, j) => {
       const label = document.createElement('label'); label.className = 'answer-choice';
       const input = document.createElement('input'); input.type = 'radio'; input.name = `answer-${i}`; input.value = String(j);
       input.checked = responses[i] === j;
-      input.addEventListener('change', () => { responses[i] = j; updateProgress(); });
+      input.addEventListener('change', () => { if (submitting || completed || deadline<=Date.now()) { renderQuestions(); tick(); return; } responses[i] = j; lastQuestion=i; updateProgress(); saveAttempt(); });
       const letter = document.createElement('span'); letter.className = 'choice-letter'; letter.textContent = (LETTERS[j] || String(j + 1)) + '.';
       const text = document.createElement('span'); text.textContent = choice.label;
       label.append(input, letter, text); card.append(label);
@@ -158,21 +223,39 @@ function tick() {
   const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   window.MRLeeMotion?.clock($('timer'),remaining);
   $('timer').textContent = formatTime(remaining);
-  if (remaining <= 0) void finish(true);
+  if (remaining <= 0) { clearInterval(interval); lockChoices(true); void finish(true); }
 }
-async function startBatch(index) {
+async function startBatch(index, draft=null) {
   if (index < 0 || index > 7 || starting || submitting) return;
+  if (!draft && savedDraft && !confirm('Bắt đầu bài mới sẽ thay thế bài chưa nộp trong tab này. Tiếp tục?')) return;
   starting = true;
   notify('');
   document.querySelectorAll('.start-btn').forEach(el => { el.disabled = true; });
   try {
-    const level = selectedLevel;
-    const data = await startExamWithFallback(level, index);
+    const level = draft?.level || selectedLevel;
+    let data;
+    if (draft?.practiceState) {
+      await firebaseToken();
+      data=await startPracticeExam(level,index,draft.practiceState);
+      localPracticeMode=true;
+    } else if (draft) {
+      data=await quizApi({action:'resume',ticket:draft.ticket});
+      localPracticeMode=false;
+      if (data.level!==level || data.batch!==index) throw new Error('Bài đã lưu không khớp.');
+    } else data = await startExamWithFallback(level,index);
+    if (!owner || auth.currentUser?.uid!==owner) throw new Error('Tài khoản đã thay đổi.');
     if (typeof data.ticket !== 'string' || !Array.isArray(data.questions) || data.questions.length < 1 || data.questions.length > 10 ||
         !data.questions.every(q => Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 8)) {
       throw new Error('Máy chủ trả về đề thi không hợp lệ.');
     }
+    if (draft && (draft.responses.length!==data.questions.length ||
+        draft.responses.some((v,i)=>v!==null && (!Number.isInteger(v)||v<0||v>=data.questions[i].options.length))))
+      throw new Error('Lựa chọn đã lưu không hợp lệ.');
     clearInterval(interval);
+    clearDraft();
+    selectedLevel=level;
+    makeBatches();
+    practiceState=data.practiceState || null;
     activeBatch = index;
     ticket = data.ticket;
     examItems = data.questions.map(q => ({
@@ -180,17 +263,25 @@ async function startBatch(index) {
       type: q.type, text: q.text,
       choices: q.options.map(label => ({ label }))
     }));
-    responses = Array(examItems.length).fill(null);
+    responses = draft?.responses || Array(examItems.length).fill(null);
+    lastQuestion=draft?.lastQuestion ?? -1;
     completed = false;
-    deadline = Date.now() + Math.min(DURATION_SECONDS, Number(data.durationSeconds) || DURATION_SECONDS) * 1000;
+    const remaining = Number.isFinite(data.remainingMs) ? data.remainingMs : DURATION_SECONDS * 1000;
+    deadline = Math.min(draft?.deadline ?? Infinity,Date.now()+Math.min(remaining,DURATION_SECONDS*1000));
     const batch = getBatch(level, index);
     $('exam-title').textContent = `Kiểm tra lần ${batch.number} · ${TITLE[level]} · ${batch.range}`;
     $('exam-subtitle').textContent = (localPracticeMode ? 'LUYỆN TẬP TẠI WEBSITE · Không phải điểm thi/xếp hạng chính thức. ' : '') + 'Chọn một đáp án cho mỗi câu. Bạn có 15 phút để hoàn thành.';
     renderQuestions();
     $('timer').textContent = '15:00';
     show('exam-view');
+    saveAttempt();
+    if (Number.isInteger(lastQuestion)) $('questions').children[lastQuestion]?.scrollIntoView({block:'center'});
     interval = setInterval(tick, 1000);
-  } catch (error) { notify(`Không thể bắt đầu bài kiểm tra: ${error.message}`); }
+    tick();
+   } catch (error) {
+    if (error.code==='attempt-expired-or-invalid') clearDraft();
+    retryNotice('Không thể mở bài. '+error.message);
+  }
   finally {
     starting = false;
     document.querySelectorAll('.start-btn').forEach(el => { el.disabled = false; });
@@ -199,6 +290,7 @@ async function startBatch(index) {
 function goToList() {
   if (submitting) return;
   if (!completed && activeBatch >= 0 && !confirm('Bạn đang làm bài. Thoát sẽ mất các lựa chọn chưa nộp. Bạn có chắc không?')) return;
+  clearDraft();
   clearInterval(interval); completed = true; activeBatch = -1; ticket = null;
   notify(''); show('select-view');
 }
@@ -255,20 +347,43 @@ function renderResults(data, expired) {
 }
 async function finish(expired = false) {
   if (completed || activeBatch < 0 || submitting || !ticket) return;
+  if (Date.now()>deadline+30000) {
+    clearDraft(); clearInterval(interval); completed=true; ticket=null; activeBatch=-1;
+    show('select-view'); notify('Phiên đã hết hạn. Hãy mở một bài mới.');
+    return;
+  }
+  expired=expired || Date.now()>=deadline;
+  if (expired) { clearInterval(interval); lockChoices(true); }
+  if (!localPracticeMode && !navigator.onLine) {
+    retryNotice('Mất mạng. Giữ tab này và bấm Nộp bài khi kết nối lại. Thời hạn nộp vẫn giữ nguyên.');
+    return;
+  }
   const unanswered = responses.filter(v => v === null).length;
   if (!expired && unanswered > 0 && !confirm(`Còn ${unanswered} câu chưa chọn đáp án. Bạn vẫn muốn nộp bài?`)) return;
-  submitting = true; notify('');
+  submitting = true; lockChoices(true); notify('');
   $('submit-top').disabled = true; $('submit-bottom').disabled = true;
   try {
     const data = localPracticeMode ? finishPracticeExam(ticket, responses) : await quizApi({ action: 'submit', ticket, answers: responses });
+    if (!owner || auth.currentUser?.uid!==owner || activeBatch<0) return;
     if (!Array.isArray(data.review) || data.review.length !== examItems.length ||
         !Number.isInteger(data.score) || !Number.isInteger(data.total) || data.total !== examItems.length ||
         data.score < 0 || data.score > data.total) throw new Error('Máy chủ trả về kết quả không hợp lệ.');
-    completed = true; clearInterval(interval);
+    completed = true; clearInterval(interval); clearDraft();
     renderResults(data, expired);
   } catch (error) {
-    notify(`Không thể nộp bài: ${error.message}`);
+    if (error.code==='attempt-expired-or-invalid') {
+      clearDraft(); clearInterval(interval); completed=true; ticket=null;
+      show('select-view'); activeBatch=-1;
+    }
+    retryNotice('Không thể nộp bài. '+error.message);
   } finally {
+    if (!completed) {
+      lockChoices(Date.now()>=deadline);
+      if (Date.now()>=deadline) {
+        clearInterval(interval);
+        $('timer').textContent='00:00';
+      }
+    }
     submitting = false; $('submit-top').disabled = false; $('submit-bottom').disabled = false;
   }
 }

@@ -31,7 +31,7 @@ async function bank() {
   });
   return sourcePromise;
 }
-export async function startPracticeExam(level, batch) {
+export async function startPracticeExam(level, batch, saved = null) {
   if (!['sc1', 'sc2'].includes(level) || !Number.isInteger(batch) || batch < 0 || batch > 7)
     throw new Error('Cấp độ hoặc đợt kiểm tra không hợp lệ.');
   const LEVELS = await bank();
@@ -50,8 +50,19 @@ export async function startPracticeExam(level, batch) {
     }
   }
   if (pool.length < 10) throw new Error('Đợt kiểm tra chưa đủ 10 câu hỏi.');
-  const selected = shuffled(pool).slice(0, 10).map((entry, id) => {
-    const indices = shuffled(entry.q.options.map((_, i) => i));
+  const draw = saved ? saved.draw : shuffled(pool.map((_,i)=>i)).slice(0,10)
+    .map(index=>({index,indices:shuffled(pool[index].q.options.map((_,i)=>i))}));
+  const startedAt = saved ? saved.startedAt : Date.now();
+  if (!Number.isSafeInteger(startedAt) || startedAt > Date.now() ||
+      Date.now()-startedAt > TIME_LIMIT_MS+30000 || !Array.isArray(draw) ||
+      draw.length!==10 || new Set(draw.map(x=>x.index)).size!==10)
+    throw new Error('Phiên luyện tập đã hết hạn hoặc không hợp lệ.');
+  const selected = draw.map(({index,indices}, id) => {
+    const entry = pool[index];
+    if (!Number.isInteger(index) || !entry || !Array.isArray(indices) ||
+        indices.length!==entry.q.options.length || new Set(indices).size!==indices.length ||
+        indices.some(i=>!Number.isInteger(i)||i<0||i>=indices.length))
+      throw new Error('Không thể khôi phục thứ tự câu hỏi.');
     return {
       id,
       question: entry.q.text,
@@ -63,7 +74,6 @@ export async function startPracticeExam(level, batch) {
       explanation: entry.q.explain || ''
     };
   });
-  const startedAt = Date.now();
   const ticket = 'practice.' + level + '.' + batch + '.' + startedAt + '.' + rand(1000000000);
   sessions.clear();
   sessions.set(ticket, { startedAt, selected });
@@ -72,6 +82,8 @@ export async function startPracticeExam(level, batch) {
     level,
     batch,
     durationSeconds: 900,
+    remainingMs: Math.max(0,startedAt + TIME_LIMIT_MS - Date.now()),
+    practiceState: {startedAt,draw},
     questions: selected.map(({ id, lessonNumber, lessonTitle, type, question, options }) =>
       ({ id, lessonNumber, lessonTitle, type, text: question, options }))
   };

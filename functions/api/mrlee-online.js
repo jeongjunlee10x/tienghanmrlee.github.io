@@ -104,6 +104,19 @@ async function readTicket(ticket, key) {
     return valid ? parseUrlJson(chunks[0]) : null;
   } catch { return null; }
 }
+function publicExam({level,batch,specs,startedAt},ticket) {
+  const remainingMs = Math.max(0, startedAt + DURATION_MS - Date.now());
+  return output({
+      ticket, remainingMs, durationSeconds: DURATION_MS / 1000, level, batch,
+      questions: specs.map((spec, i) => {
+        const q = getQuestion(level, spec);
+        return {
+          id: i, lessonNumber: spec.lesson + 1, lessonTitle: LEVELS[level][spec.lesson].title,
+          type: q.type, text: q.text, options: spec.options.map(j => q.options[j])
+        };
+      })
+    });
+}
 export async function onRequestPost({ request, env }) {
   // Reject missing configuration; secrets must come from Cloudflare dashboard, never Git.
   if (!env.QUIZ_SIGNING_SECRET || env.QUIZ_SIGNING_SECRET.length < 32) {
@@ -129,18 +142,9 @@ export async function onRequestPost({ request, env }) {
     const startedAt = Date.now();
     const session = { v: 1, uid: user.uid, level, batch, startedAt, expires: startedAt + DURATION_MS + 30000, specs };
     const ticket = await createTicket(session, key);
-    return output({
-      ticket, durationSeconds: DURATION_MS / 1000, level, batch,
-      questions: specs.map((spec, i) => {
-        const q = getQuestion(level, spec);
-        return {
-          id: i, lessonNumber: spec.lesson + 1, lessonTitle: LEVELS[level][spec.lesson].title,
-          type: q.type, text: q.text, options: spec.options.map(j => q.options[j])
-        };
-      })
-    });
+    return publicExam(session,ticket);
   }
-  if (body?.action === 'submit') {
+  if (body?.action === 'submit' || body?.action === 'resume') {
     const session = await readTicket(body.ticket, key);
     if (!session || session.v !== 1 || session.uid !== user.uid ||
         !['sc1', 'sc2'].includes(session.level) || !Number.isInteger(session.batch) ||
@@ -150,6 +154,7 @@ export async function onRequestPost({ request, env }) {
         !Array.isArray(session.specs) || session.specs.length < 1 || session.specs.length > 10) {
       return output({ error: 'attempt-expired-or-invalid' }, 403);
     }
+    if (body.action === 'resume') return publicExam(session,body.ticket);
     if (!Array.isArray(body.answers) || body.answers.length !== session.specs.length) {
       return output({ error: 'invalid-answers' }, 400);
     }
