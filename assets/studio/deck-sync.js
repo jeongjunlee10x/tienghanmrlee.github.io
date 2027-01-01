@@ -34,8 +34,11 @@ export function syncMarks(owner,state,transport,change,status) {
   state.onMark=()=>schedule();
   const stop=transport.watch(ids=>{
     if(!live()||!Array.isArray(ids))return;
-    if(confirmed&&ids.length===confirmed.size&&ids.every(i=>confirmed.has(i)))return;
-    confirmed=new Set(ids);
+    // An older snapshot may arrive after a successful write. Confirmed marks
+    // only grow under the deck rules, so never enqueue them twice.
+    if(confirmed&&ids.every(i=>confirmed.has(i)))return;
+    confirmed??=new Set();
+    for(const id of ids)confirmed.add(id);
     if(state.include(ids))change();
     schedule();
   },()=>{

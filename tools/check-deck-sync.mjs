@@ -40,3 +40,21 @@ await denied.send();
 assert.ok(first.known.has(7)&&!remote.has(7));
 denied.close();
 console.log('PASS deck merge, duplicate, offline, rejoin, stale account, denied write and teardown');
+
+// A late snapshot must not cause a second upload of the same known indexes.
+const resumed=device(),sent=[];
+resumed.mark(1);
+let publish,complete;
+const session=syncMarks(owner,resumed,{
+  watch(fn){publish=fn;fn([]);return ()=>{}},
+  async add(ids){sent.push(ids);if(sent.length===1)await new Promise(r=>complete=r)}
+},()=>{},()=>{});
+const saving=session.send();
+resumed.mark(2);
+complete();
+await saving;
+publish([]);
+await session.send();
+session.close();
+assert.deepEqual(sent,[[1],[2]]);
+console.log('PASS delayed snapshot and local change during upload');
