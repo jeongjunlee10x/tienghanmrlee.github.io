@@ -401,7 +401,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['alias','points','streak','updatedAt'])
         && request.resource.data.alias is string
         && request.resource.data.alias.size() >= 2
-        && request.resource.data.alias.size() <= 30
+        && request.resource.data.alias.size() <= 80
         && request.resource.data.alias.trim().size() >= 2
         && request.resource.data.points is int
         && request.resource.data.points >= 0

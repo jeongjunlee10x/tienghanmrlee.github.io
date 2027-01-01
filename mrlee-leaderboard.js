@@ -3,6 +3,7 @@ import {getAuth,onAuthStateChanged,reload} from 'https://www.gstatic.com/firebas
 import {getFirestore,collection,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import {firebaseConfig,isFirebaseConfigured} from './firebase-config.js';
 import {rankEntries,searchable} from './mrlee-ranking-utils.mjs?v=spark-v4';
+import {syncAccountRanking} from './mrlee-account-ranking-sync.js';
 const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n;};
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const full=document.getElementById('mrlee-public-ranking');
@@ -33,7 +34,7 @@ let authVersion=0,stopWallet=null,authUser=null,syncRunning=false,pendingWallet=
 const size=50;
 function render(){
  const mine=rows.find(x=>x.id===uid);
- personal.textContent=uid?(mine?`Bạn đứng thứ #${fmt(mine.rank)} · ${fmt(mine.points)} điểm`:'Chưa có tên của bạn. Hãy đăng nhập và mở trang để đồng bộ ví điểm.'): 'Mọi người đều xem được bảng điểm. Đăng nhập để đánh dấu thứ hạng của bạn.';
+ personal.textContent=uid?(mine?`Bạn đứng thứ #${fmt(mine.rank)} · ${fmt(mine.points)} điểm`:'Chưa có bản ghi xếp hạng. Hệ thống tự đồng bộ từ tài khoản và ví điểm; không cần đăng ký lại.'): 'Mọi người đều xem được bảng điểm. Đăng nhập để đánh dấu thứ hạng của bạn.';
  const filtered=full?rows.filter(x=>searchable(x.alias).includes(searchable(search.value.trim()))):rows;
  const pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);
  if(full){summary.replaceChildren();for(const [name,value] of [['Tổng học viên',fmt(rows.length)],['Điểm cao nhất',rows.length?fmt(rows[0].points):'—'],['Hạng của bạn',mine?'#'+fmt(mine.rank):'—']]){const cell=el('span','',name);cell.append(el('strong','',value));summary.append(cell)}}
@@ -61,28 +62,9 @@ function connect(){
 }
 // Firebase Spark: website tự đồng bộ bản ghi công khai từ VÍ THẬT của chính người đăng nhập.
 // Không tạo dữ liệu thưởng; không thay đổi ví; không dùng Cloud Functions.
-function safeAlias(value){
-  const text=typeof value==='string'?value.trim():'';
-  return text.length>=2?text.slice(0,30):'';
-}
 async function synchronizeSelf(user,wallet,version){
   if(!authUser||authUser.uid!==user.uid||version!==authVersion)return;
-  const points=wallet.balance,streak=wallet.loginStreak;
-  if(!Number.isSafeInteger(points)||points<0||!Number.isSafeInteger(streak)||streak<0)return;
-  const rankingRef=doc(db,'mrleePublicLeaderboard',user.uid);
-  // Không công bố email. Tên lấy từ hồ sơ, hoặc tên tài khoản, hoặc biệt danh mặc định.
-  let alias=safeAlias(user.displayName);
-  try{
-    const profile=await getDoc(doc(db,'users',user.uid));
-    alias=safeAlias(profile.data()?.displayName)||alias;
-  }catch(err){ /* Hồ sơ có thể chưa tồn tại; vẫn đồng bộ ví với biệt danh mặc định. */ }
-  if(!authUser||authUser.uid!==user.uid||version!==authVersion)return;
-  const previous=await getDoc(rankingRef);
-  alias=alias||safeAlias(previous.data()?.alias)||('Học viên '+user.uid.slice(0,6).toUpperCase());
-  // Tránh ghi liên tục, tiết kiệm hạn mức Spark.
-  if(previous.exists()&&previous.data().points===points&&previous.data().streak===streak&&previous.data().alias===alias)return;
-  if(!authUser||authUser.uid!==user.uid||version!==authVersion)return;
-  await setDoc(rankingRef,{alias,points,streak,updatedAt:serverTimestamp()});
+  await syncAccountRanking(db,user,{createPublic:true});
 }
 function queueWalletSync(user,wallet,version){
   if(!wallet)return;

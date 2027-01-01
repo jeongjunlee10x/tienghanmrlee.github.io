@@ -6,6 +6,8 @@ import {
   sendPasswordResetEmail, reload, updateProfile, signOut
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+import { getFirestore } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
+import { syncAccountRanking } from './mrlee-account-ranking-sync.js';
 
 // Chỉ cho phép quay về các trang HTML trong chính website, tránh chuyển hướng độc hại.
 function verifiedReturnURL() {
@@ -30,6 +32,7 @@ function openRequestedPage() {
 
 const $ = id => document.getElementById(id);
 let auth = null;
+let db = null;
 let selectedMode = 'login';
 let processing = false;
 let lastVerificationSend = 0;
@@ -184,7 +187,18 @@ $('profile-form').addEventListener('submit', async e => {
   const name = $('display-name').value.trim();
   if (name.length < 2) return message('profile-message', 'Hãy nhập họ tên từ 2 ký tự.', 'error');
   busy('save-name', true, 'Đang lưu...');
-  try { await updateProfile(auth.currentUser, { displayName: name }); renderAccount(auth.currentUser); message('profile-message', 'Đã cập nhật họ và tên.', 'success'); }
+  try {
+    await updateProfile(auth.currentUser, { displayName: name });
+    await auth.currentUser.getIdToken(true);
+    renderAccount(auth.currentUser);
+    try {
+      await syncAccountRanking(db, auth.currentUser);
+      message('profile-message', 'Đã cập nhật họ tên và đồng bộ bảng xếp hạng hiện có.', 'success');
+    } catch (syncError) {
+      console.warn('MR LEE ranking sync:', syncError);
+      message('profile-message', 'Đã lưu họ tên tài khoản; chưa đồng bộ được bảng xếp hạng. Hệ thống sẽ thử lại khi mở bảng xếp hạng.', 'error');
+    }
+  }
   catch (error) { message('profile-message', errText(error), 'error'); }
   finally { busy('save-name', false); }
 });
@@ -197,6 +211,7 @@ if (!isFirebaseConfigured) {
   try {
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
+    db = getFirestore(app);
     onAuthStateChanged(auth, user => renderCurrentUser(user), err => message('message', errText(err), 'error'));
   } catch (error) {
     $('setup-alert').classList.remove('hidden');
