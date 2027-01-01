@@ -7133,11 +7133,12 @@ function renderQuiz(d,questions){
     else{const inp=document.createElement('input');inp.className='mr-new-input';inp.lang='ko';inp.placeholder='Nhập từ tiếng Hàn';const b=document.createElement('button');b.type='button';b.className='mr-new-btn primary';b.textContent='Kiểm tra';b.onclick=()=>grade(inp.value);inp.onkeydown=e=>{if(e.key==='Enter')grade(inp.value);};answers.append(inp,b);}
   };draw();
 }
-function renderWorkbook(d,units){
+async function renderWorkbook(d,units){
   const target=$('lessonWorkbook');
   if(!target)return;
-  const profile=(()=>{try{return localStorage.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{return 'hocvien-001'}})();
-  let progress={};try{progress=JSON.parse(localStorage.getItem(`MRLEE.PRO.WORKBOOK.${profile}.${d.cap}.${d.bai}`)||'{}')}catch{}
+  const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+  const profile=(()=>{try{return practiceDB.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{return 'hocvien-001'}})();
+  let progress={};try{progress=JSON.parse(practiceDB.getItem(`MRLEE.PRO.WORKBOOK.${profile}.${d.cap}.${d.bai}`)||'{}')}catch{}
   target.innerHTML=units.map((ex,i)=>{
     const done=progress[ex.id];
     const url=`mrlee-bai-tap-pro.html?cap=${d.cap}&bai=${d.bai}&tap=${i+1}`;

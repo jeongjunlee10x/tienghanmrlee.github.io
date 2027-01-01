@@ -10,6 +10,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>{
     const path=new URL(route.request().url()).pathname;
+    if(path==='/assets/studio/learner-store.js')return route.fulfill({contentType:'text/javascript',body:'export function currentStore(){return localStorage}'});
     if(path==='/')return route.fulfill({contentType:'text/html',body:
       readFileSync('topik-phong-luyen-v10.html','utf8')
         .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')

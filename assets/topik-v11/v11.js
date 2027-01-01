@@ -1,5 +1,8 @@
 /* TOPIK PRO V11: course and genuinely operable practice room (simulated-original questions). */
-(()=>{'use strict';const $=(s,ctx=document)=>ctx.querySelector(s), $$=(s,ctx=document)=>Array.from(ctx.querySelectorAll(s));const H=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const KEYS='MRLEE.TOPIK.V10.';const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEYS+k))??f}catch{return f}};const set=(k,v)=>{try{localStorage.setItem(KEYS+k,JSON.stringify(v))}catch{}};let data=null,bank=null,manifest={},level=1,day=1,session=null,ticker=null;const alert=(s)=>{const a=$('#v10-alert');if(a)a.textContent=s};const vScore=()=>window.MRLEE_SCORE_V10;
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+await window.mrleeScoreReady;
+const $=(s,ctx=document)=>ctx.querySelector(s), $$=(s,ctx=document)=>Array.from(ctx.querySelectorAll(s));const H=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const KEYS='MRLEE.TOPIK.V10.';const get=(k,f)=>{try{return JSON.parse(practiceDB.getItem(KEYS+k))??f}catch{return f}};const set=(k,v)=>{try{practiceDB.setItem(KEYS+k,JSON.stringify(v))}catch{}};let data=null,bank=null,manifest={},level=1,day=1,session=null,ticker=null;const alert=(s)=>{const a=$('#v10-alert');if(a)a.textContent=s};const vScore=()=>window.MRLEE_SCORE_V10;
 function cards(title,inner,id){return `<section class="v10-card v10-section-anchor" id="${id}"><h2>${title}</h2>${inner}</section>`}
 function speak(audio,id,levelArg,dayArg){
  const path=`assets/topik-v10/audio/${levelArg}/${dayArg}/${id}.mp3`;

@@ -17,3 +17,10 @@
 - Chromium tách biệt với Firebase mô phỏng. Kiểm tra 90/90 trang từ vựng, mỗi trang lật thẻ đầu, kiểm tra CSS 1 giây, đánh dấu đã thuộc và tải lại để đối chiếu từ kế tiếp. Luân phiên 12 độ rộng. Không phải kiểm tra từng từ ở mọi độ rộng.
 - Bài 1 cấp 1 ở 360 px. Tải lại mặt sau, chuyển A sang B rồi về A, đối chiếu khóa cũ, học xong mốc đầu, trả lời câu ôn và tải lại câu kế tiếp.
 - 18/18 bộ kiểm tra tĩnh và kiểm tra Pages đạt. Chưa xác minh bằng danh tính thật hoặc học viên thật.
+
+### Đợt 05 · Tiến độ luyện tập trên máy dùng chung
+
+- Chromium với Firebase mô phỏng, cùng một trình duyệt, A → B → A. Trả lời WB10K và ghi điểm luyện TOPIK nội bộ ở A, kiểm tra B không có lịch sử đó và A đọc lại được. Không ghi điểm máy chủ.
+- Đạt 25 kiểm tra Workbook, 10.000 câu thuộc 90 bài, nộp TOPIK I/II PBT và IBT, kiểm tra tĩnh 18/18 và kiểm tra gói Pages.
+- Chạy node tools/check-learner-store.mjs để kiểm tra đổi UID, từ chối ghi từ phiên cũ, lưu tạm khi bị chặn và bảo toàn khóa cũ.
+- Lịch sử chung cũ chưa rõ chủ sở hữu được giữ nguyên, không tự gán. Phân tách trong giao diện không mã hóa dữ liệu máy. Cần kiểm thử thêm trên thiết bị thật với tài khoản thử riêng và kiểm tra đồng bộ liên thiết bị.

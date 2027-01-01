@@ -1,13 +1,15 @@
 /* MR LEE workbook: fifteen independent six-question exercise sets per lesson. */
-(()=>{'use strict';
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+
 const $=id=>document.getElementById(id), enc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
 let db={},selected=null,answered=false,progress=0,stats={correct:0,wrong:0,skipped:0},audioReady=false,attemptReview=[],attemptStart=0;
 const lv=$('workLevel'),les=$('workLesson'),profile=$('workProfile');
 function sprofile(){return (profile.value.trim()||'hocvien-001').replace(/[^\w-]/g,'_').slice(0,48)}
 function key(){return `MRLEE.PRO.WORKBOOK.${sprofile()}.${lv.value}.${les.value}`}
-function read(){try{return JSON.parse(localStorage.getItem(key())||'{}')}catch{return {}}}
-function save(unitId,value){const curr=read();curr[unitId]=value;try{localStorage.setItem(key(),JSON.stringify(curr));localStorage.setItem('MRLEE.PRO.PROFILE',sprofile())}catch(e){console.warn('Khong luu duoc tien do',e)}}
+function read(){try{return JSON.parse(practiceDB.getItem(key())||'{}')}catch{return {}}}
+function save(unitId,value){const curr=read();curr[unitId]=value;try{practiceDB.setItem(key(),JSON.stringify(curr));practiceDB.setItem('MRLEE.PRO.PROFILE',sprofile())}catch(e){console.warn('Khong luu duoc tien do',e)}}
 function current(){return db[`${lv.value}-${String(les.value).padStart(2,'0')}`]}
 function populate(){const retain=Number(les.value)||1;les.replaceChildren();for(let i=1;i<=15;i++){const opt=new Option('Bài '+i,String(i));les.add(opt)}les.value=String(retain);refresh()}
 function refresh(){const d=current(),history=read();selected=null;progress=0;stats={correct:0,wrong:0,skipped:0};if(!d){$('workSummary').textContent='Chưa tìm thấy dữ liệu cấp và bài này.';return}
@@ -64,7 +66,7 @@ function finish(){const history=read()[selected.id]||{best:0,attempts:0};const g
 }
 for(const x of [lv,les,profile])x.addEventListener('change',()=>{if(x===lv)populate();else refresh()});
 
-try{profile.value=localStorage.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{}
+try{profile.value=practiceDB.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{}
 if(/^[1-6]$/.test(params.get('cap')||''))lv.value=params.get('cap');
 populate();if(Number.isInteger(Number(params.get('bai')))&&Number(params.get('bai'))>=1&&Number(params.get('bai'))<=15)les.value=String(Number(params.get('bai')));
 fetch('mrlee-pro-lessons.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(d=>{db=d;refresh();const tap=Number(params.get('tap'));if(Number.isInteger(tap)&&tap>=1&&tap<=15)start(current().exercises[tap-1])}).catch(e=>{$('workSummary').textContent='Không tải được dữ liệu: '+e.message});
