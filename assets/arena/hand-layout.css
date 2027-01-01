@@ -237,3 +237,10 @@ html.arena-reference-v1.arena-embedded[data-embedded-game=colors] #arenaTable #a
 :is(#arenaTable #arenaHand,#arenaPvPBoard .online-color-board .arena-pvp-hand)>button{
  touch-action:pan-x!important;
 }
+/* Keep the deal inside the table even on short landscape screens. */
+#arenaTienLen #tlBoard #tlHand>.tl-hand-card:not(.selected){
+ transform:none!important;animation:none!important;translate:none!important;
+}
+#arenaTienLen #tlBoard #tlHand .tl-real-card{
+ animation:none!important;translate:none!important;
+}
