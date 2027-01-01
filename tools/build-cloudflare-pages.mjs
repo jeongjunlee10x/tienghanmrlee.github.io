@@ -320,6 +320,24 @@ const workers=Array.from({length:16},async()=>{
 await Promise.all(workers);
 const uni=await buildSchools(root,out,origin);
 
+// Only these static assets use a longer browser lifetime. Hash the emitted
+// bytes, including CSS imports resolved by the builder. Never cache user data.
+const publicUI=['assets/compact/menu.css','assets/compact/menu.js','assets/compact/studio.css',
+ 'assets/community/nav.js','assets/v30/polish.js',unifiedPath];
+const versions=new Map();
+for(const name of publicUI){
+ const hash=createHash('sha256').update(await readFile(join(out,name))).digest('hex').slice(0,16);
+ versions.set(name,hash);
+}
+for(const {rel,ext} of input){
+ if(ext!=='.html'||rel.includes('/')||/^(admin|auth-|quan-tri|dang-nhap|reset-|google|404)/.test(rel))continue;
+ const path=join(out,rel);
+ const page=await readFile(path,'utf8');
+ const revised=page.replace(/\b(src|href)="(\/?)(assets\/[\w./-]+)(?:\?v=[\w.-]+)?"/g,
+   (all,attr,slash,name)=>versions.has(name)?attr+'="'+slash+name+'?v='+versions.get(name)+'"':all);
+ if(page!==revised)await writeFile(path,revised);
+}
+
 // Revalidate one public index instead of fetching the homepage and full school
 // catalogue on every visit. Only store content fingerprints, never user data.
 const monitored=input.map(x=>x.rel).filter(name=>/^[a-z0-9-]+\.html$/.test(name) &&
@@ -339,8 +357,7 @@ await writeFile(join(out,'_redirects'),
   '/tienghanmrlee.github.io/* /:splat 301\n'+
   '# Identical logo alias (verified before building)\n'+
   '/images/logo.png /assets/branding/logo-mrlee.png 302\n','utf8');
-// Browser caching is limited to non-sensitive media. HTML and JS/CSS retain
-// Cloudflare Pages' ETag revalidation, avoiding stale website updates.
+// Keep HTML, API responses and sensitive routes out of the versioned UI cache.
 await writeFile(join(out,'_headers'),
   '/admin*\n  Cache-Control: private, no-store\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: frame-ancestors \'none\'\n'+
   '# Only cache public media in the visitor browser for one hour\n'+
@@ -348,7 +365,9 @@ await writeFile(join(out,'_headers'),
   '/MRLEE_AUDIO/*\n  Cache-Control: public, max-age=3600, must-revalidate\n'+
   '/MRLEE_PRO_AUDIO/*\n  Cache-Control: public, max-age=3600, must-revalidate\n'+
   '/assets/topik-v10/audio/*\n  Cache-Control: public, max-age=3600, must-revalidate\n'+
-  '/assets/branding/logo-mrlee.png\n  Cache-Control: public, max-age=3600, must-revalidate\n','utf8');
+  '/assets/branding/logo-mrlee.png\n  Cache-Control: public, max-age=3600, must-revalidate\n'+
+  ['assets/branding/logo-mrlee-288.png','assets/compact/studio.webp',...publicUI]
+    .map(name=>'/'+name+'\n  Cache-Control: public, max-age=3600, must-revalidate\n').join(''),'utf8');
 // Generate the same public URL list used for Cloudflare-only SEO metadata.
 const available=new Set(input.map(x=>x.rel));
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n'+
@@ -370,7 +389,7 @@ const summary={
  skippedOriginalImages:skippedSourceImages.length,
  savedOriginalImageMiB:+(skippedSourceImages.reduce((sum,x)=>sum+x.size,0)/1048576).toFixed(2),
  savedDuplicateLogoMiB:+(skippedRedirectLogoBytes/1048576).toFixed(2),
- cachePolicy:'One hour for static media only',
+ cachePolicy:'One hour for static media and selected versioned UI',
  excluded:'archive, docs, tools, GitHub Actions, backend source, ZIP/SQL/secrets and unreferenced previews'
 };
 console.log('CLOUDFLARE PAGES STATIC BUILD OK '+JSON.stringify(summary));

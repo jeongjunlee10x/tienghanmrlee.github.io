@@ -31,3 +31,13 @@ for(const page of ['index','future','hoc-tieng-han','hoc-theo-bai','trung-tam-ho
  if(html.includes('assets/mrlee-live/live.js'))assert.ok(html.includes('name="mr-release-index"'),page);
 }
 console.log('PASS 124 audio tracks, version index and navigation');
+const headers=await read('_headers');
+const home=await read('index.html');
+for(const name of ['compact/menu.css','compact/menu.js','compact/studio.css','community/nav.js','v30/polish.js','mrlee-ui2027/v3-unified.css']){
+ const file='assets/'+name;
+ const version=createHash('sha256').update(await read(file)).digest('hex').slice(0,16);
+ assert.ok(home.includes(file+'?v='+version+'"'),file);
+ assert.ok(headers.includes('/'+file+'\n  Cache-Control: public, max-age=3600, must-revalidate\n'));
+}
+assert.ok(!/^\/(?:api|mr-release|assets\/community\/client|assets\/quest)/m.test(headers));
+console.log('PASS UI cache scope and version keys');
