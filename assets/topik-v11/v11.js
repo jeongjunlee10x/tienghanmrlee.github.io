@@ -4,25 +4,72 @@ const practiceDB=await import(new URL('assets/studio/learner-store.js',document.
 await window.mrleeScoreReady;
 const $=(s,ctx=document)=>ctx.querySelector(s), $$=(s,ctx=document)=>Array.from(ctx.querySelectorAll(s));const H=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const KEYS='MRLEE.TOPIK.V10.';const get=(k,f)=>{try{return JSON.parse(practiceDB.getItem(KEYS+k))??f}catch{return f}};const set=(k,v)=>{try{practiceDB.setItem(KEYS+k,JSON.stringify(v))}catch{}};let data=null,bank=null,manifest={},level=1,day=1,session=null,ticker=null;const alert=(s)=>{const a=$('#v10-alert');if(a)a.textContent=s};const vScore=()=>window.MRLEE_SCORE_V10;
 function cards(title,inner,id){return `<section class="v10-card v10-section-anchor" id="${id}"><h2>${title}</h2>${inner}</section>`}
+// Retain one upcoming daily track only. Never autoplay or prefetch exam audio.
+let upcoming=null,pauseControl=null;
+function releaseUpcoming(){
+ if(!upcoming)return;
+ const {player}=upcoming;
+ upcoming=null;
+ player.removeAttribute('src');
+ player.load();
+}
+function prepare(item){
+ if(!item||!navigator.onLine||navigator.connection?.saveData||
+    /2g/.test(navigator.connection?.effectiveType||''))return;
+ const path=`assets/topik-v10/audio/${level}/${day}/${item.id}.mp3`;
+ if(!manifest[path]||upcoming?.path===path)return;
+ releaseUpcoming();
+ const player=new Audio();
+ player.preload='auto';
+ player.src=path;
+ upcoming={path,player};
+}
+function resetListening(){
+ stopListening();
+ releaseUpcoming();
+}
 function stopListening(){
+ pauseControl?.remove();
+ pauseControl=null;
  const previous=window.__mrleeAudio;
  window.__mrleeAudio=null;
  previous?.pause();
  window.speechSynthesis?.cancel();
 }
-window.addEventListener('pagehide',stopListening);
-function speak(audio,id,levelArg,dayArg){
+window.addEventListener('pagehide',resetListening);
+function speak(audio,id,levelArg,dayArg,button){
  stopListening();
  const path=`assets/topik-v10/audio/${levelArg}/${dayArg}/${id}.mp3`;
  const isDaily=levelArg===1||levelArg===2;
  if(isDaily && manifest[path]){
 
-  const player=new Audio(path);
+  const player=upcoming?.path===path&&!upcoming.player.error?upcoming.player:new Audio(path);
+  if(upcoming?.player===player)upcoming=null;
+  else releaseUpcoming();
   window.__mrleeAudio=player;
-  player.play().catch(err=>{
+  const pause=document.createElement('button');
+  pause.type='button';
+  pause.textContent='Tạm dừng';
+  pauseControl=pause;
+  button.after(pause);
+  player.onended=()=>{if(window.__mrleeAudio===player)stopListening()};
+  pause.onclick=()=>{
    if(window.__mrleeAudio!==player)return;
+   if(player.paused){
+    pause.textContent='Tạm dừng';
+    player.play().catch(fallback);
+   }else{
+    player.pause();
+    pause.textContent='Tiếp tục';
+   }
+  };
+  function fallback(err){
+   if(err?.name==='AbortError'&&player.paused)return;
+   if(window.__mrleeAudio!==player)return;
+   stopListening();
    alert('MP3 chưa phát được ('+String(err?.message||'kiểm tra đường dẫn')+'). Đang thử giọng đọc trình duyệt.');say(audio)
-  });return;
+  }
+  player.play().catch(fallback);return;
  }
  if(isDaily) alert('Câu này chưa có MP3 trong manifest hoặc file chưa được tải lên website. Đang dùng giọng trình duyệt.');
  say(audio);
@@ -68,7 +115,7 @@ if(list.length && list.length<=100 && review.length<=120){
     review
   }}));
 }}
-function lesson(){const x=data.lessons[String(level)][day-1];if(!x)return;const max=level===1?30:60;const select=$('#v10-day');if(select){select.innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i+1===day?'selected':''}>Ngày ${i+1}</option>`).join('')};const status=get(`DONE-${level}-${day}`,{});
+function lesson(){resetListening();const x=data.lessons[String(level)][day-1];if(!x)return;const max=level===1?30:60;const select=$('#v10-day');if(select){select.innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}" ${i+1===day?'selected':''}>Ngày ${i+1}</option>`).join('')};const status=get(`DONE-${level}-${day}`,{});
 const vocab=cards('I. TỪ VỰNG · 어휘',`<label class="v11-search-label">Tìm nhanh trong ${x.vocabulary.length} từ vựng <input type="search" id="v11-search-words" placeholder="Nhập từ Hàn hoặc nghĩa tiếng Việt…" aria-label="Tìm từ vựng trong ngày"></label><p class="v10-muted">${H(x.sourceLesson)} · ${x.vocabulary.length} từ theo chủ đề, học xong mới chuyển sang mẫu câu và luyện đề.</p><div class="v10-words">${x.vocabulary.map((w,i)=>`<div class="v10-word"><b lang="ko">${H(w.ko)}</b><span>${H(w.vi)}</span></div>`).join('')}</div><div class="v10-toolbar"><button type="button" data-mark="vocab">✓ Đã học từ vựng</button><span class="v10-muted">${status.vocab?'Đã đánh dấu hoàn thành':''}</span></div>`,'v10-vocab');
 const grammar=cards('II. NGỮ PHÁP · 문법',`<p class="v10-muted">4 điểm ngữ pháp trọng tâm/ôn tập, có nghĩa, cách dùng và ví dụ.</p><div class="v10-grammar-grid">${x.grammar.map((g,i)=>`<article class="v10-grammar"><h3>${i+1}. ${H(g.pattern)}</h3><b>${H(g.meaning)}</b><p>${H(g.usage)}</p><blockquote><b lang="ko">${H(g.example||'Xem ví dụ trong bài')}</b><br><span class="v10-muted">${H(g.vi)}</span></blockquote></article>`).join('')}</div><div class="v10-toolbar"><button data-mark="grammar" type="button">✓ Đã học ngữ pháp</button></div>`,'v10-grammar');
 const examples=cards('III. VÍ DỤ MẪU CÂU · 예문',`<p class="v10-muted">Đọc sau khi đã học từ và ngữ pháp ở trên.</p>${x.examples.map((ex,i)=>`<div class="v10-example"><b>${i+1}. <span lang="ko">${H(ex.ko)}</span></b><span>${H(ex.vi)}</span></div>`).join('')}`,'v10-examples');
@@ -79,13 +126,13 @@ let writing='';if(level===2){const w=x.writing,work=x.workshop,prev=get(`DRAFT-$
 $('#v10-app').innerHTML=`<section class="v10-card"><span class="v10-eyebrow" style="color:#e32978">TOPIK ${level===1?'I':'II'} · NGÀY ${day}/${max}</span><h2>${H(x.title)}</h2><div class="v10-badges"><span>${x.vocabulary.length} từ vựng</span><span>4 ngữ pháp</span><span>${x.examples.length} mẫu câu</span><span>12 bài tập</span><span>20 câu nghe</span>${level===2?'<span>Viết TOPIK II</span>':''}</div><p class="v10-muted">Chủ đề tiếng Hàn: ${H(x.theme)} · Bước 1 từ vựng → bước 2 ngữ pháp → bước 3 mẫu câu → bài tập → nghe.</p><div class="v10-progress"><span style="width:${(Number(!!status.vocab)+Number(!!status.grammar))*50}%"></span></div>${x.last?'<p class="v10-warning">Ngày cuối: ôn toàn bộ, sau đó sang phòng luyện đề để làm bài thi thử đủ số câu.</p><a class="v10-btn v10-blue" href="topik-phong-luyen-v10.html">Làm đề thi thử tổng hợp →</a>':''}</section>`+`<nav class="v11-lesson-steps" aria-label="Các bước học hôm nay"><a href="#v10-vocab">① Từ vựng</a><a href="#v10-grammar">② Ngữ pháp</a><a href="#v10-examples">③ Mẫu câu</a><a href="#v10-irregular">Bảng 7 bất quy tắc</a><a href="#v10-quiz">④ Bài tập</a><a href="#v10-listening">⑤ Luyện nghe</a>${level===2?'<a href="#v10-writing">⑥ Viết TOPIK II</a>':''}</nav>`+vocab+grammar+examples+irr+quiz+listen+writing;
 $('#v10-part').value='all';applyPart();try{history.replaceState(null,'',`?level=${level}&day=${day}`)}catch{}
 }
-function applyPart(){const p=$('#v10-part')?.value||'all';['vocab','grammar','examples','quiz','listening','writing','irregular'].forEach(s=>{const el=$(`#v10-${s}`);if(el)el.hidden=(p!=='all'&&s!==p&&(s!=='irregular'||p!=='grammar'))})}
+function applyPart(){resetListening();const p=$('#v10-part')?.value||'all';if(p==='listening')prepare(data.lessons[String(level)][day-1]?.listening[0]);['vocab','grammar','examples','quiz','listening','writing','irregular'].forEach(s=>{const el=$(`#v10-${s}`);if(el)el.hidden=(p!=='all'&&s!==p&&(s!=='irregular'||p!=='grammar'))})}
 function bootLesson(){const params=new URLSearchParams(location.search);level=params.get('level')==='2'?2:1;day=Number(params.get('day')||1);day=Math.max(1,Math.min(level===1?30:60,Number.isFinite(day)?day:1));$('#v10-level').value=String(level);lesson();
 const part=params.get('part');
 if(['grammar','vocab'].includes(part)){$('#v10-part').value=part;applyPart()}
 $('#v10-level').addEventListener('change',e=>{level=Number(e.target.value);day=1;lesson()});$('#v10-day').addEventListener('change',e=>{day=Number(e.target.value);lesson()});$('#v10-prev').addEventListener('click',()=>{day=Math.max(1,day-1);lesson()});$('#v10-next').addEventListener('click',()=>{day=Math.min(level===1?30:60,day+1);lesson()});$('#v10-part').addEventListener('change',applyPart);
 $('#v10-app').addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;const x=data.lessons[String(level)][day-1];if(button.dataset.mark){const s=get(`DONE-${level}-${day}`,{});s[button.dataset.mark]=true;set(`DONE-${level}-${day}`,s);button.textContent='✓ Hoàn thành';return}
-if(button.dataset.play!==undefined){const i=Number(button.dataset.play);if(button.closest('#v10-listening')){const item=x.listening[i];if(item)speak(item.audio,item.id,level,day)}return}
+if(button.dataset.play!==undefined){const i=Number(button.dataset.play);if(button.closest('#v10-listening')){const item=x.listening[i];if(item){speak(item.audio,item.id,level,day,button);prepare(x.listening[i+1])}}return}
 if(button.id==='v10-grade-quiz'){const host=$('#v10-quiz');if(host&&!host.dataset.graded){grade(host,x.questions,'quiz','bai-hoc-topik',`v10-day-${level}-${day}-quiz`);host.dataset.graded='true'}return}
 if(button.id==='v10-grade-listen'){const host=$('#v10-listening');if(host&&!host.dataset.graded){grade(host,x.listening,'listen','nghe-topik',`v10-day-${level}-${day}-listen`);host.dataset.graded='true'}return}});
 $('#v10-app').addEventListener('input',e=>{if(e.target.id==='v11-search-words'){const q=e.target.value.trim().toLocaleLowerCase('vi');$$('.v10-word',document.querySelector('#v10-vocab')).forEach(n=>{n.hidden=!((n.textContent||'').toLocaleLowerCase('vi').includes(q))});return;}if(e.target.id==='v10-write'){set(`DRAFT-${level}-${day}`,e.target.value);const s=$('#v10-write-count');if(s)s.textContent=`${Array.from(e.target.value).length} ký tự · Đã lưu trên thiết bị · Chưa được chấm bởi giáo viên`}})}
