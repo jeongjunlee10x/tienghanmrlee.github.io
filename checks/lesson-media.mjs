@@ -30,9 +30,25 @@ try{
  // Isolate the local static lesson views from sign-in, analytics and backend writes.
  await page.route('**/*',route=>{
    const url=route.request().url();
+   // Keep the real deck modules, with an isolated identity and no external traffic.
+   const module=body=>route.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
+   if(url===origin+'firebase-config.js')return module('export const firebaseConfig={},isFirebaseConfigured=true');
+   if(url.startsWith('https://www.gstatic.com/firebasejs/')){
+     if(url.endsWith('/firebase-app.js'))return module('export const getApps=()=>[{}],initializeApp=()=>({})');
+     if(url.endsWith('/firebase-auth.js'))return module(`
+       const user={uid:'local-media-test',emailVerified:true};
+       export const getAuth=()=>({currentUser:user,authStateReady:async()=>{}});
+       export const onAuthStateChanged=(auth,fn)=>fn(auth.currentUser);`);
+     if(url.endsWith('/firebase-firestore.js'))return module(`
+       export const getFirestore=()=>({}),doc=()=>({}),arrayUnion=(...ids)=>ids,setDoc=async()=>{};
+       export function onSnapshot(ref,options,receive){
+         receive({metadata:{fromCache:false,hasPendingWrites:false},data:()=>({known:[]})});
+         return ()=>{};
+       }`);
+   }
    if(!url.startsWith(origin))return route.abort();
    if(url===origin+'auth-guard.js')return route.fulfill({contentType:'application/javascript',body:"document.documentElement.dataset.mrleeAuth='verified'"});
-   if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|card-resample|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
+   if(route.request().resourceType()==='script' && !/\/(?:mrlee-(?:lesson-page|roadmap-bank|vocab-bank|pro-lesson-data|sc-lesson-data|advanced-lesson-data|listening-plus)|deck-state|deck-sync|card-resample|listen|lesson-structure-v1|review|path)\.js(?:\?|$)/.test(url))
      return route.fulfill({contentType:'application/javascript',body:''});
    return route.continue();
  });
@@ -72,7 +88,7 @@ try{
      await page.unroute('**/covers/lesson-01.webp');
    }
    const files=await page.evaluate(async level=>{
-     const {findData,lessonSentences}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
+     const {findData,lessonSentences}=await import(document.querySelector('script[src*="mrlee-lesson-page.js"]').src);
      return Array.from({length:15},(_,i)=>lessonSentences(findData(level,i+1)));
    },cap);
    for(const row of files){assert.equal(row.length,10);for(const item of row){
@@ -86,7 +102,7 @@ try{
    console.log('Level',cap,'15 covers at both widths, 150 local tracks');
  }
  const inventory=await page.evaluate(async()=>{
-   const {milestones,topicDeck,findData,cardPicture}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
+   const {milestones,topicDeck,findData,cardPicture}=await import(document.querySelector('script[src*="mrlee-lesson-page.js"]').src);
    const paths=new Set(), stats={lessons:0,stops:0,cards:0,noPicture:0,images:0,places:0,flags:0,portraits:0,firstLessonHD:0};
    for(let cap=1;cap<=6;cap++)for(let bai=1;bai<=15;bai++){
      const d=findData(cap,bai),all=topicDeck(d).flatMap(g=>g.items),batches=milestones(d);
@@ -169,7 +185,7 @@ try{
  await page.waitForSelector('.studyFront canvas.renderedScene',{timeout:8000});
  await page.locator('.leeStops button').nth(1).click();
  const pairs=await page.evaluate(async()=>{
-   const {milestones,findData}=await import('/mrlee-lesson-page.js?v=20261218-frame2');
+   const {milestones,findData}=await import(document.querySelector('script[src*="mrlee-lesson-page.js"]').src);
    return milestones(findData(1,1))[1].items.map(x=>x.pair);
  });
  for(let j=1;j<pairs.length;j++){
@@ -185,11 +201,18 @@ try{
  }
  await page.waitForSelector('.leeRecap',{timeout:4000});
  console.log('Independent milestones, per-card progress, resampling, review and boundaries passed');
- await page.evaluate(()=>{localStorage.clear();localStorage.setItem('mrlee.deck.topics.v2.1.1','[0,2,4]')});
+ await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('mrlee.deck.topics.v2.1.1','[0,2,4]')});
+ await page.reload();
+ await page.waitForSelector('.leeStops button');
+ assert.equal(await page.locator('.leeDeck progress').getAttribute('value'),'0','Do not assign old shared history to a verified UID');
+ await page.evaluate(()=>{
+   localStorage.setItem('mrlee.deck.v4.'+JSON.stringify(['local-media-test','1.1']),'[0,2,4]');
+ });
  await page.reload();
  await page.waitForSelector('.leeStops button');
  assert.equal(await page.locator('.leeDeck progress').getAttribute('value'),'3');
- await page.evaluate(()=>localStorage.clear());
+ assert.equal(await page.evaluate(()=>localStorage.getItem('mrlee.deck.topics.v2.1.1')),'[0,2,4]');
+ await page.evaluate(()=>{localStorage.clear();sessionStorage.clear()});
  await page.setViewportSize({width:390,height:900});
  assert.equal(words,516);
  console.log('516 vocabulary recordings matched exactly');
