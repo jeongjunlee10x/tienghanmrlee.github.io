@@ -47,7 +47,7 @@ GitHub Actions chỉ xuất **ứng dụng không ký cho iOS Simulator**, khôn
 
 - Android native WebView và iOS WKWebView chỉ cho điều hướng trong đúng `https://mrlee-b6a.pages.dev`; URL ngoài mở trong trình duyệt hệ thống. Không chạy script có quyền native hay lộ token backend.
 - Android chặn SSL không an toàn, tắt mixed content, file access và debugging; iOS ATS mặc định bật HTTPS.
-- Hệ thống chỉ xin quyền **microphone khi học viên chủ động dùng luyện phát âm**; không cấp camera.
+- Chỉ trang MR LEE chính thức được yêu cầu quyền camera và micro. Thiết bị có thể ghi nhớ lựa chọn của người dùng.
 - Đăng nhập email/mật khẩu trong website cần test thực tế. Các cách **đăng nhập OAuth Google/Facebook trên WebView** có thể bị nhà cung cấp chặn, phải tích hợp luồng đăng nhập native/browser đúng quy định trước khi sử dụng.
 - Các mô-đun phụ thuộc API, Cloudflare Turnstile, thanh toán, email links, tải về, game PvP, âm thanh, upload, camera, leaderboard, chấm điểm cần kiểm thử trên điện thoại thật.
 - Apple có thể từ chối bản App Store nếu ứng dụng chỉ bao bọc website, vì yêu cầu chức năng/giá trị tương xứng với một ứng dụng native.

@@ -23,4 +23,9 @@ function classifyUrl(raw) {
   return 'blocked';
 }
 
-module.exports = { HOME, ORIGIN, classifyUrl };
+function mediaLabel(types) {
+  if (!Array.isArray(types) || !types.length || types.some(t => !['audio','video'].includes(t))) return '';
+  if (types.includes('video')) return types.includes('audio') ? 'camera và micro' : 'camera';
+  return 'micro';
+}
+module.exports = { HOME, ORIGIN, classifyUrl, mediaLabel };

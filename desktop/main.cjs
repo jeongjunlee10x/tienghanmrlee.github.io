@@ -1,8 +1,8 @@
 'use strict';
 
 const path = require('node:path');
-const { app, BrowserWindow, Menu, shell, session } = require('electron');
-const { HOME, classifyUrl } = require('./url-policy.cjs');
+const { app, BrowserWindow, Menu, shell, session, dialog } = require('electron');
+const { HOME, classifyUrl, mediaLabel } = require('./url-policy.cjs');
 
 const WINDOW_TITLE = 'TIẾNG HÀN MR LEE';
 const APP_ID = 'vn.mrlee.tienghan';
@@ -26,6 +26,7 @@ function setApplicationMenu() {
       label: 'MR LEE',
       submenu: [
         { label: 'Trang chủ', accelerator: 'Alt+Home', click: goHome },
+        { label: "Tải lại nội dung mới", accelerator: "Ctrl+Shift+U", click: () => mainWindow?.webContents.reloadIgnoringCache() },
         { label: 'Mở website trong trình duyệt', click: () => shell.openExternal(HOME).catch(error => console.error('Cannot open MR LEE website:', error.message)) },
         { type: 'separator' },
         { role: 'quit', label: 'Thoát' }
@@ -120,13 +121,20 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 
-    // Only the official MR LEE origin can request media/notification permissions.
-    // Audio recording is needed by pronunciation exercises; camera access is denied.
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
-      if (classifyUrl(contents.getURL()) !== 'internal') return callback(false);
+      if (!contents || contents.isDestroyed() || classifyUrl(contents.getURL()) !== 'internal' ||
+          details?.isMainFrame !== true || classifyUrl(details.requestingUrl) !== 'internal') {
+        return callback(false);
+      }
       if (permission === 'media') {
-        const types = details?.mediaTypes || [];
-        return callback(types.includes('audio') && !types.includes('video'));
+        const label = mediaLabel(details.mediaTypes);
+        if (!label || !mainWindow || contents !== mainWindow.webContents) return callback(false);
+        const url = contents.getURL();
+        return dialog.showMessageBox(mainWindow, {
+          type: 'question', title: 'Quyền thiết bị', buttons: ['Từ chối', 'Cho phép'],
+          defaultId: 0, cancelId: 0, message: 'Cho phép MR LEE sử dụng ' + label + '?'
+        }).then(({response}) => callback(response === 1 && !contents.isDestroyed() &&
+          contents.getURL() === url), () => callback(false));
       }
       return callback(['notifications', 'clipboard-sanitized-write', 'fullscreen'].includes(permission));
     });
