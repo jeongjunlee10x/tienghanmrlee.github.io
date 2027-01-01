@@ -1,7 +1,9 @@
 /* MR LEE Workbook 10K — supplemental, strictly current-lesson practice.
  * No Spark award or forged grade events: existing verified 15 units are untouched.
  */
-(()=>{'use strict';
+(async()=>{'use strict';
+const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
+
  const $=id=>document.getElementById(id);
  const root=$('work10kPanel'),cap=$('workLevel'),lesson=$('workLesson'),profile=$('workProfile');
  if(!root||!cap||!lesson||!profile)return;
@@ -9,8 +11,8 @@
  let session=null,serial=0;
  const bankKey=()=>cap.value+'-'+lesson.value;
  const historyKey=()=>['MRLEE','WB10K','V1',profile.value.trim().replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,48)||'hocvien-001',cap.value,lesson.value].join('.');
- function getSeen(key=historyKey()){try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{return new Set()}}
- function putSeen(seen,key=historyKey()){try{localStorage.setItem(key,JSON.stringify([...seen]))}catch{}}
+ function getSeen(key=historyKey()){try{return new Set(JSON.parse(practiceDB.getItem(key)||'[]'))}catch{return new Set()}}
+ function putSeen(seen,key=historyKey()){try{practiceDB.setItem(key,JSON.stringify([...seen]))}catch{}}
  function shuffle(list){const items=list.slice();for(let i=items.length-1;i>0;i--){let j;
    if(globalThis.crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);j=a[0]%(i+1)}
    else j=Math.floor(Math.random()*(i+1));
@@ -139,7 +141,7 @@
  });
  $('wb10kReset').addEventListener('click',()=>{
    if(!confirm('Mở vòng luyện mới cho Bài '+lesson.value+'? Lịch sử kết quả của 15 bộ Workbook sẽ không bị xóa.'))return;
-   try{localStorage.removeItem(historyKey())}catch{}
+   try{practiceDB.removeItem(historyKey())}catch{}
    void refresh();
  });
  for(const el of [cap,lesson])el.addEventListener('change',()=>{void refresh()});
