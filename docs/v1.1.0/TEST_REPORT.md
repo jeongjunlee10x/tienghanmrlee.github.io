@@ -32,3 +32,10 @@
 - Bản dựng Pages với Firebase mô phỏng ở 360 và 1366 px. Kiểm tra A → B → A và tiếp tục ở tab thứ hai. Không sử dụng tài khoản học viên.
 - Mỗi tài khoản có một bản nháp phòng luyện trên trình duyệt này. Bắt đầu bài mới cần xác nhận thay thế. Mất điện đột ngột có thể mất phần chữ vừa gõ trong khoảng chờ lưu 180 ms. Chưa đồng bộ bản nháp liên thiết bị. Không dùng đồng hồ hoặc điểm luyện cục bộ để cấp thưởng.
 - Tiếp tục đo trên thiết bị thật, thử kết nối gián đoạn và xác minh đăng nhập bằng tài khoản thử riêng trước nghiệm thu 1.1.0.
+
+### Đợt 09 · Đồng bộ Flashcard · 02/01/2027
+
+- Nền 5e66ddb, dự phòng backup/v110-5e66ddb. Theo dõi Actions, Preview, phát hành web và triển khai quy tắc Firestore riêng tại PR feature/v110-sync-cards.
+- Mỗi tài khoản đã xác minh có một tài liệu riêng cho mỗi bài tại users/{uid}/deckProgress/{cap.bai}. Chỉ gộp chỉ số từ đã thuộc. Vị trí, mặt thẻ và hàng ôn giữ riêng trên trình duyệt. Không cấp điểm qua dữ liệu này.
+- Chạy node tools/check-deck-state.mjs, node tools/check-deck-sync.mjs, node tools/check-learner-store.mjs và node tools/test-score-policy.cjs. Chromium tách biệt 360 và 1366 px cùng danh tính mô phỏng A, 390 px danh tính B. Thử mất mạng, nối lại, không đổi thẻ đang xem, không chuyển tiến độ sang B. Đã sửa lỗi nhận cùng một trạng thái liên tục làm hoãn ghi.
+- Khi mất mạng, mở lại bài trên cùng thiết bị để gửi các từ còn thiếu nếu đã thoát trang. Chưa thử tài khoản học viên thật hoặc thiết bị thật. Không đồng bộ nháp TOPIK qua kênh này.
