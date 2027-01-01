@@ -56,7 +56,44 @@ if(activePage.origin===root.origin && activePage.pathname.startsWith(root.pathna
 const encoder=new TextEncoder();
 async function digest(text){const buffer=await crypto.subtle.digest('SHA-256',encoder.encode(text));return [...new Uint8Array(buffer)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);}
 let checking=false;
-async function checkStatic(manual=false){if(checking||!navigator.onLine)return;checking=true;try{for(const res of resources){const url=new URL(res);url.searchParams.set('_mrlee_updated',String(now()));const r=await fetch(url.href,{cache:'no-store'});if(!r.ok||r.status>=400)continue;const type=r.headers.get('content-type')||'';if(res.pathname.endsWith('.json')&&!type.includes('json'))continue;const body=await r.text();if(body.length>2000000)continue;const hash=await digest(body);const key=`${prefix}:hash:${res.pathname}`;const previous=safeGet(key);if(previous && previous!==hash){addNotice({id:`site:${res.pathname}:${hash}`,title:res.pathname.endsWith('index.html')?'Trang chủ vừa được cập nhật':res.pathname.endsWith('.json')?'Danh mục trường đại học vừa được cập nhật':'Trang nội dung đang xem vừa được cập nhật',body:'Nội dung mới đã được xuất bản. Tải lại trang để xem dữ liệu mới nhất.',href:location.href.split('#')[0]});}safePut(key,hash);}if(manual)showToast('Đã kiểm tra phiên bản website.');}catch(err){if(manual)showToast('Chưa kết nối được để kiểm tra cập nhật.');}finally{checking=false;}}
+async function checkLegacy(manual=false){if(checking||!navigator.onLine)return;checking=true;try{for(const res of resources){const url=new URL(res);url.searchParams.set('_mrlee_updated',String(now()));const r=await fetch(url.href,{cache:'no-store'});if(!r.ok||r.status>=400)continue;const type=r.headers.get('content-type')||'';if(res.pathname.endsWith('.json')&&!type.includes('json'))continue;const body=await r.text();if(body.length>2000000)continue;const hash=await digest(body);const key=`${prefix}:hash:${res.pathname}`;const previous=safeGet(key);if(previous && previous!==hash){addNotice({id:`site:${res.pathname}:${hash}`,title:res.pathname.endsWith('index.html')?'Trang chủ vừa được cập nhật':res.pathname.endsWith('.json')?'Danh mục trường đại học vừa được cập nhật':'Trang nội dung đang xem vừa được cập nhật',body:'Nội dung mới đã được xuất bản. Tải lại trang để xem dữ liệu mới nhất.',href:location.href.split('#')[0]});}safePut(key,hash);}if(manual)showToast('Đã kiểm tra phiên bản website.');}catch(err){if(manual)showToast('Chưa kết nối được để kiểm tra cập nhật.');}finally{checking=false;}}
+const releaseIndex=document.querySelector('meta[name="mr-release-index"]')?.content;
+let lastChecked=0;
+async function checkStatic(manual=false){
+ if(!releaseIndex)return checkLegacy(manual);
+ if(checking||(!manual&&(document.hidden||now()-lastChecked<60000)))return;
+ if(!navigator.onLine){if(manual)showToast('Đang ngoại tuyến. Hãy thử lại khi có mạng.');return}
+ checking=true;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch(new URL('mr-release.json',root),{
+   cache:'no-cache',credentials:'omit',signal:controller.signal
+  });
+  if(!response.ok)throw Error('Không tải được danh sách phiên bản');
+  const versions=await response.json();
+  const page=location.pathname.slice(root.pathname.length).replace(/\.html$/,'');
+  const names=new Set(['index.html','university-map/universities.json']);
+  if(/^[a-z0-9-]+$/.test(page))names.add(page+'.html');
+  for(const name of names){
+   const hash=versions?.[name];
+   if(!/^[a-f0-9]{32}$/.test(hash))continue;
+   const key=prefix+':hash:/'+name;
+   const previous=safeGet(key);
+   if(previous&&previous!==hash){
+    const title=name==='index.html'?'Trang chủ vừa được cập nhật':name.endsWith('.json')?
+     'Danh mục trường đại học vừa được cập nhật':'Trang nội dung đang xem vừa được cập nhật';
+    addNotice({id:'site:/'+name+':'+hash,title,body:'Tải lại sau khi lưu bài để xem bản mới.',
+     href:location.origin+location.pathname,quiet:true});
+   }
+   safePut(key,hash);
+  }
+  lastChecked=now();
+  if(manual)showToast('Đã kiểm tra phiên bản website.');
+ }catch{
+  if(manual)showToast('Chưa kết nối được để kiểm tra cập nhật.');
+ }finally{clearTimeout(timeout);checking=false}
+}
 setInterval(()=>{if(!document.hidden)checkStatic();},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkStatic();});
 window.addEventListener('online',()=>checkStatic());
@@ -81,4 +118,6 @@ async function initFirebase(){if(!isFirebaseConfigured)return;try{
   onAuthStateChanged(auth,user=>{stopOwn.forEach(f=>f());stopOwn=[];userId=user?.emailVerified?user.uid:'';ownItems=userId?safeJSON(safeGet(`${prefix}:user:${userId}`)):[];if(!Array.isArray(ownItems))ownItems=[];render();if(userId)watchOwn(db,userId,onSnapshot,doc);},()=>{userId='';ownItems=[];render();});
  }catch(err){console.warn('[MRLEE] Không khởi tạo được realtime notifications',err);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-checkStatic();initFirebase();
+if(releaseIndex && 'requestIdleCallback' in window)requestIdleCallback(()=>checkStatic(),{timeout:3000});
+else checkStatic();
+initFirebase();

@@ -17,7 +17,10 @@ const current=()=>tabs.includes(location.hash)?location.hash:'#feed';
 let tab=current(),chat=tab==='#chat',targetRoom='',replyDraft=null;
 const comment=$('commentText');
 function clearReply(){comment.value='';replyDraft=null}
-function badge(n){dispatchEvent(new CustomEvent('mr-unread',{detail:n}))}
+function badge(n,alerts=0){
+ dispatchEvent(new CustomEvent('mr-unread',{detail:n}));
+ dispatchEvent(new CustomEvent('mr-social-alerts',{detail:alerts}));
+}
 const audience=$('audience');
 const publicHint='Mọi thành viên đã đăng nhập và tham gia cộng đồng MR LEE đều có thể xem bài viết và biệt danh của bạn.';
 function explain(){
@@ -142,7 +145,7 @@ addEventListener('hashchange',route);
 function openPost(item){
  if(busy)return;
  if(tab!=='#feed'){
-  tab='#feed';chat=false;history.pushState(null,'','#feed');
+  tab='#feed';chat=false;history.pushState(null,'','#feed');dispatchEvent(new Event('mr-social-tab'));
  }
  switchTo('',{focus:item});scrollTo(0,0);
 }
@@ -187,7 +190,8 @@ function activity(){
 }
 function render(){
  layout();activity();directory(data);
- badge(data.contacts.reduce((n,c)=>n+(c.unread||0)+(c.status==='received'?1:0),0));
+ badge(data.contacts.reduce((n,c)=>n+Number(c.unread||0),0),
+  Number(data.alertCount||0)+data.contacts.filter(c=>c.status==='received').length);
  $('join').hidden=true;$('workspace').hidden=false;
  $('me').textContent=data.name;
  $('code').textContent=data.invite;

@@ -1,7 +1,7 @@
 /* MR LEE local MP3 controls */
 (()=>{'use strict';if(window.MRLEE_AUDIO_PLUS)return;
  let rate=1,speaking=false;
- try{const v=Number(localStorage.getItem('mrlee-audio-rate'));if([.5,.7,.75,.85,1,1.15,1.25,1.5].includes(v))rate=v}catch{}
+ try{const v=Number(localStorage.getItem('mrlee-audio-rate'));if([.5,.7,.75,.8,.85,1,1.15,1.25,1.5].includes(v))rate=v}catch{}
  const mk=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls||'';if(text!==undefined)n.textContent=text;return n};
  // Speaker markers are control metadata, never words to pronounce.
  // Preserve ordinary occurrences of 남자/여자 unless followed by a role colon.
@@ -22,10 +22,17 @@
  function enhanceAudio(root=document){const audios=root.querySelectorAll?root.querySelectorAll('audio[controls]'):[];
   for(const audio of audios){if(audio.closest('[data-no-audio-plus]')||audio.dataset.mlAudioUpgraded)continue;audio.dataset.mlAudioUpgraded='1';if(!audio.hasAttribute('preload'))audio.preload='none';audio.setAttribute('playsinline','');
    const host=mk('div','ml-audio-bar');host.setAttribute('aria-label','Tùy chọn nghe');const l=mk('label','','Tốc độ '),s=mk('select');s.setAttribute('aria-label','Tốc độ phát MP3');
-   for(const [value,label] of [['.5','0,5×'],['.7','0,7×'],['.75','0,75×'],['.85','0,85×'],['1','1×'],['1.15','1,15×'],['1.25','1,25×'],['1.5','1,5×']]){const opt=mk('option','',label);opt.value=value;if(Number(value)===rate)opt.selected=true;s.append(opt)}
+   for(const [value,label] of [['.5','0,5×'],['.7','0,7×'],['.75','0,75×'],['.8','0,8×'],['.85','0,85×'],['1','1×'],['1.15','1,15×'],['1.25','1,25×'],['1.5','1,5×']]){const opt=mk('option','',label);opt.value=value;if(Number(value)===rate)opt.selected=true;s.append(opt)}
    s.addEventListener('change',()=>{rate=Number(s.value);try{localStorage.setItem('mrlee-audio-rate',String(rate))}catch{}audio.playbackRate=rate});l.append(s);
    const replay=mk('button','','↻ Phát lại');replay.type='button';replay.addEventListener('click',()=>{audio.currentTime=0;audio.playbackRate=rate;audio.play().catch(()=>{message.textContent='Không thể phát MP3 này; kiểm tra tên tệp và máy chủ.'})});
-   const message=mk('span','ml-audio-message');message.setAttribute('role','status');message.setAttribute('aria-live','polite');audio.addEventListener('error',()=>{message.textContent='Không tải được file MP3. Hãy thử tải lại trang hoặc báo tên bài học cho quản trị viên.'});audio.addEventListener('play',()=>{stop();message.textContent='';audio.playbackRate=rate;document.querySelectorAll('audio').forEach(a=>{if(a!==audio&&!a.paused)a.pause()})});
+   const message=mk('span','ml-audio-message');message.setAttribute('role','status');message.setAttribute('aria-live','polite');audio.addEventListener('error',()=>{message.textContent='Không tải được file MP3. Hãy thử tải lại trang hoặc báo tên bài học cho quản trị viên.'});audio.addEventListener('play',()=>{
+     if(audio.paused)return;
+     stop();message.textContent='';
+     const speed=Number(audio.dataset.mrRequestedSpeed)||rate;
+     delete audio.dataset.mrRequestedSpeed;
+     audio.playbackRate=speed;
+     for(const opt of s.options)opt.selected=Number(opt.value)===speed;
+     document.querySelectorAll('audio').forEach(a=>{if(a!==audio&&!a.paused)a.pause()})});
    audio.addEventListener('waiting',()=>{if(!audio.paused)message.textContent='Đang tải âm thanh…';});
    audio.addEventListener('playing',()=>{message.textContent='';});
    const toggle=mk('button','','▶ Phát / Tạm dừng');
