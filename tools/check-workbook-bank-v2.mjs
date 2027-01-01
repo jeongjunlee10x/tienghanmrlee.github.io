@@ -98,7 +98,7 @@ for(const fragment of [
  'id="wb10kGame"','id="wb10kCount"','assets/workbook-v2/practice.js',
  'assets/workbook-v2/practice.css','mrlee-bai-tap-pro.js','assets/quest/quest.js'
 ])assert(html.includes(fragment),'missing integration '+fragment);
-assert(html.includes('assets/workbook-v2/practice.js?v=20261121-answer-progress-v3'),
+assert(html.includes('assets/workbook-v2/practice.js?v=20270102-progress'),
  'Workbook must load the answered-only progress runtime, not a cached older script');
 assert(read('mrlee-bai-tap-pro.js').includes("type:'work'") && read('mrlee-bai-tap-pro.js').includes('if(!stats.skipped)'), 'All six responses required for weekly Quest');
 const js=read('assets/workbook-v2/practice.js');

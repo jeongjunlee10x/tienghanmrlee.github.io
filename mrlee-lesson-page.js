@@ -7157,11 +7157,18 @@ async function renderWorkbook(d,units){
   const practiceDB=await import(new URL('assets/studio/learner-store.js',document.baseURI).href).then(m=>m.currentStore());
   const profile=(()=>{try{return practiceDB.getItem('MRLEE.PRO.PROFILE')||'hocvien-001'}catch{return 'hocvien-001'}})();
   let progress={};try{progress=JSON.parse(practiceDB.getItem(`MRLEE.PRO.WORKBOOK.${profile}.${d.cap}.${d.bai}`)||'{}')}catch{}
+  function paint(progress){
   target.innerHTML=units.map((ex,i)=>{
     const done=progress[ex.id];
     const url=`mrlee-bai-tap-pro.html?cap=${d.cap}&bai=${d.bai}&tap=${i+1}`;
     return `<a class="mr-new-btn" href="${url}" style="display:block;text-align:left;padding:12px;min-width:170px;max-width:100%;white-space:normal">${i+1}. ${esc(ex.title)}<br><small>${ex.questions.length} câu · ${done?`Điểm tốt nhất ${done.best}/6`:'Chưa làm'}</small></a>`;
   }).join('');
+  }
+  paint(progress);
+  if(practiceDB.cloud){
+    const key='MRLEE.PRO.WORKBOOK.'+profile+'.'+d.cap+'.'+d.bai;
+    import('./assets/studio/practice-cloud.js').then(m=>m.watchWorkbook(practiceDB,key,units,paint,()=>{})).catch(()=>{});
+  }
 }
 
 const room=document.body?.dataset?.room;

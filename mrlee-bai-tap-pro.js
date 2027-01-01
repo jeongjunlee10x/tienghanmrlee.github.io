@@ -9,10 +9,33 @@ const lv=$('workLevel'),les=$('workLesson'),profile=$('workProfile');
 function sprofile(){return (profile.value.trim()||'hocvien-001').replace(/[^\w-]/g,'_').slice(0,48)}
 function key(){return `MRLEE.PRO.WORKBOOK.${sprofile()}.${lv.value}.${les.value}`}
 function read(){try{return JSON.parse(practiceDB.getItem(key())||'{}')}catch{return {}}}
-function save(unitId,value){const curr=read();curr[unitId]=value;try{practiceDB.setItem(key(),JSON.stringify(curr));practiceDB.setItem('MRLEE.PRO.PROFILE',sprofile())}catch(e){console.warn('Khong luu duoc tien do',e)}}
+let sync,serial=0;
+async function connectWorkbook(d){
+ const run=++serial;
+ sync?.close();sync=null;
+ if(!practiceDB.cloud||!d)return;
+ const scope=key(),summary=$('workSummary');
+ let status=$('workSync');
+ if(!status){status=document.createElement('small');status.id='workSync';summary.after(status)}
+ status.textContent='Đang kiểm tra tiến độ…';
+ try{
+   const {watchWorkbook}=await import(new URL('assets/studio/practice-cloud.js',document.baseURI).href);
+   if(run!==serial||key()!==scope)return;
+   sync=watchWorkbook(practiceDB,scope,d.exercises,h=>{
+     if(key()!==scope)return;
+     summary.textContent='Đã hoàn thành '+d.exercises.filter(e=>h[e.id]).length+'/15 bộ · 90 câu · 10 câu nghe ở trang học.';
+     const buttons=$('workList').querySelectorAll('button');
+     d.exercises.forEach((e,i)=>{
+       const small=buttons[i]?.querySelector('small');
+       if(small&&h[e.id])small.textContent='6 câu · Điểm tốt nhất '+h[e.id].best+'/6';
+     });
+   },text=>{if(run===serial)status.textContent=text});
+ }catch{if(run===serial)status.textContent='Chờ đồng bộ điểm luyện'}
+}
+function save(unitId,value){const curr=read();curr[unitId]=value;try{practiceDB.setItem(key(),JSON.stringify(curr));practiceDB.setItem('MRLEE.PRO.PROFILE',sprofile());sync?.kick()}catch(e){console.warn('Khong luu duoc tien do',e)}}
 function current(){return db[`${lv.value}-${String(les.value).padStart(2,'0')}`]}
 function populate(){const retain=Number(les.value)||1;les.replaceChildren();for(let i=1;i<=15;i++){const opt=new Option('Bài '+i,String(i));les.add(opt)}les.value=String(retain);refresh()}
-function refresh(){const d=current(),history=read();selected=null;progress=0;stats={correct:0,wrong:0,skipped:0};if(!d){$('workSummary').textContent='Chưa tìm thấy dữ liệu cấp và bài này.';return}
+function refresh(){const d=current(),history=read();void connectWorkbook(d);selected=null;progress=0;stats={correct:0,wrong:0,skipped:0};if(!d){$('workSummary').textContent='Chưa tìm thấy dữ liệu cấp và bài này.';return}
  document.title=`Bài ${les.value} – 15 bộ bài tập | MR LEE`;
  $('workHeading').textContent=`Cấp ${lv.value} · Bài ${les.value}: ${d.title}`;
  $('backToLesson').href=`bai-workbook.html?cap=${lv.value}&bai=${les.value}`;
