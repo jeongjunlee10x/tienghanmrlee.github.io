@@ -3,6 +3,10 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const previewPath='assets/branding/logo-mrlee-288.png';
+assert.equal(createHash('sha256').update(fs.readFileSync(previewPath)).digest('hex'),
+ '74e564702403fb9651c745a81a850ee848f2aa3285aaf780cf9f79dfa97a2720','Unexpected logo derivative');
 import {chromium} from 'playwright';
 
 fs.mkdirSync('artifacts/home-brand',{recursive:true});
@@ -37,7 +41,7 @@ try{
      color:s.color,
      fontSize:parseFloat(s.fontSize),
      imageLoaded:logo.complete&&logo.naturalWidth>0,
-     imageSrc:logo.currentSrc,
+     imageSrc:logo.currentSrc,original:logo.src,naturalWidth:logo.naturalWidth,
      brand:{x:b.x,right:b.right,width:b.width,bottom:b.bottom},
      logo:{x:l.x,right:l.right,bottom:l.bottom},
      title:{x:t.x,right:t.right,width:t.width,height:t.height,bottom:t.bottom},
@@ -53,7 +57,8 @@ try{
    assert.equal(result.theme,theme,'Incorrect theme');
    assert(result.displayed!=='none'&&result.visibility==='visible'&&result.opacity>.9,
     'Brand title is hidden '+JSON.stringify(result));
-   assert(result.imageLoaded&&result.imageSrc.includes('logo-mrlee.png'),
+   assert(result.imageLoaded&&new URL(result.original).pathname==='/assets/branding/logo-mrlee.png'
+    &&result.imageSrc===new URL(previewPath,page.url()).href&&result.naturalWidth===288,
     'Original meme image missing '+JSON.stringify(result));
    assert(result.fontSize>=12&&result.title.width>70&&result.title.height>=16,
     'Brand text too small or collapsed '+JSON.stringify(result));
