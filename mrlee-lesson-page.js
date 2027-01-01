@@ -6907,27 +6907,22 @@ function milestones(d){
  }
  return blocks;
 }
-function renderVocab(d){
+async function renderVocab(d){
  const box=$('lessonVocab'), hint=$('lessonVocabHint');
  const groups=milestones(d), ordered=groups.flatMap(g=>g.items);
  const cards=ordered.map(x=>x.pair),n=cards.length;
  $('lessonVocabHeading').textContent='Bài '+d.bai+' · '+d.title;
  if(!n){hint.textContent='Chưa có từ vựng.';return}
- const id=d.cap+'.'+d.bai, storedKey='mrlee.deck.topics.v2.'+id;
- const cursorKey='mrlee.deck.cursor.v3.'+id;
- let save=true,known=new Set(),resume;
- try{
-   const data=JSON.parse(localStorage.getItem(storedKey));
-   const old=Number(localStorage.getItem('mrlee.deck.v1.'+id));
-   if(Array.isArray(data))known=new Set(data.filter(k=>Number.isInteger(k)&&k>=0&&k<n));
-   else if(Number.isInteger(old)&&old>0&&old<=n)known=new Set(Array.from({length:old},(_,j)=>j));
-   resume=JSON.parse(localStorage.getItem(cursorKey));
- }catch{save=false}
+ const id=d.cap+'.'+d.bai;
+ const {deckOwner,deckState}=await import('./assets/studio/deck-state.js');
+ const owner=await deckOwner(box);
+ const state=deckState(owner,id,cards);
+ const {known,cursor:resume}=state;
  const learned=j=>known.has(ordered[j].index);
  const count=g=>g.items.filter(x=>known.has(x.index)).length;
  const section=j=>groups.find(g=>j>=g.start&&j<g.start+g.items.length);
  const firstOpen=g=>g.start+Math.max(0,g.items.findIndex(x=>!known.has(x.index)));
- let i=ordered.findIndex(x=>x.index===resume),flipped=false;
+ let i=ordered.findIndex(x=>x.index===resume),flipped=state.flipped;
  if(i<0)i=Math.max(0,ordered.findIndex(x=>!known.has(x.index)));
  function menu(){
    const active=section(i);
@@ -6937,13 +6932,21 @@ function renderVocab(d){
    }).join('')+'</nav><div class="leeMilestone"><b>'+esc(active.vi)+'</b><span>Từ '+(active.start+1)+'–'+(active.start+active.items.length)+'</span></div>';
  }
  let review=null;
- function reviewBatch(topic){
+ function reviewBatch(topic,previous=null){
    const group=topic.items.map(x=>x.pair);
    const shuffle=list=>{for(let j=list.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[list[j],list[k]]=[list[k],list[j]]}return list};
-   const queue=shuffle([...group]),total=queue.length;
-   let tries=0;
+   const total=group.length;
+   const restored=previous?.topic===topic.number && Array.isArray(previous.queue)
+      && previous.queue.length>0 && new Set(previous.queue).size===previous.queue.length
+      && previous.queue.every(j=>Number.isInteger(j)&&j>=0&&j<total);
+   const queue=restored ? previous.queue.map(j=>group[j]) : shuffle([...group]);
+   let tries=restored && Number.isSafeInteger(previous.tries) ? previous.tries : 0;
+   function saveReview(){
+     state.remember(ordered[i].index,false,{topic:topic.number,queue:queue.map(x=>group.indexOf(x)),tries});
+   }
    function ask(){
      if(!queue.length){
+       state.remember(ordered[i].index,false);
        window.MRLeeMotion?.complete();
        const next=groups.slice(topic.number).concat(groups.slice(0,topic.number-1)).find(g=>count(g)<g.items.length);
        box.innerHTML=`<div class="leeDeck leeRecap" data-no-tts>${menu()}<h4>✓ Hoàn thành mốc ${topic.number}</h4><p>Đã ôn ${total} từ trong ${tries} lượt. ${next?'':'Đã thuộc toàn bộ từ vựng của bài.'}</p><button data-act="topic" data-start="${topic.start}">Ôn lại mốc này</button> ${next?'<button class="leeNext" data-act="topic" data-start="'+next.start+'">Học mốc '+next.number+' →</button>':''}</div>`;
@@ -6951,6 +6954,7 @@ function renderVocab(d){
        box.querySelector('.leeRecap > button').focus({preventScroll:true});
        return;
      }
+     saveReview();
      const [word,answer]=queue[0];
      const others=[...new Set(group.map(x=>x[1]).filter(v=>v!==answer))];
      const options=shuffle([answer,...shuffle(others).slice(0,3)]);
@@ -6959,7 +6963,7 @@ function renderVocab(d){
      review=b=>{
        tries++;
        window.MRLeeMotion?.answer(options[Number(b.dataset.choice)]===answer);
-       if(options[Number(b.dataset.choice)]!==answer){b.disabled=true;box.querySelector('[role=status]').textContent='Chưa đúng. Hãy chọn lại nhé.';return}
+       if(options[Number(b.dataset.choice)]!==answer){saveReview();b.disabled=true;box.querySelector('[role=status]').textContent='Chưa đúng. Hãy chọn lại nhé.';return}
        queue.shift();ask();
      };
    }
@@ -6968,17 +6972,17 @@ function renderVocab(d){
  function draw(){
  const [ko,vi]=cards[i], current=section(i), size=current.items.length;
  const done=count(current),last=i===current.start+size-1;
- try{localStorage.setItem(cursorKey,JSON.stringify(ordered[i].index))}catch{save=false}
- hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(save?'':' Không thể lưu tiến độ trên thiết bị này.');
+ state.remember(ordered[i].index,flipped);
+ hint.textContent='Lật thẻ để xem nghĩa. Chọn “Đã thuộc” để mở từ tiếp theo.'+(state.saved?'':' Không thể lưu tiến độ trên thiết bị này.');
  box.innerHTML=`<div class="leeDeck" data-turn="true" data-no-tts data-no-audio-plus>${menu()}<div class="leeRow"><span>Thẻ ${i-current.start+1} / ${size}</span><span>${done===size?'✓ Đã thuộc mốc':done+' từ đã thuộc'}</span></div>
  <progress value="${done}" max="${size}" aria-label="Số từ đã thuộc trong mốc"></progress>
  <button class="leeFace" type="button" data-act="flip" aria-pressed="${flipped}">
  <span class="studyTurn">
- <span class="studySide studyFront" aria-hidden="false">
+ <span class="studySide studyFront" aria-hidden="${flipped}">
  ${ordered[i].example?'<span class="leeCounter" lang="ko">'+esc(ordered[i].example)+'</span>':cardPicture(ko,vi)}
  <strong class="mr-sc-vocab-word" lang="ko">${esc(ko)}</strong>
  <small>Chạm để xem nghĩa</small></span>
- <span class="studySide studyBack" aria-hidden="true">
+ <span class="studySide studyBack" aria-hidden="${!flipped}">
  <small lang="ko">${esc(ko)}</small>
  <strong>${esc(vi)}</strong>
  <small>Lật lại để ôn từ</small></span>
@@ -7002,6 +7006,7 @@ function renderVocab(d){
    (pic.closest(".scenePlate")||pic).remove();
  },true);
  box.onclick=e=>{
+ if(owner && !owner.valid())return;
  if(review){const choice=e.target.closest('[data-choice]');if(choice&&!choice.disabled)review(choice);return}
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
  const a=b.dataset.act;
@@ -7012,6 +7017,7 @@ function renderVocab(d){
  window.LeeListen.cancel();
  if(a==='flip'){
  flipped=!flipped;
+ state.remember(ordered[i].index,flipped);
  b.setAttribute('aria-pressed',String(flipped));
  b.querySelector('.studyFront').setAttribute('aria-hidden',String(flipped));
  b.querySelector('.studyBack').setAttribute('aria-hidden',String(!flipped));
@@ -7030,8 +7036,7 @@ function renderVocab(d){
  }else if(a==='next'){
    if(flipped)window.dispatchEvent(new CustomEvent('mrlee-quest',{detail:{type:'vocab',key:id,index:ordered[i].index}}));if(!learned(i)){
      if(!flipped)return;
-     known.add(ordered[i].index);
-     try{localStorage.setItem(storedKey,JSON.stringify([...known]))}catch{save=false}
+     state.mark(ordered[i].index);
      if(count(current)===current.items.length){flipped=false;reviewBatch(current);return}
      i=firstOpen(current);
    }else if(i<current.start+current.items.length-1)i++;
@@ -7041,7 +7046,8 @@ function renderVocab(d){
  flipped=false;
  draw();box.querySelector('.leeFace').focus({preventScroll:true});
  };
- draw();
+ if(state.review && count(section(i))===section(i).items.length)reviewBatch(section(i),state.review);
+ else draw();
 }
 let recorder=null,parts=[],activeAudio=null;
 async function toggleRecord(btn,play){

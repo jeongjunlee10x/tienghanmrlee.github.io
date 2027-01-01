@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {deckState} from '../assets/studio/deck-state.js';
+
+function storage() {
+ const entries=new Map();
+ return {getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)};
+}
+globalThis.localStorage=storage();
+globalThis.sessionStorage=storage();
+const cards=Array(20);
+let current='one';
+const owner=uid=>({uid,valid:()=>current===uid});
+const deck=(uid='one',id='1.1')=>deckState(owner(uid),id,cards);
+localStorage.setItem('mrlee.deck.topics.v2.1.1','[0,1,2]');
+const first=deck();
+assert.equal(first.known.size,0);
+first.mark(2);
+first.remember(7,true);
+assert.equal(deck().cursor,7);
+assert.ok(deck().flipped);
+assert.equal(deck('one','1.2').cursor,null);
+current='two';
+assert.equal(deck('two').cursor,null);
+assert.equal(deck('two').known.size,0);
+first.mark(9);
+first.remember(9,false);
+deck('two').mark(5);
+current='one';
+assert.deepEqual([...deck().known],[2]);
+assert.equal(deck().cursor,7);
+const second=deck();
+deck().mark(3);
+second.mark(4);
+assert.deepEqual([...deck().known].sort(),[2,3,4]);
+const review={topic:1,queue:[3,1,0],tries:1};
+second.remember(3,false,review);
+assert.deepEqual(deck().review,review);
+globalThis.sessionStorage=storage();
+assert.equal(deck().cursor,3);
+assert.equal(deck().review,undefined);
+assert.equal(localStorage.getItem('mrlee.deck.topics.v2.1.1'),'[0,1,2]');
+globalThis.localStorage={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};
+const temp=deck();
+temp.mark(3);
+temp.remember(3,false);
+assert.ok(temp.known.has(3) && !temp.saved);
+console.log('PASS isolated deck, stale owner, tab recovery, legacy data and blocked storage');
