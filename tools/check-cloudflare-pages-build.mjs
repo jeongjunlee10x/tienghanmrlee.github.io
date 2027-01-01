@@ -9,6 +9,11 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(fileURLToPath(import.meta.url),'../..');
 const dist=join(root,'dist');
+const installerPage=await readFile(join(dist,'tai-ung-dung.html'),'utf8');
+const downloads=[...installerPage.matchAll(/class="primary package-link" href="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(downloads,['x64-Setup.exe','Android.apk'].map(suffix=>
+ 'https://github.com/jeongjunlee10x/tienghanmrlee.github.io/releases/download/app-v1.0.2/MR-LEE-1.0.2-'+suffix),
+ 'Keep the full verified GitHub release URLs in the Pages build');
 const files=[];
 async function walk(dir){
  for(const e of await readdir(dir,{withFileTypes:true})){

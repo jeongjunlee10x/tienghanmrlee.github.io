@@ -23,6 +23,8 @@ function update(){
   $('#'+el.dataset.os).hidden=!selected;
  }
  const compatible=choice&&choice!=='ios'&&platform===choice;
+ const webHeading=choice&&$('#'+choice+' .web-method');
+ if(webHeading&&webHeading.nextElementSibling!==button)webHeading.after(button);
  button.hidden=!(compatible&&prompt&&!installed);
  info.textContent=!choice?'Chọn PC, Android hoặc iOS ở trên.':installed?'Bạn đang sử dụng ứng dụng web.':platform&&platform!==choice?'Hãy mở trang này trên thiết bị đã chọn để cài đặt.':'';
 }

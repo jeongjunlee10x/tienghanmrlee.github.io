@@ -281,7 +281,8 @@ const workers=Array.from({length:16},async()=>{
   const original=item.rel===unifiedPath ? joinedCSS : await readFile(item.abs,'utf8');
   let next=original.replaceAll(oldOrigin+'/',origin+'/')
                    .replaceAll(oldOrigin,origin)
-                   .replaceAll(oldRoot,'/');
+                   // A GitHub Release contains the repository name, not a Pages base path.
+                   .replaceAll(oldRoot,(match,pos,text)=>text.slice(0,pos).endsWith('https://github.com/jeongjunlee10x')?match:'/');
   if(item.ext==='.html'&&!item.rel.includes('/')&&!/^(admin|google|404|dang-nhap|auth-|reset-|oauth|ai-mrlee)/.test(item.rel)&&next.includes('</body>')&&!next.includes('assets/quest/quest.js')){
     next=next.replace(/<script[^>]+assets\/mrlee-score-v12\/widget\.js[^>]*><\/script>/g,'')
       .replace('</body>','<script type="module" src="assets/quest/quest.js"></script></body>');
