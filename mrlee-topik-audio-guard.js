@@ -5,6 +5,33 @@
   const folder = 'MRLEE_AUDIO/';
   let fallbackPromise;
   const all = new Set();
+  let active=null, requestId=0, warm=null;
+  const direct = raw => {
+    if(!raw)return '';
+    try{
+      const url=new URL(raw,location.href);
+      return url.origin===location.origin && /^\/MRLEE_AUDIO\/03_TOPIK\/[a-zA-Z0-9_/-]+\.mp3$/.test(url.pathname)?url.href:'';
+    }catch{return ''}
+  };
+  function stop(){
+    requestId++;
+    if(active)active.pause();
+    active=null;
+  }
+  function preloadNext(audio){
+    const net=navigator.connection;
+    if(document.hidden || !navigator.onLine || net?.saveData || /2g/.test(net?.effectiveType||''))return;
+    const list=[...all].filter(a=>a.isConnected);
+    const next=list[list.indexOf(audio)+1];
+    const src=direct(audio.dataset.nextSrc || next?.src);
+    if(!src||warm?.src===src)return;
+    if(next && next.src===src){
+      if(!next.readyState)next.preload='auto';
+    }else{
+      warm=new Audio(); warm.preload='auto'; warm.src=src;
+    }
+  }
+  addEventListener('pagehide',()=>{stop();warm=null});
   const fallbackMap = () => {
     if (!fallbackPromise) fallbackPromise = fetch('MRLEE_AUDIO/catalog.json', {cache: 'force-cache'})
       .then(r => { if (!r.ok) throw Error('Catalog HTTP ' + r.status); return r.json(); })
@@ -61,14 +88,18 @@
   function attach(audio) {
     if (audio.dataset.mrleeTopikGuard === '1') return;
     const path = oldPath(audio.currentSrc || audio.getAttribute('src') || audio.querySelector('source')?.src || '');
-    if (!path) return;
+    if (!path && !direct(audio.src)) return;
     audio.dataset.mrleeTopikGuard = '1';
     audio.dataset.mrleeTopikSource = path;
     all.add(audio);
+    audio.addEventListener('playing',()=>preloadNext(audio),{once:true});
     audio.addEventListener('play', () => {
+      if(audio.paused)return;
+      if(active!==audio){stop();active=audio}
       for (const other of all) if (other !== audio && !other.paused) other.pause();
     });
     audio.addEventListener('error', async () => {
+      if(!path)return;
       const fixed = await tryFallback(audio, path, false);
       if (!fixed) showError(audio, 'Không tải được MP3. Hãy kiểm tra đường dẫn và trang kiểm tra âm thanh TOPIK.');
     });
@@ -85,7 +116,7 @@
     for (const r of records) for (const node of r.addedNodes) {
       if (node.nodeType === 1) scan(node);
     }
-    for (const audio of all) if (!audio.isConnected) all.delete(audio);
+    for (const audio of all) if (!audio.isConnected) {audio.pause();if(active===audio)stop();all.delete(audio)}
   });
   function init() { scan(); observer.observe(document.body, {subtree: true, childList: true}); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});
@@ -95,17 +126,22 @@
     const sources = window.MRLEE_TOPIK_V11_AUDIO?.sources || window.MRLEE_TOPIK_AUDIO_V8?.sources || {};
     const src = sources[id];
     if (!src) throw Error('Không có đường dẫn MP3 cho ' + id);
-    const player = new Audio(src);
+    stop();const ticket=requestId;
+    const player = active = new Audio(src);
     player.playbackRate = Number.isFinite(+rate) ? Math.max(.5, Math.min(1.5, +rate)) : 1;
-    try { await player.play(); return player; }
+    try { await player.play(); return ticket===requestId?player:null; }
     catch (error) {
-      const path = oldPath(src), map = await fallbackMap();
+      if(ticket!==requestId||error.name==='AbortError')return null;
+      const path=oldPath(src);
+      if(!path)throw error;
+      const map=await fallbackMap();
+      if(ticket!==requestId)return null;
       const other = map.get(path);
       if (!other) throw Error('Không phát được MP3 ' + id + ': ' + error.message);
       player.src = other;
-      try { await player.play(); return player; }
-      catch { throw Error('Không phát được cả MP3 gốc và bản sao ' + id); }
+      try { await player.play(); return ticket===requestId?player:null; }
+      catch { if(ticket!==requestId)return null;throw Error('Không phát được cả MP3 gốc và bản sao ' + id); }
     }
   }
-  window.MRLEE_TOPIK_AUDIO_GUARD = {play, scan};
+  window.MRLEE_TOPIK_AUDIO_GUARD = {play, scan, stop};
 })();

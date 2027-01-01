@@ -300,7 +300,7 @@ const workers=Array.from({length:16},async()=>{
    if(!item.rel.includes("/")&&/^game-/.test(item.rel)){
     next=next.replace('</head>','<link rel="stylesheet" href="/assets/arena/game-mode.css"><script defer src="/assets/arena/game-mode.js"></script></head>');
    }
-   if(/^(index|future|hoc-tieng-han|cong-dong|bang-diem-tuan-v12|tuyen-sinh|tra-cuu-truong-dai-hoc|kiem-tra-online|kiem-tra-topik|tai-ung-dung)\.html$/.test(item.rel))next=next.replace('</body>','<script defer src="/assets/community/nav.js"></script></body>');
+   if(/^(index|future|hoc-tieng-han|hoc-theo-bai|trung-tam-hoc-vien|cong-dong|bang-diem-tuan-v12|tuyen-sinh|tra-cuu-truong-dai-hoc|kiem-tra-online|kiem-tra-topik|tai-ung-dung)\.html$/.test(item.rel))next=next.replace('</body>','<script defer src="/assets/community/nav.js?v=110"></script></body>');
    if(['index.html','future.html'].includes(item.rel))next=next.replaceAll('<a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>','<a href="tra-cuu-truong-dai-hoc.html">Tra cứu trường</a><a href="ban-do-dai-hoc-han-quoc.html">Bản đồ đại học</a>');
    if(item.rel==='admin.html')next=next.replace('<div class="topbar-right">','<div class="topbar-right"><button id="manageSchools" type="button">Quản lý trường</button>').replace('</body>','<script defer src="assets/uni/manage.js"></script></body>');
   }
@@ -309,6 +309,8 @@ const workers=Array.from({length:16},async()=>{
   next=addBrandStructuredData(next,item.rel);
   next=addEditorialStructuredData(next,item.rel);
   if(item.ext==='.html'){
+   next=next.replace(/(src="(?:mrlee-topik-(?:v7|v10|v11|audio-guard|v11-audio|v8-audio-manifest)|mrlee-listening-plus|assets\/mrlee-live\/live|\/assets\/community\/client)\.js)(?:\?[^"]*)?"/g,'$1?v=110"');
+   if(next.includes('assets/mrlee-live/live.js'))next=next.replace('</head>','<meta name="mr-release-index" content="/mr-release.json"></head>');
    next=normalizePublicSeoUrls(next).replace(/assets\/mrlee-ui2027\/v3-unified\.css\?v=[\w.-]+/g, unifiedPath+'?v='+styleVersion);
   }
   // Existing GitHub Pages root is unchanged; only Cloudflare output differs.
@@ -317,6 +319,19 @@ const workers=Array.from({length:16},async()=>{
 });
 await Promise.all(workers);
 const uni=await buildSchools(root,out,origin);
+
+// Revalidate one public index instead of fetching the homepage and full school
+// catalogue on every visit. Only store content fingerprints, never user data.
+const monitored=input.map(x=>x.rel).filter(name=>/^[a-z0-9-]+\.html$/.test(name) &&
+ !/^(admin|auth-|quan-tri|dang-nhap|reset-|google|404)/.test(name)).sort();
+monitored.push('university-map/universities.json');
+const signatures={};
+for(const name of monitored){
+ const content=await readFile(join(out,name));
+ signatures[name]=createHash('sha256').update(content).digest('hex').slice(0,32);
+}
+const releaseIndex=JSON.stringify(signatures);
+await writeFile(join(out,'mr-release.json'),releaseIndex);
 
 // The rewrite handles long-standing absolute links to the original project path.
 await writeFile(join(out,'_redirects'),
@@ -344,9 +359,9 @@ await writeFile(join(out,'sitemap.xml'),sitemap,'utf8');
 await writeFile(join(out,'robots.txt'),
  'User-agent: *\nAllow: /\n'+
  `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-universities.xml\n`,'utf8');
-const count=input.length+4+uni.files; // _redirects, _headers, sitemap.xml, robots.txt
+const count=input.length+5+uni.files; // _redirects, _headers, sitemap.xml, robots.txt, mr-release.json
 if(count>maxFiles)throw new Error('Output exceeds Cloudflare free safety threshold');
-const bytes=uni.bytes+input.reduce((n,f)=>n+f.size,0);
+const bytes=Buffer.byteLength(releaseIndex)+uni.bytes+input.reduce((n,f)=>n+f.size,0);
 const mp3=input.filter(f=>f.ext==='.mp3').length;
 const summary={
  files:count,mp3,miB:+(bytes/1048576).toFixed(2),
