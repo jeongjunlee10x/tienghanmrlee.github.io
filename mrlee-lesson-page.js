@@ -7228,6 +7228,7 @@ function lessonSkills(nav){
  if(room==='nghe-noi'){
    const extra=document.createElement('details');
    extra.className='skillExtra';
+   extra.open=!p.has('skill');
    const summary=document.createElement('summary');
    summary.textContent='Luyện thêm · 10 câu nghe, ghi âm và đối chiếu';
    extra.append(summary);old.before(extra);extra.append(old);
