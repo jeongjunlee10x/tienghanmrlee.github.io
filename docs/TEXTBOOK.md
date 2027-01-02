@@ -19,7 +19,7 @@ Danh sách Drive có phân trang. Cần kiểm tra tiếp số track và ghép t
 
 ## Bản đồ bài
 
-assets/textbook/index.json lưu lần lượt tên Hàn, tên Việt, trang đầu theo mục lục sách chính và bài tập. Vị trí bắt đầu từ 0 bằng (quyển − 1) × 15 + số bài − 1. Đối chiếu mục lục ở trang PDF 13–14 và trang PDF 5 của sách bài tập. Trang trong giao diện là số trang in. Quyển 5 bài 10 theo mục lục ghi 178, cần kiểm tra thân bài.
+assets/textbook/index.json lưu lần lượt tên Hàn, tên Việt, trang đầu theo mục lục sách chính và bài tập. Vị trí bắt đầu từ 0 bằng (quyển − 1) × 15 + số bài − 1. Đối chiếu mục lục ở trang PDF 13–14 và trang PDF 5 của sách bài tập. Trang trong giao diện là số trang in. Quyển 5 bài 10 bắt đầu ở trang in 179 (PDF 180), đã sửa sau khi kiểm tra thân bài.
 
 assets/textbook/{quyển}-{bài}.json là học liệu bổ sung do MR LEE biên soạn, không phải phiên bản số hóa toàn văn. Mỗi tệp có một từ, một cấu trúc gợi ý và hội thoại ngắn. Không coi số thứ tự bài thuộc tài khoản MR LEE là tương đương giáo trình ở cấp 3–6. Bản nháp lưu cục bộ theo UID. Không cộng thưởng.
 
@@ -39,3 +39,11 @@ Mốc khôi phục backup/sc1-8ee5975. Đối chiếu trang in 39–41, 48, lờ
 |48|011, 012, 013|Nối âm, nhắc lại, đọc đoạn|
 
 Đối chiếu số và tên tệp Drive. Chín MP3 tải và giải mã được tại lúc thử, chưa nghe kiểm từng câu. Người học chủ động mở Drive hoặc trình phát nhúng. Không sao chép audio sách vào kho mã nguồn. Điều khiển A–B dùng cho 84 clip MR LEE ở 30 bài sơ cấp và tệp do người học chọn trên máy, không điều khiển khung Drive. Kiểm tra tĩnh bằng node tools/check-textbook.mjs. Tiếp tục kiểm chứng từng lời thoại, nguồn ảnh, bài tập và âm thanh của các bài còn lại. Cần thử lại trên thiết bị thật và kiểm tra đồng bộ trước khi mở rộng chấm điểm.
+
+## Học trực tiếp từ Bộ sách · 02/01/2027
+
+Vào /bo-sach → Học trực tiếp → chọn bài → chọn kỹ năng → Học theo sách → Xem tại đây. Nhập số trang PDF được chỉ dẫn vào ô trang của Google Drive. Khi đổi mục trong cùng quyển, khung giữ nguyên để tránh tải lại sách. Nhập số mới để chuyển trang. Mở riêng khi khung bị chặn. Vở ghi lưu theo tài khoản trên cùng trình duyệt.
+
+[Tra cứu số trang](TEXTBOOK_PAGES.csv) gồm 540 mốc kỹ năng, 30 phần phát âm, 90 phần văn hóa và 90 mốc workbook. Xác định theo vùng tiêu đề bản quét, kiểm tra trực quan các ngoại lệ. Mỗi hàng index.json bổ sung mảng trang PDF, câu hỏi và nhiệm vụ luyện thêm MR LEE. Phần xem sử dụng liên kết nguồn đã có. Không phân phối bản quét trong Git.
+
+Tại Sơ cấp 1, hai bài đầu có thêm 25 tranh minh họa mới dựa vào chủ đề trang in 33 và 53, 7 mục ngữ pháp, 10 câu chọn đáp án, 2 đoạn đọc mới và gợi ý nói, viết. Các hoạt động bổ sung không cộng điểm tuần. Hình minh họa dùng để luyện từ, không thay thế hình trong đề gốc hoặc làm căn cứ chấm đáp án sách.

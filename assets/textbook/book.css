@@ -56,3 +56,17 @@ button.topic-art{width:clamp(66px,10vw,96px);aspect-ratio:210/233;padding:0;over
 button.topic-art[aria-expanded=true]{width:min(210px,100%);margin:auto}
 #order-drill button:disabled{opacity:.45}
 #order-drill button{overflow-wrap:anywhere;max-width:100%}
+.reader select{width:100%;flex:1;min-width:0}
+.reader .actions{margin:10px 0}
+.reader iframe{display:block;width:100%;height:65vh;border:none;border-radius:12px}
+.sheet-note{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sheet-note textarea{margin-top:12px}
+.atlas{margin:14px 0}
+.picture-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:9px;margin:12px 0}
+.picture-list button{padding:5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:flex-start;min-width:0;overflow-wrap:anywhere}
+.picture-list .picture{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;clip-path:inset(2% round 10px)}
+.picture-list strong{font-size:1rem}
+.picture-list small{font-weight:500}
+@media(max-width:460px){.picture-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.campus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
+.campus span{background:var(--soft);text-align:center;padding:12px 3px;border-radius:10px;font-size:clamp(.88rem,2vw,1.1rem)}
