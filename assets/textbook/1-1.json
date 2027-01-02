@@ -27,5 +27,387 @@
    "네, 대학생입니다.",
    "Vâng, mình là sinh viên đại học."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_01/listen_01.mp3",
+   "학생입니까?",
+   "Bạn là học sinh phải không?"
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_01/listen_02.mp3",
+   "저는 학생입니다.",
+   "Tôi là học sinh."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_01/listen_03.mp3",
+   "저는 베트남 사람입니다.",
+   "Tôi là người Việt Nam."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_01/listen_04.mp3",
+   "저는 선생님입니다.",
+   "Tôi là giáo viên."
+  ]
+ ],
+ "drive": [
+  [
+   5,
+   39,
+   "Nhận biết nghề nghiệp",
+   "1ERo96he5Igd9N2ZRR35GRG3yWorpOmAv"
+  ],
+  [
+   6,
+   39,
+   "Chọn hình theo câu",
+   "1p8t_7mhSlIAXJ8HyqGT8CkJqYAiNcNK3"
+  ],
+  [
+   7,
+   40,
+   "Đúng hay sai",
+   "14aoT0RKRFjdp54W_Uy4fA6N5l23BV-wl"
+  ],
+  [
+   8,
+   40,
+   "Ghép tên với nghề",
+   "1LB2HlfZWgcJwq51WmoOl0Xn5kdKuD-Yf"
+  ],
+  [
+   9,
+   41,
+   "Điền vào hội thoại",
+   "1DqCvqBaVYJIKJqvs0JiD2TSisHrpBbGU"
+  ],
+  [
+   10,
+   41,
+   "Nghe hiểu thông tin",
+   "1cTsi_ECDeA4N5h-mi0K4HKSH9WhO19E_"
+  ],
+  [
+   11,
+   48,
+   "Nối âm",
+   "1Y29kGtu4UK6W--zjZeilL6Yt--e9in4P"
+  ],
+  [
+   12,
+   48,
+   "Nghe và lặp lại",
+   "1izs_U_5aynsxVbAkQFSc5yCNng0KJ-XG"
+  ],
+  [
+   13,
+   48,
+   "Đọc đoạn giới thiệu",
+   "1g6-qFYKI_XeZ51jeUtSNrqLgZMlfXlrD"
+  ]
+ ],
+ "practice": [
+  [
+   [
+    "Người ở lại nói gì với người ra về?",
+    [
+     "안녕히 계세요.",
+     "안녕히 가세요.",
+     "처음 뵙겠습니다."
+    ],
+    1,
+    "가다 là đi. Lời chúc này dành cho người rời đi."
+   ],
+   [
+    "Bạn ra về trước, chủ nhà ở lại. Bạn chào thế nào?",
+    [
+     "안녕히 계세요.",
+     "죄송합니다.",
+     "안녕히 가세요."
+    ],
+    0,
+    "계시다 là kính ngữ của 있다. Dùng câu này để chào người ở lại."
+   ],
+   [
+    "Từ nào chỉ dược sĩ?",
+    [
+     "은행원",
+     "의사",
+     "약사"
+    ],
+    2,
+    "약 là thuốc. 은행원 là nhân viên ngân hàng, 의사 là bác sĩ."
+   ],
+   [
+    "Tôi là người Việt Nam. Chọn cách diễn đạt đúng.",
+    [
+     "저는 베트남어입니다.",
+     "저는 베트남 사람입니다.",
+     "저는 한국 사람입니다."
+    ],
+    1,
+    "Tên nước gắn với 사람 chỉ người. 베트남어 là tiếng Việt."
+   ],
+   [
+    "Chọn nghề làm việc ở ngân hàng.",
+    [
+     "은행원",
+     "학생",
+     "운전기사"
+    ],
+    0,
+    "은행 là ngân hàng. 운전기사 là tài xế."
+   ],
+   [
+    "Chọn lời chào phù hợp khi lần đầu được giới thiệu.",
+    [
+     "다녀오겠습니다.",
+     "안녕히 주무세요.",
+     "처음 뵙겠습니다."
+    ],
+    2,
+    "Đây là cách chào trang trọng khi lần đầu gặp mặt."
+   ]
+  ],
+  [
+   [
+    "Điền tiểu từ trong 저___ 학생입니다.",
+    [
+     "은",
+     "는",
+     "을"
+    ],
+    1,
+    "저 kết thúc bằng nguyên âm nên dùng 는."
+   ],
+   [
+    "Điền tiểu từ chủ đề trong 민준___ 회사원입니다.",
+    [
+     "는",
+     "를",
+     "은"
+    ],
+    2,
+    "준 có phụ âm cuối ㄴ nên dùng 은."
+   ],
+   [
+    "Hỏi trang trọng xem người đối diện có phải giáo viên không.",
+    [
+     "선생님입니까?",
+     "선생님입니다.",
+     "선생님이입니다."
+    ],
+    0,
+    "Nối trực tiếp danh từ với 입니까? để hỏi."
+   ],
+   [
+    "Chọn cách viết đúng cho câu khẳng định.",
+    [
+     "학생 입니다.",
+     "학생입니다.",
+     "학생입니까."
+    ],
+    1,
+    "입니다 gắn liền vào danh từ, không có khoảng trắng ở giữa."
+   ],
+   [
+    "Chọn câu giới thiệu nghề của mình.",
+    [
+     "저는 의사입니까?",
+     "저는 의사은입니다.",
+     "저는 의사입니다."
+    ],
+    2,
+    "Dùng 저는 để nêu chủ đề và 의사입니다 để giới thiệu nghề."
+   ],
+   [
+    "Chọn cặp tiểu từ đúng cho 란___ và 민지___ .",
+    [
+     "은 · 는",
+     "는 · 는",
+     "는 · 은"
+    ],
+    0,
+    "란 có phụ âm cuối, còn 지 kết thúc bằng nguyên âm."
+   ]
+  ],
+  [
+   [
+    "이름이 뭐예요?",
+    [
+     "저는 학생입니다.",
+     "제 이름은 유나입니다.",
+     "저는 일본 사람입니다."
+    ],
+    1,
+    "이름 hỏi tên. Đáp lại bằng tên của mình."
+   ],
+   [
+    "어느 나라 사람입니까?",
+    [
+     "저는 태국 사람입니다.",
+     "제 이름은 수아입니다.",
+     "네, 학생입니다."
+    ],
+    0,
+    "어느 나라 hỏi về quốc gia."
+   ],
+   [
+    "회사원입니까? Bạn là sinh viên.",
+    [
+     "네, 회사원입니다.",
+     "네, 감사합니다.",
+     "아니요, 대학생입니다."
+    ],
+    2,
+    "Phủ định thông tin chưa đúng rồi cho biết nghề nghiệp."
+   ],
+   [
+    "만나서 반갑습니다.",
+    [
+     "안녕히 주무세요.",
+     "저도 반갑습니다.",
+     "아니요, 은행원입니다."
+    ],
+    1,
+    "저도 có nghĩa là tôi cũng vậy."
+   ]
+  ],
+  [
+   [
+    "Với track 005, từ nào chỉ bác sĩ?",
+    [
+     "의사",
+     "교사",
+     "간호사"
+    ],
+    0,
+    "의사 là bác sĩ. 간호사 là điều dưỡng."
+   ],
+   [
+    "Sau khi nghe track 007, nghề của 조현우 là gì?",
+    [
+     "공무원",
+     "은행원",
+     "학생"
+    ],
+    1,
+    "Người đáp phủ nhận công việc công chức rồi nêu nghề nhân viên ngân hàng."
+   ],
+   [
+    "Track 008, 최정우 làm gì?",
+    [
+     "학생",
+     "선생님",
+     "회사원"
+    ],
+    2,
+    "Trong cuộc thoại đầu, 정우 xác nhận mình là nhân viên công ty."
+   ],
+   [
+    "Track 009, ai là giáo viên tiếng Hàn trong đoạn đầu?",
+    [
+     "박수빈",
+     "화",
+     "박준영"
+    ],
+    0,
+    "수빈 xác nhận mình dạy tiếng Hàn. 화 là bác sĩ."
+   ],
+   [
+    "Track 010, Nam học ở đâu?",
+    [
+     "Một công ty",
+     "Một trường đại học",
+     "Một ngân hàng"
+    ],
+    1,
+    "대학생 hoặc 대학교 학생 đều chỉ sinh viên đại học."
+   ]
+  ],
+  [
+   [
+    "Đọc hồ sơ Park Jiwoo ở trên. Người viết đến từ đâu?",
+    [
+     "Việt Nam",
+     "Hàn Quốc",
+     "Nhật Bản"
+    ],
+    1,
+    "한국 사람 là người Hàn Quốc."
+   ],
+   [
+    "Theo hồ sơ, phát biểu nào sai?",
+    [
+     "지우 씨는 학생입니다.",
+     "지우 씨는 한국 사람입니다.",
+     "지우 씨는 선생님입니다."
+    ],
+    0,
+    "학생이 아닙니다 phủ định việc là học sinh."
+   ],
+   [
+    "지우 씨는 무엇을 가르칩니까?",
+    [
+     "일본어",
+     "영어",
+     "한국어"
+    ],
+    2,
+    "한국어 선생님 là giáo viên dạy tiếng Hàn."
+   ],
+   [
+    "Đọc thẻ tên 김도윤 · 은행원. Chọn câu phù hợp.",
+    [
+     "김도윤 씨는 학생입니다.",
+     "김도윤 씨는 은행원입니다.",
+     "김도윤 씨는 의사입니다."
+    ],
+    1,
+    "Thông tin sau tên cho biết nghề của Doyun."
+   ]
+  ],
+  [
+   [
+    "Sắp xếp 저는 / 대학생 / 입니다.",
+    [
+     "저는 대학생입니다.",
+     "대학생 저는 입니다.",
+     "저는 입니다 대학생."
+    ],
+    0,
+    "Đặt chủ đề trước, sau đó danh từ và 입니다."
+   ],
+   [
+    "Viết câu “Tôi tên là Lan”.",
+    [
+     "저는 란 사람입니다.",
+     "제 이름은 란입니다.",
+     "제 이름는 란입니다."
+    ],
+    1,
+    "이름 kết thúc bằng ㅁ nên gắn 은."
+   ],
+   [
+    "Câu nào dùng đúng khoảng cách từ?",
+    [
+     "저는베트남 사람입니다.",
+     "저 는 베트남사람 입니다.",
+     "저는 베트남 사람입니다."
+    ],
+    2,
+    "Tiểu từ gắn với 저. Tên nước và 사람 viết cách nhau."
+   ],
+   [
+    "Chọn dấu câu kết thúc câu hỏi.",
+    [
+     "학생입니까?",
+     "학생입니다?",
+     "학생입니까."
+    ],
+    0,
+    "Trong mẫu nghi vấn trang trọng này dùng 입니까 kèm dấu hỏi."
+   ]
+  ]
  ]
 }

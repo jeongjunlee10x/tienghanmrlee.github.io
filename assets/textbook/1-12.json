@@ -19,5 +19,22 @@
    "네, 알겠습니다.",
    "Vâng, tôi hiểu rồi."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_12/listen_01.mp3",
+   "친구에게 선물을 줘요.",
+   "Tôi tặng quà cho bạn."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_12/listen_02.mp3",
+   "한국어가 어렵지만 재미있어요.",
+   "Tiếng Hàn khó nhưng thú vị."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_12/listen_03.mp3",
+   "한국에 가려고 해요.",
+   "Tôi định đi Hàn Quốc."
+  ]
  ]
 }

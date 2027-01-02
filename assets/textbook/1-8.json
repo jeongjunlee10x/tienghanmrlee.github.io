@@ -19,5 +19,22 @@
    "아니요, 매운 음식은 잘 못 먹어요.",
    "Không, mình ăn cay không giỏi."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_08/listen_01.mp3",
+   "내일 한국에 가겠습니다.",
+   "Ngày mai tôi sẽ đi Hàn Quốc."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_08/listen_02.mp3",
+   "학교에 가지 않아요.",
+   "Tôi không đi đến trường."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_08/listen_03.mp3",
+   "앉으세요.",
+   "Mời ngồi."
+  ]
  ]
 }

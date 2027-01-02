@@ -34,7 +34,10 @@ function field(parent,label){
  const input=el(parent,'textarea');input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=1800;return input;
 }
 let db,lesson,title,vi,lines,epoch=0,rec=null,rate=1,closed=false;
-function stop(){
+function stop(except){
+ const media=work.querySelector('audio');
+ if(media&&media!==except)media.pause();
+ work.querySelector('#original-tracks iframe')?.remove();
  epoch++;if(rec){rec.onend=rec.onresult=rec.onerror=null;rec.abort();rec=null}
  window.speechSynthesis?.cancel();
 }
@@ -198,7 +201,124 @@ function roleplay(){
  }
  mode.onchange=show;show();
 }
+function recordings(){
+ const clips=lesson.clips||[];
+ const box=el(work,'details');
+ box.id='practice-audio';
+ box.open=first;
+ el(box,'summary',clips.length?'Nghe MP3 · Lặp đoạn A–B':'Luyện với tệp nghe trên máy');
+ const player=el(box,'audio');
+ player.controls=true;player.preload='metadata';player.style.width='100%';
+ player.setAttribute('aria-label','Máy nghe luyện tập');
+ const menu=el(box,'div','','actions');
+ const speed=select(menu,'Tốc độ MP3',['0.75×','0.8×','1×','1.25×'],2);
+ const info=el(box,'p');info.setAttribute('role','status');
+ const loopInfo=el(box,'small');
+ let start=null,end=null,objectURL='',plays=0,clip=null;
+ const ready=()=>Number.isFinite(player.duration)&&player.duration>0;
+ const message=()=>{loopInfo.textContent='A '+(start===null?'—':start.toFixed(2)+'s')+' · B '+(end===null?'—':end.toFixed(2)+'s')+' · Lượt nghe '+plays};
+ const reset=()=>{start=end=null;message()};
+ const applyRate=()=>{player.defaultPlaybackRate=player.playbackRate=[.75,.8,1,1.25][speed.selectedIndex]};
+ speed.onchange=applyRate;
+ function jump(t){
+  if(!ready()){info.textContent='Chọn và tải tệp trước khi tua.';return}
+  player.currentTime=Math.max(start??0,Math.min(t,end??player.duration));
+ }
+ button(menu,'−5 giây',()=>jump(player.currentTime-5));
+ button(menu,'+5 giây',()=>jump(player.currentTime+5));
+ button(menu,'Đặt A',()=>{
+  if(!ready()){info.textContent='Chọn và tải tệp trước khi đặt A.';return}
+  start=player.currentTime;end=null;message();info.textContent='Phát đến điểm kết thúc rồi chọn Đặt B.';
+ });
+ button(menu,'Đặt B',()=>{
+  if(start===null||player.currentTime-start<.3){info.textContent='Chọn A trước B ít nhất 0,3 giây.';return}
+  end=player.currentTime;player.currentTime=start;message();info.textContent='Đang bật lặp A–B.';
+ });
+ button(menu,'Bỏ lặp',()=>{reset();info.textContent='Đã bỏ lặp.'});
+ button(menu,'Nghe lại',()=>{
+  if(!ready()){info.textContent='Hãy chọn tệp nghe.';return}
+  player.currentTime=start??0;
+  player.play().catch(()=>info.textContent='Hãy bấm phát trên thanh âm thanh.');
+ });
+ player.onplay=()=>{stop(player);if(!plays||player.currentTime<.1||player.currentTime===start)plays++;message()};
+ player.onloadedmetadata=applyRate;
+ player.ontimeupdate=()=>{
+  if(end!==null&&!player.paused&&player.currentTime>=end){player.currentTime=start;plays++;message()}
+ };
+ player.onended=()=>{
+  if(end!==null){player.currentTime=start;player.play().catch(()=>info.textContent='Bấm phát để tiếp tục.')}
+ };
+ player.onerror=()=>{info.textContent='Không mở được tệp. Hãy thử MP3 khác.'};
+ const answer=field(box,'Viết lại nội dung bạn vừa nghe');
+ const result=el(box,'div');
+ const reveal=button(box,'Kiểm tra chính tả',()=>{
+  if(!clip||!answer.value.trim()){info.textContent='Hãy nhập nội dung đã nghe.';return}
+  const norm=t=>t.normalize('NFC').replace(/[\s.,?!…]/gu,'');
+  result.textContent=norm(clip[1])===norm(answer.value)?'Khớp câu mẫu, bỏ qua khoảng trắng và dấu câu.':'Đọc lại câu mẫu và so sánh.';
+  korean(result,clip[1]);el(result,'p',clip[2]);
+ });
+ let request;
+ async function source(item,file){
+  request?.abort();
+  const controller=new AbortController();
+  request=controller;
+  stop();if(objectURL)URL.revokeObjectURL(objectURL);
+  objectURL=file?URL.createObjectURL(file):'';
+  clip=item;plays=0;reset();answer.value=result.textContent='';
+  reveal.hidden=!item;
+  player.removeAttribute('src');player.load();
+  if(!file){
+   info.textContent='Đang tải bản thu…';
+   try{
+    const response=await fetch(item[0],{signal:controller.signal});
+    if(!response.ok)throw Error();
+    const data=await response.blob();
+    if(controller.signal.aborted)return;
+    objectURL=URL.createObjectURL(data);
+   }catch{
+    if(!controller.signal.aborted)info.textContent='Không tải được MP3. Chọn Dùng bản thu này để thử lại.';
+    return;
+   }
+  }
+  player.src=objectURL;applyRate();
+  info.textContent=file?'Tệp trên máy · Không tải lên máy chủ.':'Bài luyện MR LEE · Nghe rồi nhập câu.';
+ }
+ const files=el(box,'p');
+ if(clips.length){
+  const choose=select(files,'Bản thu MR LEE',clips.map((_,i)=>'MR LEE · Câu '+(i+1)));
+  choose.onchange=()=>source(clips[choose.selectedIndex]);
+  button(files,'Dùng bản thu này',()=>source(clips[choose.selectedIndex]));
+  source(clips[0]);
+ }else{reveal.hidden=true;info.textContent='Chọn tệp trên thiết bị để luyện nghe.'}
+ const label=el(box,'label','Mở âm thanh từ máy ');
+ const input=el(label,'input');input.type='file';input.accept='audio/*';
+ input.onchange=()=>{if(input.files[0])source(null,input.files[0]);input.value=''};
+ box.ontoggle=()=>{if(!box.open)player.pause()};
+ el(box,'small','Khi đổi tệp, câu đang nhập ở đây sẽ được đặt lại.');
+ if(!lesson.drive)return;
+ const drive=el(work,'details');drive.id='original-tracks';
+ el(drive,'summary','File nghe gốc · 005–013');
+ el(drive,'p','Tra theo số track và trang in. Đối chiếu lời nghe trang 332, đáp án trang 346. Có thể mở file trên Drive nếu trình duyệt chặn trình phát.');
+ const choices=select(drive,'Track giáo trình',lesson.drive.map(([n,p,t])=>'0'+String(n).padStart(2,'0')+' · tr. '+p+' · '+t));
+ const frame=el(drive,'div');
+ const link=el(drive,'a','Mở trên Drive ↗','go');link.target='_blank';link.rel='noopener noreferrer';
+ const track=()=>lesson.drive[choices.selectedIndex][3];
+ const close=()=>frame.replaceChildren();
+ choices.onchange=()=>{close();link.href='https://drive.google.com/file/d/'+track()+'/view'};
+ choices.onchange();
+ button(drive,'Mở trình phát',()=>{
+  stop();
+  const iframe=el(frame,'iframe');
+  iframe.title='Google Drive · '+choices.selectedOptions[0].textContent;
+  iframe.src='https://drive.google.com/file/d/'+track()+'/preview';
+  iframe.style.cssText='width:100%;height:185px;border:0';
+ });
+ button(drive,'Đóng trình phát',close);
+ drive.ontoggle=()=>{if(!drive.open)close()};
+}
 function listen(){
+ recordings();
+ el(work,'h2','Chính tả hội thoại · Giọng thiết bị');
  const actions=audioControls();
  const selector=select(actions,'Chọn câu',lines.map((x,i)=>'Câu '+(i+1)));
  const answer=field(work,'Nghe và viết lại bằng tiếng Hàn');
@@ -294,6 +414,56 @@ function study(){
   function refresh(){action.textContent=db.getItem(key+'saved')?'Bỏ lưu từ':'Lưu từ'}refresh();
  }
 }
+function review(){
+ const bank=lesson.practice?.[skill-1];
+ if(!bank)return;
+ const box=el(work,'details');
+ box.id='unit-practice';
+ const summary=el(box,'summary','');
+ const tags=['Từ và tình huống','Chia và nối câu','Đáp lời','Hiểu tình huống','Đọc hiểu','Viết câu'];
+ const saved=key+'practice-v1.'+skill;
+ let answers={};
+ try{
+  const old=JSON.parse(db.getItem(saved));
+  if(old&&typeof old==='object'&&!Array.isArray(old))answers=old;
+ }catch{}
+ const done=i=>Number.isInteger(answers[i])&&answers[i]>=0&&typeof bank[i][1][answers[i]]==='string';
+ function score(){
+  const attempted=bank.filter((_,i)=>done(i)).length;
+  const correct=bank.filter((q,i)=>q[2]===answers[i]).length;
+  summary.textContent=tags[skill-1]+' · '+attempted+'/'+bank.length+' câu đã làm';
+  tally.textContent='Đúng '+correct+'/'+bank.length+' · '+(db.temporary?'Chỉ trong phiên':'Trên thiết bị này')+' · Không cộng điểm tuần';
+ }
+ const tally=el(box,'p');
+ const holder=el(box,'div');
+ const controls=el(box,'div','','actions');
+ let at=Math.max(0,bank.findIndex((_,i)=>!done(i)));
+ function display(){
+  holder.replaceChildren();controls.replaceChildren();
+  const [question,options,correct,explain]=bank[at];
+  el(holder,'strong','Câu '+(at+1)+' · '+question);
+  for(const [n,text] of options.entries()){
+   const picked=answers[at]===n;
+   const b=button(holder,(picked?'Bạn chọn · ':'')+text,()=>{
+    if(done(at))return;
+    answers[at]=n;
+    db.setItem(saved,JSON.stringify(answers));
+    display();
+   },picked?'primary':'');
+   b.style.cssText='display:block;width:100%;margin:7px 0;text-align:left';
+   b.disabled=done(at);
+  }
+  if(done(at)){
+   const result=el(holder,'p',(answers[at]===correct?'Đúng. ':'Chưa đúng. ')+options[correct]+' · '+explain);
+   result.setAttribute('role','status');
+  }
+  if(at>0)button(controls,'Câu trước',()=>{at--;display()});
+  if(at<bank.length-1)button(controls,'Câu sau',()=>{at++;display()});
+  if(done(at))button(controls,'Làm lại câu này',()=>{delete answers[at];db.setItem(saved,JSON.stringify(answers));display()});
+  score();
+ }
+ display();
+}
 async function init(){
  const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json');if(!r.ok)throw Error();return r.json()};
  const [catalog,data,store]=await Promise.all([get('index'),get(level+'-'+unit),currentStore()]);
@@ -326,6 +496,7 @@ async function init(){
   el(culture,'p','Trong 한국어 [한구거], âm cuối ㄱ nối sang 어. Khi gặp lần đầu, có thể cúi nhẹ đầu và nói 안녕하세요? Sau khi giới thiệu tên, dùng 만나서 반갑습니다.');
   button(culture,'Nghe 한국어',()=>speak('한국어'));
  }
+ review();
  const refs=el(work,'details');
  el(refs,'summary','Đối chiếu sách · Bài '+unit);
  const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];

@@ -15,3 +15,31 @@ for(const [i,[title,vi,page,wb]] of catalog.entries()){
  assert(!turns.has(lines[0][0]),id);turns.add(lines[0][0]);
 }
 console.log('PASS',catalog.length,'topics and workbook references,',count,'dialogue turns');
+const recordings=new Set();
+for(const level of [1,2]){
+ for(let unit=1;unit<=15;unit++){
+  const data=read(level+'-'+unit);
+  assert(data.clips.length);
+  for(const [path,ko,vi] of data.clips){
+   assert(path.startsWith('MRLEE_PRO_AUDIO/lessons/CAP_'+level+'/BAI_'+String(unit).padStart(2,'0')+'/'));
+   assert(readFileSync(path).length>1000&&ko.trim()&&vi.trim(),path);
+   recordings.add(path);
+  }
+ }
+}
+assert.equal(recordings.size,84);
+const lesson=read('1-1');
+assert.equal(lesson.practice.length,6);
+let questions=0;
+for(const bank of lesson.practice){
+ assert(bank.length>=4);
+ for(const [text,choices,correct,reason] of bank){
+  assert(text.trim()&&reason.trim()&&choices.length===3&&new Set(choices).size===3);
+  assert(Number.isInteger(correct)&&choices[correct]?.trim());
+  questions++;
+ }
+}
+assert.equal(questions,29);
+assert.deepEqual(lesson.drive.map(row=>row[0]),[5,6,7,8,9,10,11,12,13]);
+assert.equal(new Set(lesson.drive.map(row=>row[3])).size,9);
+console.log('PASS',recordings.size,'audio sources,',questions,'review questions, 9 Drive references');

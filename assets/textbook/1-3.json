@@ -19,5 +19,27 @@
    "네, 친구하고 같이 공부해요.",
    "Ừ, mình học cùng bạn."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_03/listen_01.mp3",
+   "한국어를 공부합니까?",
+   "Đang học tiếng Hàn phải không?"
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_03/listen_02.mp3",
+   "밥을 먹습니다.",
+   "Ăn cơm."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_03/listen_03.mp3",
+   "한국어를 공부합니다.",
+   "Tôi học tiếng Hàn."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_03/listen_04.mp3",
+   "학교에서 한국어를 공부합니다.",
+   "Tôi học tiếng Hàn ở trường."
+  ]
  ]
 }

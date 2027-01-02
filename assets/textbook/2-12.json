@@ -11,5 +11,22 @@
    "아니요, 여기서는 먹으면 안 돼요.",
    "Không, ở đây không được ăn."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_2/BAI_12/listen_01.mp3",
+   "음악을 들으면서 공부해요.",
+   "Tôi vừa nghe nhạc vừa học."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_2/BAI_12/listen_02.mp3",
+   "가: 누가 학생이에요?",
+   "Ai là học sinh?"
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_2/BAI_12/listen_03.mp3",
+   "여기에서 사진을 찍으면 안 돼요.",
+   "Không được chụp ảnh ở đây."
+  ]
  ]
 }

@@ -19,5 +19,27 @@
    "네, 책상도 있고 의자도 있어요.",
    "Có cả bàn lẫn ghế."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_02/listen_01.mp3",
+   "책이 있습니다.",
+   "Có sách."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_02/listen_02.mp3",
+   "책이 책상에 있습니다.",
+   "Sách ở trên bàn."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_02/listen_03.mp3",
+   "책이 없습니다.",
+   "Không có sách."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_02/listen_04.mp3",
+   "학생이 아닙니다.",
+   "Không phải học sinh."
+  ]
  ]
 }

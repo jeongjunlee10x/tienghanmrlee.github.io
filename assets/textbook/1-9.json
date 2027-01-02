@@ -19,5 +19,22 @@
    "네, 맞아요.",
    "Vâng, đúng rồi."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_09/listen_01.mp3",
+   "버스로 가요.",
+   "Đi bằng xe buýt."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_09/listen_02.mp3",
+   "같이 먹을래요?",
+   "Bạn có muốn ăn cùng không?"
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_09/listen_03.mp3",
+   "저도 학생이에요.",
+   "Tôi cũng là học sinh."
+  ]
  ]
 }

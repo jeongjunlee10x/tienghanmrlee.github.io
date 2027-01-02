@@ -19,5 +19,22 @@
    "삼십 분쯤 걸려요.",
    "Khoảng ba mươi phút."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_15/listen_01.mp3",
+   "집에서 학교까지 가요.",
+   "Tôi đi từ nhà đến trường."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_15/listen_02.mp3",
+   "버스로 학교에 가요.",
+   "Tôi đi đến trường bằng xe buýt."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_15/listen_03.mp3",
+   "한국어를 배우러 한국에 가요.",
+   "Tôi đi Hàn Quốc để học tiếng Hàn."
+  ]
  ]
 }
