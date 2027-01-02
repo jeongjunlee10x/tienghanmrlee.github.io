@@ -350,6 +350,7 @@ for(const name of monitored){
 }
 const releaseIndex=JSON.stringify(signatures);
 await writeFile(join(out,'mr-release.json'),releaseIndex);
+await (await import('./release-index.mjs')).buildUpdates(out);
 
 // The rewrite handles long-standing absolute links to the original project path.
 await writeFile(join(out,'_redirects'),
@@ -378,7 +379,7 @@ await writeFile(join(out,'sitemap.xml'),sitemap,'utf8');
 await writeFile(join(out,'robots.txt'),
  'User-agent: *\nAllow: /\n'+
  `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/sitemap-universities.xml\n`,'utf8');
-const count=input.length+5+uni.files; // _redirects, _headers, sitemap.xml, robots.txt, mr-release.json
+const count=input.length+6+uni.files; // _redirects, _headers, sitemap.xml, robots.txt, mr-release.json
 if(count>maxFiles)throw new Error('Output exceeds Cloudflare free safety threshold');
 const bytes=Buffer.byteLength(releaseIndex)+uni.bytes+input.reduce((n,f)=>n+f.size,0);
 const mp3=input.filter(f=>f.ext==='.mp3').length;
