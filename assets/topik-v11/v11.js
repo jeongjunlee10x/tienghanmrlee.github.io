@@ -76,9 +76,52 @@ function speak(audio,id,levelArg,dayArg,button){
 }
 function say(text){if(!('speechSynthesis' in window)){alert('Trình duyệt này chưa hỗ trợ đọc văn bản. Có thể tạo MP3 bằng công cụ kèm gói cài.');return}speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(text);s.lang='ko-KR';s.rate=.87;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase().startsWith('ko'));if(voice)s.voice=voice;else alert('Chưa tìm thấy giọng tiếng Hàn trên thiết bị; phát âm phụ thuộc trình duyệt. Có thể tạo MP3 bằng công cụ TTS trong gói.');speechSynthesis.speak(s)}
 function questionMarkup(q,index,prefix,listen=false){const stem=listen?q.question:q.stem;return `<fieldset class="v10-question" data-q="${index}" data-id="${H(q.id)}"><legend>${index+1}. ${H(stem)}</legend>${listen?`<div class="v10-listen-head"><button type="button" data-play="${index}">▶ Nghe câu ${index+1}</button><span class="v10-muted">${q.kind==='vocabulary_listening'?'Luyện nghe từ chủ đề':'Dạng đề mô phỏng TOPIK'}</span></div><details data-script><summary class="v10-muted">Xem kịch bản (để sau khi nghe)</summary><div class="v10-script" lang="ko">${H(q.audio)}</div></details>`:''}${q.choices.map((c,j)=>`<label class="v10-choice"><input type="radio" name="${prefix}${index}" value="${j}"><span>${['①','②','③','④'][j]} ${H(c)}</span></label>`).join('')}<div class="v10-reveal" hidden></div></fieldset>`}
+// Compare only full mock exams with the same question counts. No answers or writing stored here.
+function showMockTrend(container,parts){
+ const {level,format,code}=session;
+ const skills=['listening','reading'];
+ if(!skills.every(k=>parts[k]?.total>0))return;
+ const key='MOCK-TREND-1.'+[level,format,...skills.map(k=>parts[k].total)].join('.');
+ const saved=get(key,[]);
+ const valid=row=>row&&typeof row.code==='string'&&row.code!==code&&
+  Number.isSafeInteger(row.at)&&row.at>0&&row.at<=Date.now()&&
+  skills.every(k=>Number.isInteger(row[k])&&row[k]>=0&&row[k]<=parts[k].total);
+ const prior=Array.isArray(saved)?saved.filter(valid).slice(0,9):[];
+ const current={code,at:Date.now(),listening:parts.listening.correct,reading:parts.reading.correct};
+ set(key,[current,...prior]);
+ const section=document.createElement('section');
+ section.id='v11-progress';
+ section.setAttribute('aria-label','So sánh kết quả thi thử');
+ const add=(root,tag,text)=>{
+  const el=document.createElement(tag);
+  el.textContent=text;
+  root.appendChild(el);
+  return el;
+ };
+ add(section,'h3','TOPIK '+(level===1?'I':'II')+' · '+format+' · Tiến bộ trắc nghiệm');
+ const labels={listening:'Nghe',reading:'Đọc'};
+ for(const k of skills){
+  let line=labels[k]+' · '+current[k]+'/'+parts[k].total+' câu đúng';
+  if(prior.length){
+   const delta=current[k]-prior[0][k];
+   line+=' · '+(delta===0?'Bằng lần trước':(delta>0?'Tăng ':'Giảm ')+Math.abs(delta)+' câu so với lần trước');
+  }
+  add(section,'p',line);
+ }
+ if(prior.length){
+  const details=add(section,'details','');
+  add(details,'summary','Xem '+prior.length+' lần trước trên máy này');
+  for(const row of prior){
+   const when=new Date(row.at).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+   add(details,'p',when+' · Nghe '+row.listening+'/'+parts.listening.total+' · Đọc '+row.reading+'/'+parts.reading.total);
+  }
+ }else add(section,'p','Chưa có lần thi thử cùng cấu trúc để so sánh trên máy này.');
+ container.appendChild(section);
+}
 function grade(container,list,prefix,category,uniqueKey){let correct=0,answered=0,points=0,max=0,parts={};const qs=$$('.v10-question',container);list.forEach((item,i)=>{const node=qs[i];if(!node)return;max+=item.points||5;const checked=$('input:checked',node);const right=checked&&Number(checked.value)===item.answer; if(checked){answered++;if(right){correct++;points+=item.points||5;}}const reveal=$('.v10-reveal',node);if(reveal){reveal.hidden=false;reveal.classList.toggle('wrong',!right);reveal.textContent=(right?'✓ Chính xác':'✕ '+(checked?'Chưa đúng':'Chưa trả lời'))+'. Đáp án: '+item.choices[item.answer]+'. '+(item.explain||'');}$$('input',node).forEach(x=>x.disabled=true);const typ=item.kind||category;const part=parts[typ]||(parts[typ]={correct:0,total:0});part.total++;if(right)part.correct++;});
 const feedback=$('.v10-score',container);if(feedback)feedback.textContent=`Đúng ${correct}/${list.length} · Đã làm ${answered}/${list.length} · Điểm luyện ${points}/${max}. `+Object.entries(parts).map(([k,v])=>`${k}: ${v.correct}/${v.total}`).join(' · ');
 if(vScore())vScore().record({id:uniqueKey,category,correct,total:list.length,points,maximum:max,level,day});
+if(prefix==='exam'&&session?.mode==='mock')showMockTrend(container,parts);
 const previous=get('WRONG_IDS',[]);
 const mistakes=new Set(Array.isArray(previous)?previous:[]);
 const resolved=new Set(),missed=new Set();

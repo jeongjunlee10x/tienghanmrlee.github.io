@@ -69,12 +69,30 @@ try {
     assert.deepEqual(results[0].review.slice(count).map(r=>r.answerText),Array.from({length:writing},(_,i)=>'답안 '+i));
     assert.ok(await page.isDisabled('#v10-submit-exam'));
     assert.equal(await page.locator('[data-write][readonly]').count(),writing);
+    const trend=page.locator('#v11-progress');
+    assert.match(await trend.innerText(),/Chưa có lần thi thử/);
     await page.selectOption('#v10-exam-mode','review');
     await page.click('#v10-start-exam');
     assert.equal(await page.locator('.v10-question').count(),1);
     await page.locator('.v10-question input').nth(correct[missed]).check();
     await page.click('#v10-submit-exam');
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('MRLEE.TOPIK.V10.WRONG_IDS'))),[]);
+    assert.equal(await trend.count(),0);
+    await page.selectOption('#v10-exam-mode','mock');
+    await page.click('#v10-start-exam');
+    await page.evaluate(keys=>{
+      for(const n of document.querySelectorAll('.v10-question'))n.querySelectorAll('input')[keys[n.dataset.id]].checked=true;
+    },correct);
+    await page.click('#v10-submit-exam');
+    assert.match(await trend.innerText(),/Tăng 1 câu/);
+    assert.match(await trend.innerText(),/Xem 1 lần trước/);
+    await trend.locator('summary').click();
+    assert.match(await trend.locator('details p').innerText(),/Nghe .*Đọc/);
+    await page.click('#v10-start-exam');
+    await page.click('#v10-submit-exam');
+    assert.match(await trend.innerText(),/Giảm/);
+    assert.match(await trend.innerText(),/Xem 2 lần trước/);
+    await page.evaluate(()=>localStorage.removeItem('MRLEE.TOPIK.V10.WRONG_IDS'));
     if(level===1&&format==='IBT'){
       await page.selectOption('#v10-exam-mode','reading');
       await page.click('#v10-start-exam');
