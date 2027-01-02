@@ -17,6 +17,6 @@ Nguồn [Bộ sách](https://mrlee-b6a.pages.dev/bo-sach). Tổng 3.238 trang PD
 |6|Giáo trình|336|336|4, 288|—|
 |6|Bài tập|230|230|212|—|
 
-Xem TEXTBOOK.md về mục lục, nguồn Drive và các trang in đã đối chiếu ở Sơ cấp 1. Trang in khác số trang PDF. Mốc trang quyển 5 bài 10 chờ kiểm tra. Không đưa bản quét, lời sách hoặc bộ đáp án chưa duyệt vào bản dựng.
+Xem TEXTBOOK.md về mục lục, nguồn Drive và các trang in đã đối chiếu ở Sơ cấp 1. Trang in khác số trang PDF. Đã kiểm tra thân bài quyển 5 bài 10, trang in 179. Không đưa bản quét, lời sách hoặc bộ đáp án chưa duyệt vào bản dựng.
 
 Đã xem trực tiếp ảnh thu nhỏ của 11 trang không nhận dạng được chữ. Ba trang PDF 302, 316 và 337 của giáo trình 3 trông trống. Bốn trang 4 ở giáo trình 3–6 là trang tên sách. Trang 288 của giáo trình 5 và 6, trang 188 của sách bài tập 5 và trang 212 của sách bài tập 6 là trang phân cách phụ lục.

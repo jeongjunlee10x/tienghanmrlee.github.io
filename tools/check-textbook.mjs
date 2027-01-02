@@ -43,3 +43,20 @@ assert.equal(questions,29);
 assert.deepEqual(lesson.drive.map(row=>row[0]),[5,6,7,8,9,10,11,12,13]);
 assert.equal(new Set(lesson.drive.map(row=>row[3])).size,9);
 console.log('PASS',recordings.size,'audio sources,',questions,'review questions, 9 Drive references');
+const tasks=new Set();
+let sections=0;
+for(const [i,[ko,vi,start,wb,pages,prompt,task]] of catalog.entries()){
+ const level=Math.floor(i/15)+1;
+ assert.equal(pages.length,level<=2?9:8);
+ assert.equal(pages[0],start+1);
+ const end=start+(level<=2?20:18);
+ for(let j=1;j<pages.length;j++){
+  assert(Number.isInteger(pages[j])&&pages[j]>pages[j-1]&&pages[j]<=end,ko);
+  sections++;
+ }
+ assert(wb>=5&&/[가-힣]/.test(prompt)&&task.length>15&&!tasks.has(task),vi);
+ tasks.add(task);
+}
+assert.equal(catalog[69][2],179);
+assert.equal(sections,660);
+console.log('PASS',tasks.size,'distinct classroom tasks,',sections,'section references');

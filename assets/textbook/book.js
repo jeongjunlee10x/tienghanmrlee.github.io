@@ -549,8 +549,181 @@ function arrange(){
   }).catch(()=>label.textContent='Chưa đồng bộ');
  },{once:true});
 }
+function focus(){
+ const one=unit===1;
+ const cards=one?[
+ ['N입니다','Gắn liền sau danh từ để giới thiệu một cách trang trọng. Không đổi đuôi khi có phụ âm cuối.','저는 통역사입니다.','Tôi là phiên dịch viên.'],
+ ['N입니까?','Dùng khi hỏi người hoặc vật có đúng là N hay không. Đọc cụm 입니까 là [임니까].','유나 씨는 의사입니까?','Yuna là bác sĩ phải không?'],
+ ['N은/는','Chọn 은 khi có phụ âm cuối, như 이름은. Chọn 는 sau nguyên âm, như 저는.','제 이름은 지우입니다.','Tên tôi là Jiwoo.']
+ ]:[
+ ['여기 · 거기 · 저기','Địa điểm gần người nói, gần người nghe, hoặc xa cả hai. Khi chỉ đồ vật, dùng 이것, 그것, 저것.','저기는 학생 식당입니다.','Đằng kia là nhà ăn sinh viên.'],
+ ['N이/가','Đánh dấu chủ ngữ. Dùng 이 sau phụ âm cuối và 가 sau nguyên âm.','책이 있습니다. 의자가 없습니다.','Có sách. Không có ghế.'],
+ ['N에 있다/없다','Đặt 에 sau địa điểm để cho biết ai hoặc vật gì có mặt ở đâu.','교실에 지도가 있습니까?','Trong lớp có bản đồ không?'],
+ ['N이/가 아니다','Phủ định danh tính hoặc loại vật. Dùng 없습니다 khi muốn diễn đạt không có.','이것은 공책이 아닙니다.','Đây không phải là vở.']
+ ];
+ const block=el(work,'section','','focus');
+ const heading=el(block,'h2',['Ôn theo nhóm từ','Ngữ pháp trọng tâm','Thực hành theo cặp','Nghe và chọn tranh','Đọc và tìm thông tin','Luyện viết theo tình huống'][skill-1]);
+ if(skill===1){
+  const groups=one?[
+   ['Quốc gia','한국|Hàn Quốc,베트남|Việt Nam,일본|Nhật Bản,말레이시아|Malaysia,중국|Trung Quốc,태국|Thái Lan,인도네시아|Indonesia,몽골|Mông Cổ,필리핀|Philippines,인도|Ấn Độ,영국|Anh,독일|Đức,프랑스|Pháp,러시아|Nga'],
+   ['Chào hỏi','안녕하세요?|Xin chào,안녕하십니까?|Xin chào trang trọng,안녕히 가세요.|Tạm biệt người ra về,안녕히 계세요.|Chào người ở lại,처음 뵙겠습니다.|Rất hân hạnh được gặp lần đầu,반갑습니다.|Rất vui được gặp bạn']
+  ]:[['Địa điểm','학교|trường học,도서관|thư viện,약국|hiệu thuốc,백화점|trung tâm bách hóa,가게|cửa hàng,사무실|văn phòng'],['Trong trường','강의실|giảng đường,교실|lớp học,화장실|nhà vệ sinh,휴게실|phòng nghỉ,학생 식당|nhà ăn sinh viên,강당|hội trường']];
+  for(const [name,words] of groups){
+   const group=el(block,'details');el(group,'summary',name);
+   const list=el(group,'div','','actions');
+   for(const pair of words.split(',')){
+    const [ko,v]=pair.split('|');button(list,ko+' · '+v,()=>speak(ko));
+   }
+  }
+  return;
+ }
+ if(skill===2){
+  for(const [form,ex,ko,v] of cards){
+   const part=el(block,'details');el(part,'summary',form);
+   el(part,'p',ex);korean(part,ko);el(part,'p',v);button(part,'Nghe ví dụ',()=>speak(ko));
+  }
+ }
+ if(skill===3||skill===6){
+  el(block,'p',one?(skill===3?'A là sinh viên mới. B chào A, hỏi tên và quốc tịch rồi đổi vai.':'Viết ba câu để giới thiệu một bạn trong lớp. Dùng tên giả, quốc tịch và nghề nghiệp.'):(skill===3?'A đang tìm thư viện. B nhìn sơ đồ, chỉ vị trí, sau đó hỏi trong lớp có gì.':'Dựa vào sơ đồ, viết hai câu về vị trí các phòng và một câu về đồ vật trong lớp.'));
+  if(!one){
+   const map=el(block,'div','','campus');map.setAttribute('aria-label','Sơ đồ trường dùng để luyện tập');
+   for(const text of ['강의실','도서관','학생 식당','교실','휴게실','사무실'])el(map,'span',text).lang='ko';
+  }
+  const sample=el(block,'details');el(sample,'summary','Xem câu gợi ý');
+  korean(sample,one?(skill===3?'처음 뵙겠습니다. 어느 나라 사람입니까?':'이 친구는 린 씨입니다. 베트남 사람입니다. 대학생입니다.'):(skill===3?'도서관은 어디에 있습니까? 강의실 옆에 있습니다.':'도서관은 강의실 옆에 있습니다. 사무실은 휴게실 옆에 있습니다. 교실에 의자가 있습니다.'));
+  return;
+ }
+ if(skill===4){el(block,'p','Chọn Nghe từ, sau đó chọn tranh đúng. Dùng giọng tiếng Hàn trên thiết bị.');return}
+ if(skill===5){
+  const text=one?'안녕하세요? 저는 수아입니다. 한국 사람입니다. 저는 약사입니다. 이 사람은 제 친구 하이 씨입니다. 하이 씨는 베트남 사람입니다. 은행원입니다.':'여기는 우리 학교입니다. 도서관 옆에 강의실이 있습니다. 강의실에 책상과 의자가 있습니다. 컴퓨터는 없습니다. 컴퓨터는 사무실에 있습니다.';
+  korean(block,text);button(block,'Nghe đoạn văn',()=>speak(text));
+ }
+ const checks=skill===2?(one?[
+ ['저___ 지민입니다.',['은','는'],'는','저 kết thúc bằng nguyên âm.'],
+ ['학생___?',['입니까','입니다'],'입니까','Đây là câu hỏi trang trọng.'],
+ ['제 이름___ 민아입니다.',['은','는'],'은','Âm tiết 름 có phụ âm cuối ㅁ.']
+ ]:[
+ ['교실___ 책상이 있습니다.',['이','에'],'에','교실 là địa điểm.'],
+ ['시계___ 있습니다.',['가','이'],'가','계 kết thúc bằng nguyên âm.'],
+ ['이것은 책___ 아닙니다.',['가','이'],'이','책 có phụ âm cuối ㄱ.']
+ ]):(one?[
+ ['수아 씨의 직업은 무엇입니까?',['은행원','약사'],'약사','수아 tự giới thiệu mình là dược sĩ.'],
+ ['하이 씨는 어느 나라 사람입니까?',['베트남 사람','한국 사람'],'베트남 사람','Đọc câu bắt đầu bằng 하이 씨는.']
+ ]:[
+ ['강의실은 어디에 있습니까?',['도서관 옆','사무실 안'],'도서관 옆','옆에 diễn tả vị trí bên cạnh.'],
+ ['컴퓨터가 어디에 있습니까?',['강의실','사무실'],'사무실','Câu cuối nêu máy tính ở văn phòng.']
+ ]);
+ const body=el(block,'div','','panel');
+ function ask(i){
+  body.replaceChildren();
+  const [q,choices,answer,hint]=checks[i];
+  korean(body,q);const actions=el(body,'div','','actions'),result=el(body,'p');result.role='status';
+  for(const option of choices)button(actions,option,()=>{
+   result.textContent=(option===answer?'Đúng. ':'Thử lại. ')+hint;
+   if(option!==answer)return;
+   actions.querySelectorAll('button').forEach(b=>b.disabled=true);
+   button(body,i+1===checks.length?'Làm lại phần này':'Tiếp tục',()=>ask((i+1)%checks.length),'primary');
+  });
+ }
+ ask(0);
+}
+function classroom(page,sources){
+ const box=el(work,'details','','reader');
+ const pages=page[4],names=['Mở bài',...skills,...(level<=2?['Phát âm']:[]),'Văn hóa'];
+ const label=el(box,'summary','Học theo sách · '+skills[skill-1]+' · tr. '+(pages[skill]-1));
+ const row=el(box,'div','','actions');
+ const choose=select(row,'Phần trong sách',[...names,'Sách bài tập'],skill);
+ const locationText=el(box,'p','','paper-location');
+ const actions=el(box,'div','','actions');
+ const frameHost=el(box,'div');
+ const direct=el(actions,'a','Mở riêng ↗','go');direct.target='_blank';direct.rel='noopener noreferrer';
+ const toggle=button(actions,'Xem tại đây',()=>frameHost.firstChild?close():openBook(),'primary');
+ const note=el(box,'div','','sheet-note');
+ const heading=el(note,'strong','Luyện thêm · MR LEE');
+ const prompt=el(note,'p',page[6]);
+ const question=korean(note,page[5]);
+ button(note,'Nghe câu hỏi',()=>speak(page[5]));
+ const writing=el(note,'div');
+ const saved=el(note,'small');
+ let id;
+ const close=()=>{frameHost.replaceChildren();toggle.textContent='Xem tại đây'};
+ function openBook(){
+  stop();close();
+  const frame=el(frameHost,'iframe');
+  frame.title='Sách · '+choose.selectedOptions[0].textContent;
+  frame.src='https://drive.google.com/file/d/'+id+'/preview';
+  frame.allowFullscreen=true;
+  toggle.textContent='Đóng sách';
+ }
+ function setPart(){
+  const i=choose.selectedIndex,isWB=i===names.length;
+  const p=isWB?page[3]+1:pages[i];
+  const next=sources[isWB?1:0],reopen=frameHost.firstChild&&next!==id;
+  id=next;
+  locationText.textContent='Trang in '+(p-1)+' · Nhập '+p+' vào ô số trang PDF. Nếu khung trống, chọn Mở riêng.';
+  direct.href='https://drive.google.com/file/d/'+id+'/view';
+  if(reopen)openBook();
+  writing.replaceChildren();
+  const field=el(writing,'textarea');
+  const suffix=key+'scratch.'+i;
+  field.placeholder='Ghi số câu và câu trả lời của bạn…';
+  field.setAttribute('aria-label','Vở ghi · '+choose.selectedOptions[0].textContent);
+  field.value=db.getItem(suffix)||'';
+  const status=()=>saved.textContent=db.temporary?'Chỉ giữ trong phiên này':field.value?'Đã lưu trên thiết bị này':'Vở ghi riêng theo mục trên thiết bị này';
+  field.oninput=()=>{db.setItem(suffix,field.value);status()};status();
+ }
+ choose.onchange=setPart;
+ box.ontoggle=()=>{if(box.open)setPart();else{close();writing.replaceChildren()}};
+ if(params.get('sach')==='1')box.open=true;
+}
+function pictureLab(){
+ const jobs=unit===1;
+ const sets=jobs?[
+ ['학생','học sinh, sinh viên'],['회사원','nhân viên công ty'],['은행원','nhân viên ngân hàng'],['선생님','giáo viên'],['의사','bác sĩ'],['공무원','công chức'],['관광 가이드','hướng dẫn viên du lịch'],['주부','người nội trợ'],['약사','dược sĩ'],['운전기사','tài xế']
+ ]:[
+ ['책상','bàn học'],['의자','ghế'],['칠판','bảng lớp'],['문','cửa ra vào'],['창문','cửa sổ'],['시계','đồng hồ'],['가방','cặp, túi'],['컴퓨터','máy tính'],['책','sách'],['공책','vở'],['사전','từ điển'],['지우개','tẩy'],['지도','bản đồ'],['펜','bút'],['필통','hộp bút']
+ ];
+ const area=el(work,'section','','atlas');
+ el(area,'h2',jobs?'직업 · Nghề nghiệp':'교실 물건 · Đồ dùng lớp học');
+ const actions=el(area,'div','','actions');
+ const body=el(area,'div');
+ const output=el(area,'p');output.role='status';
+ let at=0;
+ function tile(parent,i,fn,show){
+  const b=button(parent,'',fn);
+  const image=el(b,'span','','picture');
+  image.style.backgroundImage='url(assets/textbook/'+(jobs?'jobs':'items')+'.webp)';
+  image.style.backgroundSize='500% '+(jobs?'200%':'300%');
+  image.style.backgroundPosition=(i%5)*25+'% '+Math.floor(i/5)*(jobs?100:50)+'%';
+  if(show){
+   el(b,'strong',sets[i][0]).lang='ko';el(b,'small',sets[i][1]);
+  }else b.setAttribute('aria-label','Tranh '+parent.children.length);
+ }
+ function showList(){
+  body.replaceChildren();output.textContent='Nhấn vào tranh để nghe từ.';
+  const grid=el(body,'div','','picture-list');
+  sets.forEach(([ko],i)=>tile(grid,i,()=>speak(ko),true));
+ }
+ function quiz(){
+  body.replaceChildren();output.textContent='';
+  const [ko,meaning]=sets[at];
+  el(body,'p','Chọn tranh · '+(at+1)+'/'+sets.length);
+  if(skill!==4)korean(body,ko);button(body,'Nghe từ',()=>{if(!speak(ko))output.textContent='Thiếu giọng Hàn. Từ cần tìm · '+ko});
+  const grid=el(body,'div','','picture-list');
+  const order=[at,(at+1)%sets.length,(at+3)%sets.length,(at+5)%sets.length];
+  for(let i=3;i;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  for(const n of order)tile(grid,n,()=>{
+   if(n!==at){output.textContent='Tranh vừa chọn là '+sets[n][0]+' · '+sets[n][1]+'. Thử lại nhé.';return}
+   output.textContent='Đúng · '+ko+' · '+meaning;
+   grid.querySelectorAll('button').forEach(b=>b.disabled=true);
+   button(body,at+1===sets.length?'Luyện lại từ đầu':'Tranh tiếp theo',()=>{at=(at+1)%sets.length;quiz()},'primary');
+  },false);
+ }
+ button(actions,'Xem từ',showList);button(actions,'Luyện chọn tranh',()=>{at=0;quiz()});
+ if(skill===4)quiz();else showList();
+}
 async function init(){
- const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json');if(!r.ok)throw Error();return r.json()};
+ const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json'+(f==='index'?'?v=class1':''));if(!r.ok)throw Error();return r.json()};
  const [catalog,data,store]=await Promise.all([get('index'),get(level+'-'+unit),currentStore()]);
  db=store;lesson=data;lines=lesson.lines;
  const last=Number(db.getItem('textbook.last'));
@@ -575,6 +748,9 @@ async function init(){
   if(i+1===skill)a.setAttribute('aria-current','page');
  });
  work.replaceChildren();
+ const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];
+ classroom(page,sources);
+ if(level===1&&unit<=2){focus();if(skill===1)pictureLab()}
  [study,study,roleplay,listen,read,write][skill-1]();
  if(first){
   const culture=el(work,'details');
@@ -582,6 +758,7 @@ async function init(){
   el(culture,'p','Trong 한국어 [한구거], âm cuối ㄱ nối sang 어. Khi gặp lần đầu, có thể cúi nhẹ đầu và nói 안녕하세요? Sau khi giới thiệu tên, dùng 만나서 반갑습니다.');
   button(culture,'Nghe 한국어',()=>speak('한국어'));
  }
+ if(level===1&&unit<=2&&skill===4)pictureLab();
  if(skill===6)arrange();
  review();
  const offline=el(work,'details');
@@ -602,7 +779,6 @@ async function init(){
 
  const refs=el(work,'details');
  el(refs,'summary','Đối chiếu sách · Bài '+unit);
- const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];
  ['Giáo trình · trang '+page[2],'Sách bài tập · trang '+page[3],'Thư mục nghe · Quyển '+level].forEach((label,i)=>{
   const link=el(el(refs,'p'),'a',label+' ↗');
   link.href='https://drive.google.com/'+(i===2?'drive/folders/'+sources[i]:'file/d/'+sources[i]+'/view');
