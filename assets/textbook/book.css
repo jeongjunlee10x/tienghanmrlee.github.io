@@ -47,3 +47,12 @@ main select{
  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
  background-size:5px 5px!important;background-position:right 15px center,right 10px center!important;background-repeat:no-repeat!important;
 }
+.topic-line{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.topic-line h1{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+button.topic-art{width:clamp(66px,10vw,96px);aspect-ratio:210/233;padding:0;overflow:hidden;position:relative;border-radius:14px;flex:none;border:0}
+.topic-art span{position:absolute;inset:-3%;background-size:500% 300%;background-repeat:no-repeat;pointer-events:none}
+.topic-line:has([aria-expanded=true]){flex-wrap:wrap}
+.topic-line:has([aria-expanded=true]) h1{flex-basis:100%}
+button.topic-art[aria-expanded=true]{width:min(210px,100%);margin:auto}
+#order-drill button:disabled{opacity:.45}
+#order-drill button{overflow-wrap:anywhere;max-width:100%}

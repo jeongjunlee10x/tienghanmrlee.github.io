@@ -482,6 +482,73 @@ function review(){
  }
  display();
 }
+function scene(){
+ const line=document.createElement('div');line.className='topic-line';
+ const heading=$('title');heading.before(line);line.append(heading);
+ const view=button(line,'',()=>view.setAttribute('aria-expanded',String(view.getAttribute('aria-expanded')!=='true')),'topic-art');
+ view.setAttribute('aria-expanded','false');
+ view.setAttribute('aria-label','Phóng to hoặc thu nhỏ tranh chủ đề '+vi);
+ const tile=el(view,'span');
+ tile.style.backgroundImage='url("assets/textbook/scenes/'+level+'.webp")';
+ tile.style.backgroundPosition=((unit-1)%5*25)+'% '+(Math.floor((unit-1)/5)*50)+'%';
+}
+function arrange(){
+ const questions=lines.filter(([ko])=>ko.trim().split(/\s+/).length>1);
+ if(!questions.length)return;
+ const host=el(work,'details');host.id='order-drill';
+ const summary=el(host,'summary');
+ const body=el(host,'div'),label=el(host,'small');
+ const bestKey='MRLEE.PRO.WORKBOOK.orderV1.'+level+'.'+unit;
+ const units=questions.map((_,i)=>({id:i+1}));
+ let channel,at=0;
+ const history=()=>{try{return JSON.parse(db.getItem(bestKey))||{}}catch{return {}}};
+ function paint(){
+  const data=history();
+  summary.textContent='Xếp câu theo mẫu · '+units.filter(u=>data[u.id]?.best===1).length+'/'+units.length;
+ }
+ function render(){
+  body.replaceChildren();
+  const [sentence,translation]=questions[at],words=sentence.trim().split(/\s+/);
+  const order=words.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+  }
+  if(order.every((n,i)=>words[n]===words[i]))order.push(order.shift());
+  el(body,'p',(at+1)+' · '+translation);
+  const output=korean(body,'');output.setAttribute('aria-live','polite');
+  const choices=el(body,'div','','actions'),picked=[];
+  const feedback=el(body,'p');feedback.role='status';
+  const controls=el(body,'div','','actions');
+  function show(){
+   undo.disabled=!picked.length;
+   output.textContent=picked.map(b=>b.textContent).join(' ')||'…';
+   feedback.textContent='';
+   if(picked.length!==words.length)return;
+   if(output.textContent!==words.join(' ')){
+    feedback.textContent='Thứ tự khác câu mẫu. Nghe lại rồi đổi vị trí các từ.';return;
+   }
+   feedback.textContent='Đúng thứ tự câu mẫu.';
+   const data=history();data[at+1]={best:1};db.setItem(bestKey,JSON.stringify(data));paint();channel?.kick();
+  }
+  for(const index of order){
+   const b=button(choices,words[index],()=>{b.disabled=true;picked.push(b);show()});
+   b.lang='ko';
+  }
+  const undo=button(controls,'Bỏ từ cuối',()=>{if(picked.length)picked.pop().disabled=false;show()});
+  button(controls,'Nghe mẫu',()=>speak(sentence));
+  button(controls,'Xếp lại',render);
+  button(controls,at+1<questions.length?'Câu tiếp':'Về câu đầu',()=>{at=(at+1)%questions.length;render()},'primary');
+  show();
+ }
+ paint();render();
+ host.addEventListener('toggle',()=>{
+  if(!host.open||!db.cloud)return;
+  import('../studio/practice-cloud.js').then(({watchWorkbook})=>{
+   channel=watchWorkbook(db,bestKey,units,paint,msg=>label.textContent=msg);
+   window.addEventListener('pagehide',e=>{if(!e.persisted)channel.close()});
+  }).catch(()=>label.textContent='Chưa đồng bộ');
+ },{once:true});
+}
 async function init(){
  const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json');if(!r.ok)throw Error();return r.json()};
  const [catalog,data,store]=await Promise.all([get('index'),get(level+'-'+unit),currentStore()]);
@@ -495,6 +562,7 @@ async function init(){
  $('page').textContent='Quyển '+level+' · Bài '+unit+' · tr. '+page[2];
  $('state').textContent='Luyện thêm · MR LEE';
  $('title').textContent=title+' · '+vi;
+ scene();
  document.title=vi+' · '+skills[skill-1]+' | MR LEE';
  ['Sơ cấp 1','Sơ cấp 2','Trung cấp 1','Trung cấp 2','Cao cấp 1','Cao cấp 2'].forEach((t,i)=>$('level').add(new Option(t,i+1)));
  $('level').value=level;
@@ -514,6 +582,7 @@ async function init(){
   el(culture,'p','Trong 한국어 [한구거], âm cuối ㄱ nối sang 어. Khi gặp lần đầu, có thể cúi nhẹ đầu và nói 안녕하세요? Sau khi giới thiệu tên, dùng 만나서 반갑습니다.');
   button(culture,'Nghe 한국어',()=>speak('한국어'));
  }
+ if(skill===6)arrange();
  review();
  const offline=el(work,'details');
  el(offline,'summary','Tải bài ôn ngoại tuyến');
