@@ -1,0 +1,31 @@
+{
+ "word": "학생",
+ "mean": "học sinh, sinh viên",
+ "form": "N입니다",
+ "lines": [
+  [
+   "안녕하세요? 저는 민지입니다. 이름이 뭐예요?",
+   "Xin chào, mình là Minji. Bạn tên gì?"
+  ],
+  [
+   "저는 란입니다. 반갑습니다.",
+   "Mình là Lan. Rất vui được gặp bạn."
+  ],
+  [
+   "어느 나라 사람입니까?",
+   "Bạn là người nước nào?"
+  ],
+  [
+   "베트남 사람입니다. 민지 씨는요?",
+   "Mình là người Việt Nam. Còn Minji?"
+  ],
+  [
+   "저는 한국 사람입니다. 학생입니까?",
+   "Mình là người Hàn Quốc. Bạn là sinh viên à?"
+  ],
+  [
+   "네, 대학생입니다.",
+   "Vâng, mình là sinh viên đại học."
+  ]
+ ]
+}
