@@ -4,7 +4,7 @@ import {join} from 'node:path';
 const sha=data=>createHash('sha256').update(data).digest('hex');
 export async function buildUpdates(out){
  const read=p=>readFile(join(out,p));
- const book=['assets/textbook/index.json','assets/textbook/greeting.webp','assets/textbook/jobs.webp','assets/textbook/items.webp','bo-sach.html','assets/textbook/book.js','assets/textbook/portable.js','assets/textbook/book.css','giao-trinh.html'];
+ const book=['assets/textbook/lesson.css','mrlee-lesson-page.js','hoc-theo-bai.html','bai-tu-vung.html','bai-ngu-phap.html','bai-workbook.html','assets/textbook/index.json','assets/textbook/greeting.webp','assets/textbook/jobs.webp','assets/textbook/items.webp','bo-sach.html','assets/textbook/book.js','assets/textbook/portable.js','assets/textbook/book.css','giao-trinh.html'];
  for(let n=1;n<=6;n++)book.push('assets/textbook/scenes/'+n+'.webp');
  const speech=['bai-nghe-noi.html','mrlee-speaking-app.js'];
  for(let i=0;i<90;i++){
