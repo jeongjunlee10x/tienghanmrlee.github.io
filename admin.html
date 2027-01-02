@@ -112,6 +112,7 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
     <main class="main-pad">
       <div id="syncStatus" class="sync-strip pending" role="status">Chưa có lần đồng bộ thành công. Hãy chạy GitHub Actions sau khi cấu hình.</div>
       <section id="page-overview" class="page">
+        <details class="card" style="min-width:0;max-width:100%;padding:14px"><summary style="cursor:pointer;font-weight:700">Cập nhật toàn bộ hệ thống</summary><div id="releaseCenter"></div></details>
         <div class="mrlee27-admin-focus" aria-label="Các công cụ quản trị chính">
           <div>
             <span class="mr27-eyebrow">TRUNG TÂM ĐIỀU HÀNH</span>
@@ -278,12 +279,17 @@ html[data-mrlee-theme="future"] .auth-head h1{color:#ecfaff!important;font-weigh
     }catch(err){authError('Chưa cập nhật mật khẩu: '+String(err?.message||'Liên kết không hợp lệ'))}
     finally{btn.disabled=false}
   });
-  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}await panelReady;account=user;studentPanel.begin();void import('./assets/quest/manage.js?v=compact').then(m=>m.mount(client,uid=>studentPanel.byUid(uid)));$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
+  async function enterApp(){const {data:{user},error}=await client.auth.getUser();if(error||!user||!await isAdmin(user.id)){await client.auth.signOut();throw new Error('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi quyền quản trị.')}await panelReady;account=user;studentPanel.begin();
+    void import('./assets/mrlee-admin/releases.js').then(m=>{
+      if(account===user)return m.mount($('releaseCenter'),client,()=>account===user&&location.origin==='https://mrlee-b6a.pages.dev'&&readConfig().url===DEFAULT_URL);
+    }).catch(()=>{$('releaseCenter').textContent='Không tải được bộ cập nhật. Hãy tải lại trang.'});
+    void import('./assets/quest/manage.js?v=compact').then(m=>m.mount(client,uid=>studentPanel.byUid(uid)));$('adminEmail').textContent=user.email||'';$('avatarInitial').textContent=(user.email||'A')[0].toUpperCase();$('authWrap').classList.add('hidden');$('app').classList.remove('hidden');$('connectedUrl').textContent='Đang kết nối đến '+readConfig().url;await loadAll();navigate(view);void inspectRewardModule()}
   const names = new Map();
   const pages = {student:0, score:0, activity:0};
   const fold = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').trim();
   let loadVersion = 0;
   function clearAdmin(){
+    $('releaseCenter').replaceChildren();
     studentPanel?.erase();
     loadVersion++;
     account=null; students=[]; scores=[]; activities=[]; lastSync=null; names.clear();

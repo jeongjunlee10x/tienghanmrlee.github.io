@@ -435,6 +435,24 @@ function review(){
   tally.textContent='Đúng '+correct+'/'+bank.length+' · '+(db.temporary?'Chỉ trong phiên':'Trên thiết bị này')+' · Không cộng điểm tuần';
  }
  const tally=el(box,'p');
+ const bestLabel=el(box,'p'),status=el(box,'small');
+ const historyKey='MRLEE.PRO.WORKBOOK.textbookV1.'+level+'.'+unit;
+ const units=lesson.practice.map((_,i)=>({id:i+1}));
+ let channel;
+ function best(){
+  let history={};
+  try{history=JSON.parse(db.getItem(historyKey))||{}}catch{}
+  const points=bank.filter((q,i)=>q[2]===answers[i]).length;
+  if(points>(history[skill]?.best||0)){
+   history[skill]={best:points};db.setItem(historyKey,JSON.stringify(history));channel?.kick();
+  }
+  bestLabel.textContent='Tốt nhất · '+(history[skill]?.best||0)+'/'+bank.length;
+ }
+ if(db.cloud)import('../studio/practice-cloud.js').then(({watchWorkbook})=>{
+  channel=watchWorkbook(db,historyKey,units,best,msg=>status.textContent=msg);
+  window.addEventListener('pagehide',event=>{if(!event.persisted)channel.close()});
+ }).catch(()=>status.textContent='Chưa đồng bộ');
+
  const holder=el(box,'div');
  const controls=el(box,'div','','actions');
  let at=Math.max(0,bank.findIndex((_,i)=>!done(i)));
@@ -460,7 +478,7 @@ function review(){
   if(at>0)button(controls,'Câu trước',()=>{at--;display()});
   if(at<bank.length-1)button(controls,'Câu sau',()=>{at++;display()});
   if(done(at))button(controls,'Làm lại câu này',()=>{delete answers[at];db.setItem(saved,JSON.stringify(answers));display()});
-  score();
+  score();best();
  }
  display();
 }
@@ -497,6 +515,22 @@ async function init(){
   button(culture,'Nghe 한국어',()=>speak('한국어'));
  }
  review();
+ const offline=el(work,'details');
+ el(offline,'summary','Tải bài ôn ngoại tuyến');
+ el(offline,'p','Mở tệp HTML đã tải bằng trình duyệt để ôn hội thoại và tự luyện. Kết quả trong tệp chỉ lưu tại máy, không cộng thưởng. Tệp không chứa thông tin tài khoản.');
+ const message=el(offline,'p');
+ for(const audio of lesson.clips?.length?[false,true]:[false]){
+  const b=button(offline,audio?'Tải kèm MP3 của MR LEE':'Tải bản chữ',async()=>{
+   b.disabled=true;message.textContent='Đang chuẩn bị…';
+   try{
+    const {download}=await import('./portable.js');
+    await download(lesson,title+' · '+vi,level+'-'+unit,audio);
+    message.textContent='Đã yêu cầu tải. Kiểm tra mục Tải xuống của trình duyệt.';
+   }catch{message.textContent='Chưa tạo được tệp. Kiểm tra mạng rồi thử lại hoặc tải bản chữ.'}
+   finally{b.disabled=false}
+  });
+ }
+
  const refs=el(work,'details');
  el(refs,'summary','Đối chiếu sách · Bài '+unit);
  const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];

@@ -121,3 +121,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(releaseIndex && 'requestIdleCallback' in window)requestIdleCallback(()=>checkStatic(),{timeout:3000});
 else checkStatic();
 initFirebase();
+
+// Poll only active pages. Notifications never interrupt recording or a draft.
+async function releaseNotices(){
+ if(document.hidden||!navigator.onLine||location.hostname!=='mrlee-b6a.pages.dev')return;
+ try{
+  const key=prefix+':release-check';
+  if(now()-Number(safeGet(key))<300000)return;
+  const res=await fetch('/api/mrlee-releases',{credentials:'omit',signal:AbortSignal.timeout(8000)});
+  if(!res.ok)return;
+  const modules={book:['Giáo trình','giao-trinh'],web:['Website',''],speech:['Nghe và nói','giao-trinh?skill=4'],cards:['Flashcard','hoc-tieng-han'],topik:['TOPIK','kiem-tra-topik'],app:['Trang tải ứng dụng','tai-ung-dung'],ai:['Trợ lý AI','ai-tro-ly'],workbook:['Workbook','bai-workbook']};
+  for(const {component,digest,id} of await res.json()){
+   if(!Object.hasOwn(modules,component)||!Number.isSafeInteger(id)||!/^[a-f0-9]{64}$/.test(digest))continue;
+   const slot=prefix+':release:'+component,old=Number(safeGet(slot));
+   if(id<=old)continue;
+   if(old){
+    const [name,path]=modules[component];
+    addNotice({id:'release:'+id,title:name+' có bản mới',body:'Lưu bài đang làm trước khi mở.',href:new URL(path,root).href,quiet:true});
+   }
+   safePut(slot,String(id));
+  }
+  safePut(key,now());
+ }catch{}
+}
+setTimeout(releaseNotices,3500);
+setInterval(releaseNotices,300000);
+window.addEventListener('online',releaseNotices);
