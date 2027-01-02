@@ -41,5 +41,258 @@
    "학교에서 한국어를 공부합니다.",
    "Tôi học tiếng Hàn ở trường."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "아침",
+    "buổi sáng"
+   ],
+   [
+    "점심",
+    "bữa trưa"
+   ],
+   [
+    "식당",
+    "nhà ăn"
+   ],
+   [
+    "공부하다",
+    "học"
+   ],
+   [
+    "먹다",
+    "ăn"
+   ],
+   [
+    "읽다",
+    "đọc"
+   ]
+  ],
+  "ko": "아침에 집에서 공부합니다. 학교 식당에서 점심을 먹습니다. 도서관에서 책을 읽습니다.",
+  "vi": "Buổi sáng tôi học ở nhà. Tôi ăn trưa ở nhà ăn của trường và đọc sách ở thư viện.",
+  "question": "어디에서 점심을 먹습니까?",
+  "options": [
+   "학교 식당",
+   "집"
+  ],
+  "rule": "에서 chỉ nơi diễn ra hành động",
+  "gap": "도서관[에서] 책을 읽습니다.",
+  "why": "읽다 là hành động diễn ra tại thư viện.",
+  "tip": "을/를 đánh dấu tân ngữ · 책을 읽습니다. 커피를 마십니다."
+ },
+ "practice": [
+  [
+   [
+    "아침",
+    [
+     "bữa trưa",
+     "học",
+     "buổi sáng"
+    ],
+    2,
+    "아침 · buổi sáng"
+   ],
+   [
+    "점심",
+    [
+     "học",
+     "đọc",
+     "bữa trưa"
+    ],
+    2,
+    "점심 · bữa trưa"
+   ],
+   [
+    "식당",
+    [
+     "buổi sáng",
+     "nhà ăn",
+     "đọc"
+    ],
+    1,
+    "식당 · nhà ăn"
+   ],
+   [
+    "공부하다",
+    [
+     "học",
+     "đọc",
+     "ăn"
+    ],
+    0,
+    "공부하다 · học"
+   ],
+   [
+    "먹다",
+    [
+     "ăn",
+     "học",
+     "buổi sáng"
+    ],
+    0,
+    "먹다 · ăn"
+   ],
+   [
+    "읽다",
+    [
+     "bữa trưa",
+     "đọc",
+     "ăn"
+    ],
+    1,
+    "읽다 · đọc"
+   ]
+  ],
+  [
+   [
+    "에서 chỉ nơi diễn ra hành động · 도서관___ 책을 읽습니다.",
+    [
+     "에서",
+     "에"
+    ],
+    0,
+    "읽다 là hành động diễn ra tại thư viện."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bây giờ bạn làm gì?",
+    [
+     "카페에서 커피를 마셔요.",
+     "지금 뭐 해요?"
+    ],
+    1,
+    "지금 뭐 해요? · Bây giờ bạn làm gì?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình uống cà phê ở quán.",
+    [
+     "지금 뭐 해요?",
+     "카페에서 커피를 마셔요."
+    ],
+    1,
+    "카페에서 커피를 마셔요. · Mình uống cà phê ở quán."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi học tiếng Hàn.",
+     "Tôi học tiếng Hàn ở trường.",
+     "Đang học tiếng Hàn phải không?",
+     "Ăn cơm."
+    ],
+    2,
+    "한국어를 공부합니까? · Đang học tiếng Hàn phải không?"
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Đang học tiếng Hàn phải không?",
+     "Tôi học tiếng Hàn ở trường.",
+     "Ăn cơm.",
+     "Tôi học tiếng Hàn."
+    ],
+    2,
+    "밥을 먹습니다. · Ăn cơm."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi học tiếng Hàn.",
+     "Đang học tiếng Hàn phải không?",
+     "Ăn cơm.",
+     "Tôi học tiếng Hàn ở trường."
+    ],
+    0,
+    "한국어를 공부합니다. · Tôi học tiếng Hàn."
+   ],
+   [
+    "Nghe MP3 số 4 rồi chọn nghĩa.",
+    [
+     "Tôi học tiếng Hàn.",
+     "Ăn cơm.",
+     "Đang học tiếng Hàn phải không?",
+     "Tôi học tiếng Hàn ở trường."
+    ],
+    3,
+    "학교에서 한국어를 공부합니다. · Tôi học tiếng Hàn ở trường."
+   ]
+  ],
+  [
+   [
+    "아침에 집에서 공부합니다. 학교 식당에서 점심을 먹습니다. 도서관에서 책을 읽습니다. 어디에서 점심을 먹습니까?",
+    [
+     "학교 식당",
+     "집"
+    ],
+    0,
+    "Buổi sáng tôi học ở nhà. Tôi ăn trưa ở nhà ăn của trường và đọc sách ở thư viện."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “buổi sáng”.",
+    [
+     "아침",
+     "읽다",
+     "식당"
+    ],
+    0,
+    "아침 · buổi sáng"
+   ],
+   [
+    "Chọn từ để viết “bữa trưa”.",
+    [
+     "식당",
+     "점심",
+     "아침"
+    ],
+    1,
+    "점심 · bữa trưa"
+   ],
+   [
+    "Chọn từ để viết “nhà ăn”.",
+    [
+     "읽다",
+     "아침",
+     "식당"
+    ],
+    2,
+    "식당 · nhà ăn"
+   ],
+   [
+    "Chọn từ để viết “học”.",
+    [
+     "먹다",
+     "공부하다",
+     "아침"
+    ],
+    1,
+    "공부하다 · học"
+   ],
+   [
+    "Chọn từ để viết “ăn”.",
+    [
+     "먹다",
+     "아침",
+     "식당"
+    ],
+    0,
+    "먹다 · ăn"
+   ],
+   [
+    "Chọn từ để viết “đọc”.",
+    [
+     "식당",
+     "아침",
+     "읽다"
+    ],
+    2,
+    "읽다 · đọc"
+   ]
+  ]
  ]
 }

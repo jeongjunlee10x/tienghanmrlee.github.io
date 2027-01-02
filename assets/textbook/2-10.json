@@ -23,5 +23,232 @@
    "비가 오기 때문에 집에 있어요.",
    "Vì trời mưa nên tôi ở nhà."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "외모",
+    "ngoại hình"
+   ],
+   [
+    "머리",
+    "tóc"
+   ],
+   [
+    "안경",
+    "kính"
+   ],
+   [
+    "빨갛다",
+    "đỏ"
+   ],
+   [
+    "하얗다",
+    "trắng"
+   ],
+   [
+    "짧아지다",
+    "ngắn đi"
+   ]
+  ],
+  "ko": "동생은 머리가 짧아졌어요. 전에는 안경을 썼지만 요즘은 안 써요. 오늘은 빨간 모자를 쓰고 나갔어요.",
+  "vi": "Tóc em tôi đã ngắn hơn. Trước kia em đeo kính nhưng dạo này thì không. Hôm nay em đội mũ đỏ ra ngoài.",
+  "question": "오늘 동생은 무엇을 썼어요?",
+  "options": [
+   "빨간 모자",
+   "안경"
+  ],
+  "rule": "Bất quy tắc ㅎ khi bổ nghĩa",
+  "gap": "[빨간] 모자예요. (빨갛다)",
+  "why": "Bỏ ㅎ rồi gắn ㄴ. 좋다 theo quy tắc thường thành 좋은.",
+  "tip": "Thay đổi · 짧아졌어요. Nguyên nhân · 날씨가 춥기 때문에"
+ },
+ "practice": [
+  [
+   [
+    "외모",
+    [
+     "kính",
+     "trắng",
+     "ngoại hình"
+    ],
+    2,
+    "외모 · ngoại hình"
+   ],
+   [
+    "머리",
+    [
+     "kính",
+     "trắng",
+     "tóc"
+    ],
+    2,
+    "머리 · tóc"
+   ],
+   [
+    "안경",
+    [
+     "kính",
+     "ngoại hình",
+     "tóc"
+    ],
+    0,
+    "안경 · kính"
+   ],
+   [
+    "빨갛다",
+    [
+     "trắng",
+     "ngoại hình",
+     "đỏ"
+    ],
+    2,
+    "빨갛다 · đỏ"
+   ],
+   [
+    "하얗다",
+    [
+     "trắng",
+     "tóc",
+     "kính"
+    ],
+    0,
+    "하얗다 · trắng"
+   ],
+   [
+    "짧아지다",
+    [
+     "đỏ",
+     "ngắn đi",
+     "kính"
+    ],
+    1,
+    "짧아지다 · ngắn đi"
+   ]
+  ],
+  [
+   [
+    "Bất quy tắc ㅎ khi bổ nghĩa · ___ 모자예요. (빨갛다)",
+    [
+     "빨간",
+     "빨갛은"
+    ],
+    0,
+    "Bỏ ㅎ rồi gắn ㄴ. 좋다 theo quy tắc thường thành 좋은."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Người đeo kính đằng kia là giáo viên ạ?",
+    [
+     "저기 안경을 쓴 분이 선생님이세요?",
+     "네, 파란 셔츠를 입은 분이에요."
+    ],
+    0,
+    "저기 안경을 쓴 분이 선생님이세요? · Người đeo kính đằng kia là giáo viên ạ?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Vâng, người mặc sơ mi xanh ấy.",
+    [
+     "네, 파란 셔츠를 입은 분이에요.",
+     "저기 안경을 쓴 분이 선생님이세요?"
+    ],
+    0,
+    "네, 파란 셔츠를 입은 분이에요. · Vâng, người mặc sơ mi xanh ấy."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên tôi ở nhà.",
+     "Thời tiết đã trở nên ấm hơn."
+    ],
+    1,
+    "날씨가 따뜻해졌어요. · Thời tiết đã trở nên ấm hơn."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên tôi ở nhà.",
+     "Thời tiết đã trở nên ấm hơn."
+    ],
+    0,
+    "비가 오기 때문에 집에 있어요. · Vì trời mưa nên tôi ở nhà."
+   ]
+  ],
+  [
+   [
+    "동생은 머리가 짧아졌어요. 전에는 안경을 썼지만 요즘은 안 써요. 오늘은 빨간 모자를 쓰고 나갔어요. 오늘 동생은 무엇을 썼어요?",
+    [
+     "안경",
+     "빨간 모자"
+    ],
+    1,
+    "Tóc em tôi đã ngắn hơn. Trước kia em đeo kính nhưng dạo này thì không. Hôm nay em đội mũ đỏ ra ngoài."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “ngoại hình”.",
+    [
+     "빨갛다",
+     "외모",
+     "안경"
+    ],
+    1,
+    "외모 · ngoại hình"
+   ],
+   [
+    "Chọn từ để viết “tóc”.",
+    [
+     "짧아지다",
+     "외모",
+     "머리"
+    ],
+    2,
+    "머리 · tóc"
+   ],
+   [
+    "Chọn từ để viết “kính”.",
+    [
+     "머리",
+     "안경",
+     "외모"
+    ],
+    1,
+    "안경 · kính"
+   ],
+   [
+    "Chọn từ để viết “đỏ”.",
+    [
+     "빨갛다",
+     "안경",
+     "머리"
+    ],
+    0,
+    "빨갛다 · đỏ"
+   ],
+   [
+    "Chọn từ để viết “trắng”.",
+    [
+     "안경",
+     "하얗다",
+     "머리"
+    ],
+    1,
+    "하얗다 · trắng"
+   ],
+   [
+    "Chọn từ để viết “ngắn đi”.",
+    [
+     "하얗다",
+     "빨갛다",
+     "짧아지다"
+    ],
+    2,
+    "짧아지다 · ngắn đi"
+   ]
+  ]
  ]
 }

@@ -28,5 +28,244 @@
    "밥을 먹은 후에 공부해요.",
    "Sau khi ăn cơm, tôi học."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "계획",
+    "kế hoạch"
+   ],
+   [
+    "졸업",
+    "tốt nghiệp"
+   ],
+   [
+    "취직하다",
+    "xin được việc"
+   ],
+   [
+    "유학",
+    "du học"
+   ],
+   [
+    "결정하다",
+    "quyết định"
+   ],
+   [
+    "준비",
+    "sự chuẩn bị"
+   ]
+  ],
+  "ko": "한국어를 배운 지 일 년이 됐어요. 졸업한 후에 한국에 가기로 했어요. 지금은 유학을 준비하고 있어요.",
+  "vi": "Tôi học tiếng Hàn được một năm. Tôi quyết định sang Hàn sau khi tốt nghiệp. Giờ tôi đang chuẩn bị đi du học.",
+  "question": "언제 한국에 갈 거예요?",
+  "options": [
+   "졸업한 후에",
+   "졸업하기 전에"
+  ],
+  "rule": "Quyết định với -기로 하다",
+  "gap": "한국에 가[기로 했어요].",
+  "why": "Gắn 기로 했어요 vào thân 가- để kể quyết định đã đưa ra.",
+  "tip": "Thời gian đã qua · 배운 지 일 년. Sau khi · 졸업한 후에"
+ },
+ "practice": [
+  [
+   [
+    "계획",
+    [
+     "kế hoạch",
+     "tốt nghiệp",
+     "du học"
+    ],
+    0,
+    "계획 · kế hoạch"
+   ],
+   [
+    "졸업",
+    [
+     "du học",
+     "tốt nghiệp",
+     "sự chuẩn bị"
+    ],
+    1,
+    "졸업 · tốt nghiệp"
+   ],
+   [
+    "취직하다",
+    [
+     "xin được việc",
+     "du học",
+     "kế hoạch"
+    ],
+    0,
+    "취직하다 · xin được việc"
+   ],
+   [
+    "유학",
+    [
+     "du học",
+     "tốt nghiệp",
+     "quyết định"
+    ],
+    0,
+    "유학 · du học"
+   ],
+   [
+    "결정하다",
+    [
+     "quyết định",
+     "sự chuẩn bị",
+     "du học"
+    ],
+    0,
+    "결정하다 · quyết định"
+   ],
+   [
+    "준비",
+    [
+     "kế hoạch",
+     "xin được việc",
+     "sự chuẩn bị"
+    ],
+    2,
+    "준비 · sự chuẩn bị"
+   ]
+  ],
+  [
+   [
+    "Quyết định với -기로 하다 · 한국에 가___.",
+    [
+     "기 전에",
+     "기로 했어요"
+    ],
+    1,
+    "Gắn 기로 했어요 vào thân 가- để kể quyết định đã đưa ra."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn định làm gì kỳ nghỉ?",
+    [
+     "통역 봉사를 하려고 해요.",
+     "방학 때 뭘 하려고 해요?"
+    ],
+    1,
+    "방학 때 뭘 하려고 해요? · Bạn định làm gì kỳ nghỉ?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình định làm phiên dịch tình nguyện.",
+    [
+     "방학 때 뭘 하려고 해요?",
+     "통역 봉사를 하려고 해요."
+    ],
+    1,
+    "통역 봉사를 하려고 해요. · Mình định làm phiên dịch tình nguyện."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi đã quyết định học tiếng Hàn.",
+     "Tôi đến Hàn Quốc được 1 năm rồi.",
+     "Sau khi ăn cơm, tôi học."
+    ],
+    1,
+    "한국에 온 지 1년 됐어요. · Tôi đến Hàn Quốc được 1 năm rồi."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi đến Hàn Quốc được 1 năm rồi.",
+     "Tôi đã quyết định học tiếng Hàn.",
+     "Sau khi ăn cơm, tôi học."
+    ],
+    1,
+    "한국어를 공부하기로 했어요. · Tôi đã quyết định học tiếng Hàn."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Sau khi ăn cơm, tôi học.",
+     "Tôi đến Hàn Quốc được 1 năm rồi.",
+     "Tôi đã quyết định học tiếng Hàn."
+    ],
+    0,
+    "밥을 먹은 후에 공부해요. · Sau khi ăn cơm, tôi học."
+   ]
+  ],
+  [
+   [
+    "한국어를 배운 지 일 년이 됐어요. 졸업한 후에 한국에 가기로 했어요. 지금은 유학을 준비하고 있어요. 언제 한국에 갈 거예요?",
+    [
+     "졸업하기 전에",
+     "졸업한 후에"
+    ],
+    1,
+    "Tôi học tiếng Hàn được một năm. Tôi quyết định sang Hàn sau khi tốt nghiệp. Giờ tôi đang chuẩn bị đi du học."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “kế hoạch”.",
+    [
+     "취직하다",
+     "계획",
+     "졸업"
+    ],
+    1,
+    "계획 · kế hoạch"
+   ],
+   [
+    "Chọn từ để viết “tốt nghiệp”.",
+    [
+     "취직하다",
+     "졸업",
+     "계획"
+    ],
+    1,
+    "졸업 · tốt nghiệp"
+   ],
+   [
+    "Chọn từ để viết “xin được việc”.",
+    [
+     "취직하다",
+     "유학",
+     "준비"
+    ],
+    0,
+    "취직하다 · xin được việc"
+   ],
+   [
+    "Chọn từ để viết “du học”.",
+    [
+     "유학",
+     "결정하다",
+     "취직하다"
+    ],
+    0,
+    "유학 · du học"
+   ],
+   [
+    "Chọn từ để viết “quyết định”.",
+    [
+     "결정하다",
+     "취직하다",
+     "유학"
+    ],
+    0,
+    "결정하다 · quyết định"
+   ],
+   [
+    "Chọn từ để viết “sự chuẩn bị”.",
+    [
+     "유학",
+     "준비",
+     "계획"
+    ],
+    1,
+    "준비 · sự chuẩn bị"
+   ]
+  ]
  ]
 }

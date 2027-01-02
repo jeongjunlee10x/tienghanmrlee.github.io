@@ -23,5 +23,232 @@
    "김치를 먹어 봐요.",
    "Hãy thử ăn kimchi."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "영화",
+    "phim"
+   ],
+   [
+    "표",
+    "vé"
+   ],
+   [
+    "예매하다",
+    "đặt trước"
+   ],
+   [
+    "배우",
+    "diễn viên"
+   ],
+   [
+    "자막",
+    "phụ đề"
+   ],
+   [
+    "웃다",
+    "cười"
+   ]
+  ],
+  "ko": "어제 처음으로 자막 없이 한국 영화를 봤어요. 생각보다 잘 이해했어요. 다음에는 친구와 코미디를 보고 싶어요.",
+  "vi": "Hôm qua lần đầu tôi xem phim Hàn không phụ đề. Tôi hiểu tốt hơn dự tính. Lần tới tôi muốn xem phim hài cùng bạn.",
+  "question": "어제 어떻게 영화를 봤어요?",
+  "options": [
+   "자막 없이",
+   "한국어 자막을 보면서"
+  ],
+  "rule": "Cảm thán khi vừa nhận ra với -네요",
+  "gap": "이 영화는 정말 재미있[네요]!",
+  "why": "네요 diễn tả cảm nhận vừa xuất hiện.",
+  "tip": "Thử trải nghiệm · 한번 봐 보세요. Phỏng đoán · 재미있겠어요."
+ },
+ "practice": [
+  [
+   [
+    "영화",
+    [
+     "vé",
+     "phim",
+     "cười"
+    ],
+    1,
+    "영화 · phim"
+   ],
+   [
+    "표",
+    [
+     "cười",
+     "diễn viên",
+     "vé"
+    ],
+    2,
+    "표 · vé"
+   ],
+   [
+    "예매하다",
+    [
+     "vé",
+     "diễn viên",
+     "đặt trước"
+    ],
+    2,
+    "예매하다 · đặt trước"
+   ],
+   [
+    "배우",
+    [
+     "phim",
+     "vé",
+     "diễn viên"
+    ],
+    2,
+    "배우 · diễn viên"
+   ],
+   [
+    "자막",
+    [
+     "diễn viên",
+     "phụ đề",
+     "phim"
+    ],
+    1,
+    "자막 · phụ đề"
+   ],
+   [
+    "웃다",
+    [
+     "cười",
+     "vé",
+     "phim"
+    ],
+    0,
+    "웃다 · cười"
+   ]
+  ],
+  [
+   [
+    "Cảm thán khi vừa nhận ra với -네요 · 이 영화는 정말 재미있___!",
+    [
+     "겠습니까",
+     "네요"
+    ],
+    1,
+    "네요 diễn tả cảm nhận vừa xuất hiện."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn xem phim Hàn không có phụ đề à?",
+    [
+     "한국 영화를 자막 없이 봤어요?",
+     "네, 그런데 대사가 너무 빨랐어요."
+    ],
+    0,
+    "한국 영화를 자막 없이 봤어요? · Bạn xem phim Hàn không có phụ đề à?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ừ, nhưng lời thoại nhanh quá.",
+    [
+     "한국 영화를 자막 없이 봤어요?",
+     "네, 그런데 대사가 너무 빨랐어요."
+    ],
+    1,
+    "네, 그런데 대사가 너무 빨랐어요. · Ừ, nhưng lời thoại nhanh quá."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Hãy thử ăn kimchi.",
+     "Thời tiết đẹp nhỉ!"
+    ],
+    1,
+    "날씨가 좋네요. · Thời tiết đẹp nhỉ!"
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Thời tiết đẹp nhỉ!",
+     "Hãy thử ăn kimchi."
+    ],
+    1,
+    "김치를 먹어 봐요. · Hãy thử ăn kimchi."
+   ]
+  ],
+  [
+   [
+    "어제 처음으로 자막 없이 한국 영화를 봤어요. 생각보다 잘 이해했어요. 다음에는 친구와 코미디를 보고 싶어요. 어제 어떻게 영화를 봤어요?",
+    [
+     "자막 없이",
+     "한국어 자막을 보면서"
+    ],
+    0,
+    "Hôm qua lần đầu tôi xem phim Hàn không phụ đề. Tôi hiểu tốt hơn dự tính. Lần tới tôi muốn xem phim hài cùng bạn."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “phim”.",
+    [
+     "표",
+     "영화",
+     "웃다"
+    ],
+    1,
+    "영화 · phim"
+   ],
+   [
+    "Chọn từ để viết “vé”.",
+    [
+     "배우",
+     "표",
+     "예매하다"
+    ],
+    1,
+    "표 · vé"
+   ],
+   [
+    "Chọn từ để viết “đặt trước”.",
+    [
+     "예매하다",
+     "영화",
+     "자막"
+    ],
+    0,
+    "예매하다 · đặt trước"
+   ],
+   [
+    "Chọn từ để viết “diễn viên”.",
+    [
+     "배우",
+     "웃다",
+     "영화"
+    ],
+    0,
+    "배우 · diễn viên"
+   ],
+   [
+    "Chọn từ để viết “phụ đề”.",
+    [
+     "영화",
+     "자막",
+     "표"
+    ],
+    1,
+    "자막 · phụ đề"
+   ],
+   [
+    "Chọn từ để viết “cười”.",
+    [
+     "웃다",
+     "예매하다",
+     "영화"
+    ],
+    0,
+    "웃다 · cười"
+   ]
+  ]
  ]
 }

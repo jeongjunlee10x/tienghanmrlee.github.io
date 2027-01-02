@@ -36,5 +36,244 @@
    "한국어를 배우러 한국에 가요.",
    "Tôi đi Hàn Quốc để học tiếng Hàn."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "교통",
+    "giao thông"
+   ],
+   [
+    "지하철",
+    "tàu điện ngầm"
+   ],
+   [
+    "버스",
+    "xe buýt"
+   ],
+   [
+    "역",
+    "ga"
+   ],
+   [
+    "타다",
+    "lên xe"
+   ],
+   [
+    "내리다",
+    "xuống xe"
+   ]
+  ],
+  "ko": "집에서 역까지 걸어가요. 역에서 지하철을 타요. 한국어를 배우러 학교에 가요.",
+  "vi": "Tôi đi bộ từ nhà đến ga. Ở ga tôi đi tàu điện ngầm. Tôi đến trường để học tiếng Hàn.",
+  "question": "역까지 어떻게 가요?",
+  "options": [
+   "걸어서 가요.",
+   "버스로 가요."
+  ],
+  "rule": "Di chuyển để làm gì với -(으)러",
+  "gap": "한국어를 배우[러] 가요.",
+  "why": "배우- kết thúc bằng nguyên âm nên thêm 러.",
+  "tip": "Phương tiện dùng (으)로 · 버스로 가요. Điểm đầu và cuối · 집에서 역까지"
+ },
+ "practice": [
+  [
+   [
+    "교통",
+    [
+     "tàu điện ngầm",
+     "xuống xe",
+     "giao thông"
+    ],
+    2,
+    "교통 · giao thông"
+   ],
+   [
+    "지하철",
+    [
+     "ga",
+     "xe buýt",
+     "tàu điện ngầm"
+    ],
+    2,
+    "지하철 · tàu điện ngầm"
+   ],
+   [
+    "버스",
+    [
+     "lên xe",
+     "xe buýt",
+     "tàu điện ngầm"
+    ],
+    1,
+    "버스 · xe buýt"
+   ],
+   [
+    "역",
+    [
+     "giao thông",
+     "xuống xe",
+     "ga"
+    ],
+    2,
+    "역 · ga"
+   ],
+   [
+    "타다",
+    [
+     "tàu điện ngầm",
+     "lên xe",
+     "giao thông"
+    ],
+    1,
+    "타다 · lên xe"
+   ],
+   [
+    "내리다",
+    [
+     "tàu điện ngầm",
+     "xuống xe",
+     "ga"
+    ],
+    1,
+    "내리다 · xuống xe"
+   ]
+  ],
+  [
+   [
+    "Di chuyển để làm gì với -(으)러 · 한국어를 배우___ 가요.",
+    [
+     "으러",
+     "러"
+    ],
+    1,
+    "배우- kết thúc bằng nguyên âm nên thêm 러."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn đến trường bằng cách nào?",
+    [
+     "학교까지 어떻게 가요?",
+     "지하철로 가요."
+    ],
+    0,
+    "학교까지 어떻게 가요? · Bạn đến trường bằng cách nào?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình đi tàu điện ngầm.",
+    [
+     "지하철로 가요.",
+     "학교까지 어떻게 가요?"
+    ],
+    0,
+    "지하철로 가요. · Mình đi tàu điện ngầm."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi đi Hàn Quốc để học tiếng Hàn.",
+     "Tôi đi từ nhà đến trường.",
+     "Tôi đi đến trường bằng xe buýt."
+    ],
+    1,
+    "집에서 학교까지 가요. · Tôi đi từ nhà đến trường."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi đi từ nhà đến trường.",
+     "Tôi đi Hàn Quốc để học tiếng Hàn.",
+     "Tôi đi đến trường bằng xe buýt."
+    ],
+    2,
+    "버스로 학교에 가요. · Tôi đi đến trường bằng xe buýt."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi đi đến trường bằng xe buýt.",
+     "Tôi đi Hàn Quốc để học tiếng Hàn.",
+     "Tôi đi từ nhà đến trường."
+    ],
+    1,
+    "한국어를 배우러 한국에 가요. · Tôi đi Hàn Quốc để học tiếng Hàn."
+   ]
+  ],
+  [
+   [
+    "집에서 역까지 걸어가요. 역에서 지하철을 타요. 한국어를 배우러 학교에 가요. 역까지 어떻게 가요?",
+    [
+     "버스로 가요.",
+     "걸어서 가요."
+    ],
+    1,
+    "Tôi đi bộ từ nhà đến ga. Ở ga tôi đi tàu điện ngầm. Tôi đến trường để học tiếng Hàn."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “giao thông”.",
+    [
+     "교통",
+     "역",
+     "지하철"
+    ],
+    0,
+    "교통 · giao thông"
+   ],
+   [
+    "Chọn từ để viết “tàu điện ngầm”.",
+    [
+     "교통",
+     "타다",
+     "지하철"
+    ],
+    2,
+    "지하철 · tàu điện ngầm"
+   ],
+   [
+    "Chọn từ để viết “xe buýt”.",
+    [
+     "교통",
+     "버스",
+     "내리다"
+    ],
+    1,
+    "버스 · xe buýt"
+   ],
+   [
+    "Chọn từ để viết “ga”.",
+    [
+     "역",
+     "타다",
+     "버스"
+    ],
+    0,
+    "역 · ga"
+   ],
+   [
+    "Chọn từ để viết “lên xe”.",
+    [
+     "타다",
+     "지하철",
+     "역"
+    ],
+    0,
+    "타다 · lên xe"
+   ],
+   [
+    "Chọn từ để viết “xuống xe”.",
+    [
+     "내리다",
+     "버스",
+     "교통"
+    ],
+    0,
+    "내리다 · xuống xe"
+   ]
+  ]
  ]
 }

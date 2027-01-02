@@ -28,5 +28,244 @@
    "내일 만날 사람",
    "người sẽ gặp ngày mai"
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "편지",
+    "thư"
+   ],
+   [
+    "답장",
+    "thư hồi âm"
+   ],
+   [
+    "주소",
+    "địa chỉ"
+   ],
+   [
+    "봉투",
+    "phong bì"
+   ],
+   [
+    "우표",
+    "tem"
+   ],
+   [
+    "부치다",
+    "gửi bưu điện"
+   ]
+  ],
+  "ko": "주소를 몰라서 편지를 부치지 못했어요. 새 주소를 알려 주시면 내일 보낼게요. 봉투에 넣을 사진도 준비했어요.",
+  "vi": "Tôi chưa gửi thư được vì không biết địa chỉ. Nếu bạn cho biết địa chỉ mới, mai tôi sẽ gửi. Tôi cũng đã chuẩn bị ảnh để bỏ vào phong bì.",
+  "question": "왜 편지를 못 부쳤어요?",
+  "options": [
+   "주소를 몰랐어요.",
+   "사진이 없었어요."
+  ],
+  "rule": "Điều kiện với -(으)면",
+  "gap": "주소를 알[면] 편지를 보낼 수 있어요.",
+  "why": "Sau ㄹ gắn 면, giữ ㄹ của 알다.",
+  "tip": "Việc dự định · 보낼 편지. Không làm được · 부치지 못했어요."
+ },
+ "practice": [
+  [
+   [
+    "편지",
+    [
+     "tem",
+     "thư hồi âm",
+     "thư"
+    ],
+    2,
+    "편지 · thư"
+   ],
+   [
+    "답장",
+    [
+     "phong bì",
+     "địa chỉ",
+     "thư hồi âm"
+    ],
+    2,
+    "답장 · thư hồi âm"
+   ],
+   [
+    "주소",
+    [
+     "phong bì",
+     "địa chỉ",
+     "thư"
+    ],
+    1,
+    "주소 · địa chỉ"
+   ],
+   [
+    "봉투",
+    [
+     "phong bì",
+     "thư",
+     "địa chỉ"
+    ],
+    0,
+    "봉투 · phong bì"
+   ],
+   [
+    "우표",
+    [
+     "phong bì",
+     "thư",
+     "tem"
+    ],
+    2,
+    "우표 · tem"
+   ],
+   [
+    "부치다",
+    [
+     "gửi bưu điện",
+     "thư",
+     "tem"
+    ],
+    0,
+    "부치다 · gửi bưu điện"
+   ]
+  ],
+  [
+   [
+    "Điều kiện với -(으)면 · 주소를 알___ 편지를 보낼 수 있어요.",
+    [
+     "면",
+     "어면"
+    ],
+    0,
+    "Sau ㄹ gắn 면, giữ ㄹ của 알다."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Nhận được thư bạn viết hồi âm nhé?",
+    [
+     "네, 여행 사진도 같이 보낼게요.",
+     "편지를 받으면 답장을 써 줄래요?"
+    ],
+    1,
+    "편지를 받으면 답장을 써 줄래요? · Nhận được thư bạn viết hồi âm nhé?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ừ, mình sẽ gửi kèm ảnh du lịch.",
+    [
+     "네, 여행 사진도 같이 보낼게요.",
+     "편지를 받으면 답장을 써 줄래요?"
+    ],
+    0,
+    "네, 여행 사진도 같이 보낼게요. · Ừ, mình sẽ gửi kèm ảnh du lịch."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "người sẽ gặp ngày mai",
+     "Nếu có thời gian thì cùng học nhé.",
+     "Tôi không thể nói tiếng Hàn tốt."
+    ],
+    2,
+    "한국어를 잘하지 못해요. · Tôi không thể nói tiếng Hàn tốt."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi không thể nói tiếng Hàn tốt.",
+     "người sẽ gặp ngày mai",
+     "Nếu có thời gian thì cùng học nhé."
+    ],
+    2,
+    "시간이 있으면 같이 공부해요. · Nếu có thời gian thì cùng học nhé."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "người sẽ gặp ngày mai",
+     "Nếu có thời gian thì cùng học nhé.",
+     "Tôi không thể nói tiếng Hàn tốt."
+    ],
+    0,
+    "내일 만날 사람 · người sẽ gặp ngày mai"
+   ]
+  ],
+  [
+   [
+    "주소를 몰라서 편지를 부치지 못했어요. 새 주소를 알려 주시면 내일 보낼게요. 봉투에 넣을 사진도 준비했어요. 왜 편지를 못 부쳤어요?",
+    [
+     "주소를 몰랐어요.",
+     "사진이 없었어요."
+    ],
+    0,
+    "Tôi chưa gửi thư được vì không biết địa chỉ. Nếu bạn cho biết địa chỉ mới, mai tôi sẽ gửi. Tôi cũng đã chuẩn bị ảnh để bỏ vào phong bì."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “thư”.",
+    [
+     "봉투",
+     "부치다",
+     "편지"
+    ],
+    2,
+    "편지 · thư"
+   ],
+   [
+    "Chọn từ để viết “thư hồi âm”.",
+    [
+     "우표",
+     "답장",
+     "봉투"
+    ],
+    1,
+    "답장 · thư hồi âm"
+   ],
+   [
+    "Chọn từ để viết “địa chỉ”.",
+    [
+     "주소",
+     "봉투",
+     "우표"
+    ],
+    0,
+    "주소 · địa chỉ"
+   ],
+   [
+    "Chọn từ để viết “phong bì”.",
+    [
+     "우표",
+     "부치다",
+     "봉투"
+    ],
+    2,
+    "봉투 · phong bì"
+   ],
+   [
+    "Chọn từ để viết “tem”.",
+    [
+     "주소",
+     "우표",
+     "봉투"
+    ],
+    1,
+    "우표 · tem"
+   ],
+   [
+    "Chọn từ để viết “gửi bưu điện”.",
+    [
+     "부치다",
+     "봉투",
+     "편지"
+    ],
+    0,
+    "부치다 · gửi bưu điện"
+   ]
+  ]
  ]
 }

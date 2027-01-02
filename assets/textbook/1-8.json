@@ -36,5 +36,244 @@
    "앉으세요.",
    "Mời ngồi."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "주문하다",
+    "gọi món"
+   ],
+   [
+    "맵다",
+    "cay"
+   ],
+   [
+    "국",
+    "canh"
+   ],
+   [
+    "물",
+    "nước"
+   ],
+   [
+    "그릇",
+    "bát"
+   ],
+   [
+    "주세요",
+    "xin cho"
+   ]
+  ],
+  "ko": "저는 매운 음식을 먹지 않아요. 오늘은 식당에서 불고기를 주문했어요. 동생은 김치찌개를 주문했어요.",
+  "vi": "Tôi không ăn cay. Hôm nay ở quán tôi gọi thịt bò nướng. Em tôi gọi canh kim chi.",
+  "question": "누가 김치찌개를 주문했어요?",
+  "options": [
+   "동생",
+   "나"
+  ],
+  "rule": "Phủ định với -지 않다",
+  "gap": "저는 매운 음식을 먹[지 않아요].",
+  "why": "Giữ nguyên thân 먹- trước 지 않아요.",
+  "tip": "Gọi món · 저는 비빔밥을 먹겠습니다. 물도 주세요."
+ },
+ "practice": [
+  [
+   [
+    "주문하다",
+    [
+     "gọi món",
+     "bát",
+     "nước"
+    ],
+    0,
+    "주문하다 · gọi món"
+   ],
+   [
+    "맵다",
+    [
+     "bát",
+     "xin cho",
+     "cay"
+    ],
+    2,
+    "맵다 · cay"
+   ],
+   [
+    "국",
+    [
+     "cay",
+     "xin cho",
+     "canh"
+    ],
+    2,
+    "국 · canh"
+   ],
+   [
+    "물",
+    [
+     "bát",
+     "canh",
+     "nước"
+    ],
+    2,
+    "물 · nước"
+   ],
+   [
+    "그릇",
+    [
+     "canh",
+     "bát",
+     "cay"
+    ],
+    1,
+    "그릇 · bát"
+   ],
+   [
+    "주세요",
+    [
+     "xin cho",
+     "nước",
+     "bát"
+    ],
+    0,
+    "주세요 · xin cho"
+   ]
+  ],
+  [
+   [
+    "Phủ định với -지 않다 · 저는 매운 음식을 먹___.",
+    [
+     "지 않았습니까",
+     "지 않아요"
+    ],
+    1,
+    "Giữ nguyên thân 먹- trước 지 않아요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn muốn ăn gì?",
+    [
+     "비빔밥을 먹고 싶어요.",
+     "뭐 먹고 싶어요?"
+    ],
+    1,
+    "뭐 먹고 싶어요? · Bạn muốn ăn gì?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình muốn ăn cơm trộn.",
+    [
+     "비빔밥을 먹고 싶어요.",
+     "뭐 먹고 싶어요?"
+    ],
+    0,
+    "비빔밥을 먹고 싶어요. · Mình muốn ăn cơm trộn."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi không đi đến trường.",
+     "Ngày mai tôi sẽ đi Hàn Quốc.",
+     "Mời ngồi."
+    ],
+    1,
+    "내일 한국에 가겠습니다. · Ngày mai tôi sẽ đi Hàn Quốc."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Mời ngồi.",
+     "Ngày mai tôi sẽ đi Hàn Quốc.",
+     "Tôi không đi đến trường."
+    ],
+    2,
+    "학교에 가지 않아요. · Tôi không đi đến trường."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi không đi đến trường.",
+     "Mời ngồi.",
+     "Ngày mai tôi sẽ đi Hàn Quốc."
+    ],
+    1,
+    "앉으세요. · Mời ngồi."
+   ]
+  ],
+  [
+   [
+    "저는 매운 음식을 먹지 않아요. 오늘은 식당에서 불고기를 주문했어요. 동생은 김치찌개를 주문했어요. 누가 김치찌개를 주문했어요?",
+    [
+     "나",
+     "동생"
+    ],
+    1,
+    "Tôi không ăn cay. Hôm nay ở quán tôi gọi thịt bò nướng. Em tôi gọi canh kim chi."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “gọi món”.",
+    [
+     "그릇",
+     "국",
+     "주문하다"
+    ],
+    2,
+    "주문하다 · gọi món"
+   ],
+   [
+    "Chọn từ để viết “cay”.",
+    [
+     "국",
+     "맵다",
+     "주세요"
+    ],
+    1,
+    "맵다 · cay"
+   ],
+   [
+    "Chọn từ để viết “canh”.",
+    [
+     "그릇",
+     "국",
+     "맵다"
+    ],
+    1,
+    "국 · canh"
+   ],
+   [
+    "Chọn từ để viết “nước”.",
+    [
+     "주세요",
+     "주문하다",
+     "물"
+    ],
+    2,
+    "물 · nước"
+   ],
+   [
+    "Chọn từ để viết “bát”.",
+    [
+     "물",
+     "국",
+     "그릇"
+    ],
+    2,
+    "그릇 · bát"
+   ],
+   [
+    "Chọn từ để viết “xin cho”.",
+    [
+     "주세요",
+     "물",
+     "맵다"
+    ],
+    0,
+    "주세요 · xin cho"
+   ]
+  ]
  ]
 }

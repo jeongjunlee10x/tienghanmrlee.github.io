@@ -33,5 +33,258 @@
    "여기에서 앉아도 돼요?",
    "Tôi ngồi ở đây được không?"
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "약속",
+    "cuộc hẹn"
+   ],
+   [
+    "늦다",
+    "muộn"
+   ],
+   [
+    "미루다",
+    "hoãn"
+   ],
+   [
+    "시간",
+    "thời gian"
+   ],
+   [
+    "기다리다",
+    "chờ"
+   ],
+   [
+    "바꾸다",
+    "đổi"
+   ]
+  ],
+  "ko": "세 시에 만나기로 했지만 수업이 아직 안 끝났어요. 십 분만 기다려 주세요. 늦으니까 먼저 주문해도 돼요.",
+  "vi": "Chúng ta hẹn lúc ba giờ nhưng lớp vẫn chưa tan. Hãy đợi tôi chỉ mười phút. Vì tôi đến muộn nên bạn có thể gọi món trước.",
+  "question": "얼마나 기다려 달라고 했어요?",
+  "options": [
+   "십 분",
+   "세 시간"
+  ],
+  "rule": "Giới hạn bằng 만",
+  "gap": "십 분[만] 기다려 주세요.",
+  "why": "만 đứng sau lượng thời gian, nghĩa là chỉ.",
+  "tip": "Cho phép · 주문해도 돼요. Dặn đừng làm · 기다리지 마세요."
+ },
+ "practice": [
+  [
+   [
+    "약속",
+    [
+     "chờ",
+     "muộn",
+     "cuộc hẹn"
+    ],
+    2,
+    "약속 · cuộc hẹn"
+   ],
+   [
+    "늦다",
+    [
+     "cuộc hẹn",
+     "muộn",
+     "hoãn"
+    ],
+    1,
+    "늦다 · muộn"
+   ],
+   [
+    "미루다",
+    [
+     "thời gian",
+     "muộn",
+     "hoãn"
+    ],
+    2,
+    "미루다 · hoãn"
+   ],
+   [
+    "시간",
+    [
+     "hoãn",
+     "thời gian",
+     "đổi"
+    ],
+    1,
+    "시간 · thời gian"
+   ],
+   [
+    "기다리다",
+    [
+     "thời gian",
+     "chờ",
+     "đổi"
+    ],
+    1,
+    "기다리다 · chờ"
+   ],
+   [
+    "바꾸다",
+    [
+     "thời gian",
+     "đổi",
+     "muộn"
+    ],
+    1,
+    "바꾸다 · đổi"
+   ]
+  ],
+  [
+   [
+    "Giới hạn bằng 만 · 십 분___ 기다려 주세요.",
+    [
+     "만에",
+     "만"
+    ],
+    1,
+    "만 đứng sau lượng thời gian, nghĩa là chỉ."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình đổi giờ hẹn một chút được không?",
+    [
+     "그럼 일곱 시에 만날까요?",
+     "약속 시간을 좀 바꿔도 돼요?"
+    ],
+    1,
+    "약속 시간을 좀 바꿔도 돼요? · Mình đổi giờ hẹn một chút được không?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Vậy mình gặp lúc bảy giờ nhé?",
+    [
+     "그럼 일곱 시에 만날까요?",
+     "약속 시간을 좀 바꿔도 돼요?"
+    ],
+    0,
+    "그럼 일곱 시에 만날까요? · Vậy mình gặp lúc bảy giờ nhé?"
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên hãy mang ô.",
+     "Đừng đi.",
+     "Tôi chỉ uống nước.",
+     "Tôi ngồi ở đây được không?"
+    ],
+    2,
+    "물만 마셔요. · Tôi chỉ uống nước."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Đừng đi.",
+     "Vì trời mưa nên hãy mang ô.",
+     "Tôi ngồi ở đây được không?",
+     "Tôi chỉ uống nước."
+    ],
+    1,
+    "비가 오니까 우산을 가져가세요. · Vì trời mưa nên hãy mang ô."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên hãy mang ô.",
+     "Tôi ngồi ở đây được không?",
+     "Tôi chỉ uống nước.",
+     "Đừng đi."
+    ],
+    3,
+    "가지 마세요. · Đừng đi."
+   ],
+   [
+    "Nghe MP3 số 4 rồi chọn nghĩa.",
+    [
+     "Đừng đi.",
+     "Tôi chỉ uống nước.",
+     "Vì trời mưa nên hãy mang ô.",
+     "Tôi ngồi ở đây được không?"
+    ],
+    3,
+    "여기에서 앉아도 돼요? · Tôi ngồi ở đây được không?"
+   ]
+  ],
+  [
+   [
+    "세 시에 만나기로 했지만 수업이 아직 안 끝났어요. 십 분만 기다려 주세요. 늦으니까 먼저 주문해도 돼요. 얼마나 기다려 달라고 했어요?",
+    [
+     "십 분",
+     "세 시간"
+    ],
+    0,
+    "Chúng ta hẹn lúc ba giờ nhưng lớp vẫn chưa tan. Hãy đợi tôi chỉ mười phút. Vì tôi đến muộn nên bạn có thể gọi món trước."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “cuộc hẹn”.",
+    [
+     "미루다",
+     "약속",
+     "기다리다"
+    ],
+    1,
+    "약속 · cuộc hẹn"
+   ],
+   [
+    "Chọn từ để viết “muộn”.",
+    [
+     "늦다",
+     "기다리다",
+     "시간"
+    ],
+    0,
+    "늦다 · muộn"
+   ],
+   [
+    "Chọn từ để viết “hoãn”.",
+    [
+     "미루다",
+     "약속",
+     "기다리다"
+    ],
+    0,
+    "미루다 · hoãn"
+   ],
+   [
+    "Chọn từ để viết “thời gian”.",
+    [
+     "약속",
+     "시간",
+     "바꾸다"
+    ],
+    1,
+    "시간 · thời gian"
+   ],
+   [
+    "Chọn từ để viết “chờ”.",
+    [
+     "약속",
+     "기다리다",
+     "늦다"
+    ],
+    1,
+    "기다리다 · chờ"
+   ],
+   [
+    "Chọn từ để viết “đổi”.",
+    [
+     "기다리다",
+     "바꾸다",
+     "시간"
+    ],
+    1,
+    "바꾸다 · đổi"
+   ]
+  ]
  ]
 }

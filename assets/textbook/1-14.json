@@ -31,5 +31,232 @@
    "한국어를 공부하는 것이 재미있어요.",
    "Việc học tiếng Hàn rất thú vị."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "취미",
+    "sở thích"
+   ],
+   [
+    "음악",
+    "âm nhạc"
+   ],
+   [
+    "듣다",
+    "nghe"
+   ],
+   [
+    "걷다",
+    "đi bộ"
+   ],
+   [
+    "수영",
+    "bơi lội"
+   ],
+   [
+    "기타",
+    "đàn ghi-ta"
+   ]
+  ],
+  "ko": "제 취미는 음악을 듣는 거예요. 공원에서 음악을 들으면서 걸어요. 기타도 칠 수 있어요.",
+  "vi": "Sở thích của tôi là nghe nhạc. Tôi vừa nghe nhạc vừa đi bộ trong công viên. Tôi còn biết chơi ghi-ta.",
+  "question": "무슨 악기를 칠 수 있어요?",
+  "options": [
+   "기타",
+   "피아노"
+  ],
+  "rule": "Bất quy tắc ㄷ với 어요",
+  "gap": "매일 음악을 [들어요]. (듣다)",
+  "why": "ㄷ đổi thành ㄹ trước nguyên âm, nhưng giữ nguyên trong 듣는 것.",
+  "tip": "Nói về khả năng · 수영할 수 있어요. 수영할 수 없어요."
+ },
+ "practice": [
+  [
+   [
+    "취미",
+    [
+     "bơi lội",
+     "đi bộ",
+     "sở thích"
+    ],
+    2,
+    "취미 · sở thích"
+   ],
+   [
+    "음악",
+    [
+     "âm nhạc",
+     "sở thích",
+     "nghe"
+    ],
+    0,
+    "음악 · âm nhạc"
+   ],
+   [
+    "듣다",
+    [
+     "nghe",
+     "sở thích",
+     "âm nhạc"
+    ],
+    0,
+    "듣다 · nghe"
+   ],
+   [
+    "걷다",
+    [
+     "đi bộ",
+     "sở thích",
+     "bơi lội"
+    ],
+    0,
+    "걷다 · đi bộ"
+   ],
+   [
+    "수영",
+    [
+     "bơi lội",
+     "sở thích",
+     "đi bộ"
+    ],
+    0,
+    "수영 · bơi lội"
+   ],
+   [
+    "기타",
+    [
+     "đàn ghi-ta",
+     "nghe",
+     "sở thích"
+    ],
+    0,
+    "기타 · đàn ghi-ta"
+   ]
+  ],
+  [
+   [
+    "Bất quy tắc ㄷ với 어요 · 매일 음악을 ___. (듣다)",
+    [
+     "들어요",
+     "듣어요"
+    ],
+    0,
+    "ㄷ đổi thành ㄹ trước nguyên âm, nhưng giữ nguyên trong 듣는 것."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Sở thích của bạn là gì?",
+    [
+     "사진 찍는 것을 좋아해요.",
+     "취미가 뭐예요?"
+    ],
+    1,
+    "취미가 뭐예요? · Sở thích của bạn là gì?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình thích chụp ảnh.",
+    [
+     "취미가 뭐예요?",
+     "사진 찍는 것을 좋아해요."
+    ],
+    1,
+    "사진 찍는 것을 좋아해요. · Mình thích chụp ảnh."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Việc học tiếng Hàn rất thú vị.",
+     "Tôi có thể đọc tiếng Hàn."
+    ],
+    1,
+    "한국어를 읽을 수 있어요. · Tôi có thể đọc tiếng Hàn."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Việc học tiếng Hàn rất thú vị.",
+     "Tôi có thể đọc tiếng Hàn."
+    ],
+    0,
+    "한국어를 공부하는 것이 재미있어요. · Việc học tiếng Hàn rất thú vị."
+   ]
+  ],
+  [
+   [
+    "제 취미는 음악을 듣는 거예요. 공원에서 음악을 들으면서 걸어요. 기타도 칠 수 있어요. 무슨 악기를 칠 수 있어요?",
+    [
+     "기타",
+     "피아노"
+    ],
+    0,
+    "Sở thích của tôi là nghe nhạc. Tôi vừa nghe nhạc vừa đi bộ trong công viên. Tôi còn biết chơi ghi-ta."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “sở thích”.",
+    [
+     "듣다",
+     "취미",
+     "걷다"
+    ],
+    1,
+    "취미 · sở thích"
+   ],
+   [
+    "Chọn từ để viết “âm nhạc”.",
+    [
+     "음악",
+     "기타",
+     "걷다"
+    ],
+    0,
+    "음악 · âm nhạc"
+   ],
+   [
+    "Chọn từ để viết “nghe”.",
+    [
+     "수영",
+     "기타",
+     "듣다"
+    ],
+    2,
+    "듣다 · nghe"
+   ],
+   [
+    "Chọn từ để viết “đi bộ”.",
+    [
+     "걷다",
+     "음악",
+     "듣다"
+    ],
+    0,
+    "걷다 · đi bộ"
+   ],
+   [
+    "Chọn từ để viết “bơi lội”.",
+    [
+     "취미",
+     "수영",
+     "듣다"
+    ],
+    1,
+    "수영 · bơi lội"
+   ],
+   [
+    "Chọn từ để viết “đàn ghi-ta”.",
+    [
+     "듣다",
+     "걷다",
+     "기타"
+    ],
+    2,
+    "기타 · đàn ghi-ta"
+   ]
+  ]
  ]
 }

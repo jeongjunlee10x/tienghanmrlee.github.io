@@ -28,5 +28,244 @@
    "공부하는 학생",
    "học sinh đang học / học sinh học tập"
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "교환하다",
+    "đổi hàng"
+   ],
+   [
+    "영수증",
+    "hóa đơn"
+   ],
+   [
+    "치마",
+    "váy"
+   ],
+   [
+    "길다",
+    "dài"
+   ],
+   [
+    "짧다",
+    "ngắn"
+   ],
+   [
+    "입다",
+    "mặc"
+   ]
+  ],
+  "ko": "어제 산 치마가 너무 길어요. 오늘 가게에 영수증을 가져왔어요. 이 치마보다 짧은 치마로 바꾸고 싶어요.",
+  "vi": "Váy tôi mua hôm qua dài quá. Hôm nay tôi mang hóa đơn đến cửa hàng. Tôi muốn đổi lấy váy ngắn hơn chiếc này.",
+  "question": "어떤 치마를 원해요?",
+  "options": [
+   "더 짧은 치마",
+   "더 긴 치마"
+  ],
+  "rule": "So sánh với 보다",
+  "gap": "이 치마[보다] 짧아요.",
+  "why": "보다 đứng sau vật làm mốc so sánh.",
+  "tip": "Bổ nghĩa cho danh từ · 짧은 치마 là váy ngắn, 입는 치마 là váy đang mặc"
+ },
+ "practice": [
+  [
+   [
+    "교환하다",
+    [
+     "mặc",
+     "ngắn",
+     "đổi hàng"
+    ],
+    2,
+    "교환하다 · đổi hàng"
+   ],
+   [
+    "영수증",
+    [
+     "váy",
+     "hóa đơn",
+     "mặc"
+    ],
+    1,
+    "영수증 · hóa đơn"
+   ],
+   [
+    "치마",
+    [
+     "váy",
+     "hóa đơn",
+     "dài"
+    ],
+    0,
+    "치마 · váy"
+   ],
+   [
+    "길다",
+    [
+     "đổi hàng",
+     "dài",
+     "váy"
+    ],
+    1,
+    "길다 · dài"
+   ],
+   [
+    "짧다",
+    [
+     "váy",
+     "ngắn",
+     "mặc"
+    ],
+    1,
+    "짧다 · ngắn"
+   ],
+   [
+    "입다",
+    [
+     "hóa đơn",
+     "mặc",
+     "đổi hàng"
+    ],
+    1,
+    "입다 · mặc"
+   ]
+  ],
+  [
+   [
+    "So sánh với 보다 · 이 치마___ 짧아요.",
+    [
+     "보다",
+     "에"
+    ],
+    0,
+    "보다 đứng sau vật làm mốc so sánh."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Tôi muốn đổi áo này lấy chiếc lớn hơn.",
+    [
+     "영수증을 보여 주시겠어요?",
+     "이 셔츠를 더 큰 걸로 교환하고 싶어요."
+    ],
+    1,
+    "이 셔츠를 더 큰 걸로 교환하고 싶어요. · Tôi muốn đổi áo này lấy chiếc lớn hơn."
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Cho tôi xem hóa đơn được không ạ?",
+    [
+     "이 셔츠를 더 큰 걸로 교환하고 싶어요.",
+     "영수증을 보여 주시겠어요?"
+    ],
+    1,
+    "영수증을 보여 주시겠어요? · Cho tôi xem hóa đơn được không ạ?"
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "người đẹp",
+     "học sinh đang học / học sinh học tập",
+     "Tiếng Hàn khó hơn tiếng Anh."
+    ],
+    2,
+    "한국어가 영어보다 어려워요. · Tiếng Hàn khó hơn tiếng Anh."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "học sinh đang học / học sinh học tập",
+     "Tiếng Hàn khó hơn tiếng Anh.",
+     "người đẹp"
+    ],
+    2,
+    "예쁜 사람 · người đẹp"
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "học sinh đang học / học sinh học tập",
+     "Tiếng Hàn khó hơn tiếng Anh.",
+     "người đẹp"
+    ],
+    0,
+    "공부하는 학생 · học sinh đang học / học sinh học tập"
+   ]
+  ],
+  [
+   [
+    "어제 산 치마가 너무 길어요. 오늘 가게에 영수증을 가져왔어요. 이 치마보다 짧은 치마로 바꾸고 싶어요. 어떤 치마를 원해요?",
+    [
+     "더 짧은 치마",
+     "더 긴 치마"
+    ],
+    0,
+    "Váy tôi mua hôm qua dài quá. Hôm nay tôi mang hóa đơn đến cửa hàng. Tôi muốn đổi lấy váy ngắn hơn chiếc này."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “đổi hàng”.",
+    [
+     "입다",
+     "영수증",
+     "교환하다"
+    ],
+    2,
+    "교환하다 · đổi hàng"
+   ],
+   [
+    "Chọn từ để viết “hóa đơn”.",
+    [
+     "치마",
+     "영수증",
+     "입다"
+    ],
+    1,
+    "영수증 · hóa đơn"
+   ],
+   [
+    "Chọn từ để viết “váy”.",
+    [
+     "길다",
+     "치마",
+     "짧다"
+    ],
+    1,
+    "치마 · váy"
+   ],
+   [
+    "Chọn từ để viết “dài”.",
+    [
+     "길다",
+     "치마",
+     "입다"
+    ],
+    0,
+    "길다 · dài"
+   ],
+   [
+    "Chọn từ để viết “ngắn”.",
+    [
+     "입다",
+     "짧다",
+     "교환하다"
+    ],
+    1,
+    "짧다 · ngắn"
+   ],
+   [
+    "Chọn từ để viết “mặc”.",
+    [
+     "입다",
+     "치마",
+     "영수증"
+    ],
+    0,
+    "입다 · mặc"
+   ]
+  ]
  ]
 }

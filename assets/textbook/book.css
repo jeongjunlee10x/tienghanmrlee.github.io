@@ -70,3 +70,13 @@ button.topic-art[aria-expanded=true]{width:min(210px,100%);margin:auto}
 @media(max-width:460px){.picture-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .campus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}
 .campus span{background:var(--soft);text-align:center;padding:12px 3px;border-radius:10px;font-size:clamp(.88rem,2vw,1.1rem)}
+.starter{background:var(--soft);padding:clamp(10px,2vw,20px);border-radius:18px;margin:12px 0;overflow-wrap:anywhere}
+.starter small{font-size:.82rem;font-weight:750;letter-spacing:.06em}
+.starter p[lang=ko]{font-size:1.23rem;line-height:1.75;word-break:keep-all}
+.starter .go{margin-top:10px}
+.deck{perspective:850px;margin:8px auto 14px}
+.deck button{position:relative;display:block;width:100%;background:transparent;border:0;height:116px;transform-style:preserve-3d;transition:transform 1s}
+.deck button.back{transform:rotateY(180deg)}
+.deck span{position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:1.55rem;border-radius:16px;backface-visibility:hidden}
+.deck span+span{transform:rotateY(180deg);background:var(--accent);color:white}
+.quiz-listen{display:block;margin:8px 0}

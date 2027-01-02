@@ -23,5 +23,232 @@
    "첫 번째",
    "thứ nhất"
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "갈아타다",
+    "chuyển tuyến"
+   ],
+   [
+    "횡단보도",
+    "vạch qua đường"
+   ],
+   [
+    "출구",
+    "cửa ra"
+   ],
+   [
+    "사거리",
+    "ngã tư"
+   ],
+   [
+    "건너다",
+    "băng qua"
+   ],
+   [
+    "번째",
+    "thứ tự"
+   ]
+  ],
+  "ko": "두 번째 사거리에서 길을 건너세요. 곧장 가서 지하철역 3번 출구 앞에서 기다리세요. 거기에서 만나요.",
+  "vi": "Hãy qua đường ở ngã tư thứ hai. Đi thẳng rồi đợi trước cửa số 3 của ga tàu điện ngầm. Ta gặp ở đó nhé.",
+  "question": "몇 번째 사거리에서 길을 건너요?",
+  "options": [
+   "두 번째",
+   "세 번째"
+  ],
+  "rule": "Thứ tự với 번째",
+  "gap": "두 [번째] 사거리예요.",
+  "why": "두 번째 là thứ hai. 3번 출구 là cửa mang số 3.",
+  "tip": "Hành động nối tiếp · 가서 기다리세요. Xác nhận · 3번 출구지요?"
+ },
+ "practice": [
+  [
+   [
+    "갈아타다",
+    [
+     "vạch qua đường",
+     "chuyển tuyến",
+     "băng qua"
+    ],
+    1,
+    "갈아타다 · chuyển tuyến"
+   ],
+   [
+    "횡단보도",
+    [
+     "vạch qua đường",
+     "chuyển tuyến",
+     "ngã tư"
+    ],
+    0,
+    "횡단보도 · vạch qua đường"
+   ],
+   [
+    "출구",
+    [
+     "vạch qua đường",
+     "băng qua",
+     "cửa ra"
+    ],
+    2,
+    "출구 · cửa ra"
+   ],
+   [
+    "사거리",
+    [
+     "băng qua",
+     "ngã tư",
+     "thứ tự"
+    ],
+    1,
+    "사거리 · ngã tư"
+   ],
+   [
+    "건너다",
+    [
+     "thứ tự",
+     "băng qua",
+     "ngã tư"
+    ],
+    1,
+    "건너다 · băng qua"
+   ],
+   [
+    "번째",
+    [
+     "cửa ra",
+     "thứ tự",
+     "băng qua"
+    ],
+    1,
+    "번째 · thứ tự"
+   ]
+  ],
+  [
+   [
+    "Thứ tự với 번째 · 두 ___ 사거리예요.",
+    [
+     "번째",
+     "째번"
+    ],
+    0,
+    "두 번째 là thứ hai. 3번 출구 là cửa mang số 3."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Tôi phải chuyển tuyến ở đâu?",
+    [
+     "시청역에서 이 호선으로 갈아타세요.",
+     "어디에서 갈아타야 해요?"
+    ],
+    1,
+    "어디에서 갈아타야 해요? · Tôi phải chuyển tuyến ở đâu?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Hãy đổi sang tuyến số hai tại ga Tòa thị chính.",
+    [
+     "시청역에서 이 호선으로 갈아타세요.",
+     "어디에서 갈아타야 해요?"
+    ],
+    0,
+    "시청역에서 이 호선으로 갈아타세요. · Hãy đổi sang tuyến số hai tại ga Tòa thị chính."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó đúng không?",
+     "thứ nhất"
+    ],
+    0,
+    "한국어가 어렵지요? · Tiếng Hàn khó đúng không?"
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó đúng không?",
+     "thứ nhất"
+    ],
+    1,
+    "첫 번째 · thứ nhất"
+   ]
+  ],
+  [
+   [
+    "두 번째 사거리에서 길을 건너세요. 곧장 가서 지하철역 3번 출구 앞에서 기다리세요. 거기에서 만나요. 몇 번째 사거리에서 길을 건너요?",
+    [
+     "세 번째",
+     "두 번째"
+    ],
+    1,
+    "Hãy qua đường ở ngã tư thứ hai. Đi thẳng rồi đợi trước cửa số 3 của ga tàu điện ngầm. Ta gặp ở đó nhé."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “chuyển tuyến”.",
+    [
+     "갈아타다",
+     "출구",
+     "건너다"
+    ],
+    0,
+    "갈아타다 · chuyển tuyến"
+   ],
+   [
+    "Chọn từ để viết “vạch qua đường”.",
+    [
+     "갈아타다",
+     "출구",
+     "횡단보도"
+    ],
+    2,
+    "횡단보도 · vạch qua đường"
+   ],
+   [
+    "Chọn từ để viết “cửa ra”.",
+    [
+     "갈아타다",
+     "횡단보도",
+     "출구"
+    ],
+    2,
+    "출구 · cửa ra"
+   ],
+   [
+    "Chọn từ để viết “ngã tư”.",
+    [
+     "사거리",
+     "갈아타다",
+     "출구"
+    ],
+    0,
+    "사거리 · ngã tư"
+   ],
+   [
+    "Chọn từ để viết “băng qua”.",
+    [
+     "횡단보도",
+     "건너다",
+     "사거리"
+    ],
+    1,
+    "건너다 · băng qua"
+   ],
+   [
+    "Chọn từ để viết “thứ tự”.",
+    [
+     "번째",
+     "건너다",
+     "횡단보도"
+    ],
+    0,
+    "번째 · thứ tự"
+   ]
+  ]
  ]
 }

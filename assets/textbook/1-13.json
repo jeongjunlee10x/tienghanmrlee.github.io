@@ -36,5 +36,244 @@
    "한국어를 못해요.",
    "Tôi không nói được tiếng Hàn."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "생일",
+    "sinh nhật"
+   ],
+   [
+    "선물",
+    "quà"
+   ],
+   [
+    "파티",
+    "tiệc"
+   ],
+   [
+    "케이크",
+    "bánh kem"
+   ],
+   [
+    "준비하다",
+    "chuẩn bị"
+   ],
+   [
+    "바쁘다",
+    "bận"
+   ]
+  ],
+  "ko": "오늘은 수진 씨 생일이에요. 저는 일이 많아서 파티에 못 가요. 아침에 선물을 보냈어요.",
+  "vi": "Hôm nay là sinh nhật Sujin. Vì nhiều việc nên tôi không đi dự tiệc được. Tôi đã gửi quà lúc sáng.",
+  "question": "왜 파티에 못 가요?",
+  "options": [
+   "일이 많아요.",
+   "선물이 없어요."
+  ],
+  "rule": "Nêu lý do với -아/어서",
+  "gap": "일이 많[아서] 못 가요.",
+  "why": "Thân 많- có ㅏ nên nối 아서.",
+  "tip": "Cùng đề xuất · 케이크를 살까요? Không thể đi · 못 가요."
+ },
+ "practice": [
+  [
+   [
+    "생일",
+    [
+     "sinh nhật",
+     "chuẩn bị",
+     "tiệc"
+    ],
+    0,
+    "생일 · sinh nhật"
+   ],
+   [
+    "선물",
+    [
+     "quà",
+     "tiệc",
+     "bận"
+    ],
+    0,
+    "선물 · quà"
+   ],
+   [
+    "파티",
+    [
+     "tiệc",
+     "chuẩn bị",
+     "bận"
+    ],
+    0,
+    "파티 · tiệc"
+   ],
+   [
+    "케이크",
+    [
+     "bánh kem",
+     "tiệc",
+     "chuẩn bị"
+    ],
+    0,
+    "케이크 · bánh kem"
+   ],
+   [
+    "준비하다",
+    [
+     "sinh nhật",
+     "bánh kem",
+     "chuẩn bị"
+    ],
+    2,
+    "준비하다 · chuẩn bị"
+   ],
+   [
+    "바쁘다",
+    [
+     "bận",
+     "bánh kem",
+     "sinh nhật"
+    ],
+    0,
+    "바쁘다 · bận"
+   ]
+  ],
+  [
+   [
+    "Nêu lý do với -아/어서 · 일이 많___ 못 가요.",
+    [
+     "어서",
+     "아서"
+    ],
+    1,
+    "Thân 많- có ㅏ nên nối 아서."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Đây là quà tặng ai vậy?",
+    [
+     "동생에게 줄 선물이에요.",
+     "누구에게 줄 선물이에요?"
+    ],
+    1,
+    "누구에게 줄 선물이에요? · Đây là quà tặng ai vậy?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Quà mình sẽ tặng em.",
+    [
+     "동생에게 줄 선물이에요.",
+     "누구에게 줄 선물이에요?"
+    ],
+    0,
+    "동생에게 줄 선물이에요. · Quà mình sẽ tặng em."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên tôi ở nhà.",
+     "Chúng ta cùng học nhé?",
+     "Tôi không nói được tiếng Hàn."
+    ],
+    0,
+    "비가 와서 집에 있어요. · Vì trời mưa nên tôi ở nhà."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi không nói được tiếng Hàn.",
+     "Vì trời mưa nên tôi ở nhà.",
+     "Chúng ta cùng học nhé?"
+    ],
+    2,
+    "같이 공부할까요? · Chúng ta cùng học nhé?"
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Vì trời mưa nên tôi ở nhà.",
+     "Chúng ta cùng học nhé?",
+     "Tôi không nói được tiếng Hàn."
+    ],
+    2,
+    "한국어를 못해요. · Tôi không nói được tiếng Hàn."
+   ]
+  ],
+  [
+   [
+    "오늘은 수진 씨 생일이에요. 저는 일이 많아서 파티에 못 가요. 아침에 선물을 보냈어요. 왜 파티에 못 가요?",
+    [
+     "선물이 없어요.",
+     "일이 많아요."
+    ],
+    1,
+    "Hôm nay là sinh nhật Sujin. Vì nhiều việc nên tôi không đi dự tiệc được. Tôi đã gửi quà lúc sáng."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “sinh nhật”.",
+    [
+     "선물",
+     "생일",
+     "파티"
+    ],
+    1,
+    "생일 · sinh nhật"
+   ],
+   [
+    "Chọn từ để viết “quà”.",
+    [
+     "바쁘다",
+     "파티",
+     "선물"
+    ],
+    2,
+    "선물 · quà"
+   ],
+   [
+    "Chọn từ để viết “tiệc”.",
+    [
+     "선물",
+     "파티",
+     "준비하다"
+    ],
+    1,
+    "파티 · tiệc"
+   ],
+   [
+    "Chọn từ để viết “bánh kem”.",
+    [
+     "케이크",
+     "생일",
+     "준비하다"
+    ],
+    0,
+    "케이크 · bánh kem"
+   ],
+   [
+    "Chọn từ để viết “chuẩn bị”.",
+    [
+     "준비하다",
+     "파티",
+     "바쁘다"
+    ],
+    0,
+    "준비하다 · chuẩn bị"
+   ],
+   [
+    "Chọn từ để viết “bận”.",
+    [
+     "케이크",
+     "바쁘다",
+     "준비하다"
+    ],
+    1,
+    "바쁘다 · bận"
+   ]
+  ]
  ]
 }

@@ -36,5 +36,244 @@
    "한국에 가려고 해요.",
    "Tôi định đi Hàn Quốc."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "전화",
+    "điện thoại"
+   ],
+   [
+    "번호",
+    "số"
+   ],
+   [
+    "메시지",
+    "tin nhắn"
+   ],
+   [
+    "보내다",
+    "gửi"
+   ],
+   [
+    "받다",
+    "nhận"
+   ],
+   [
+    "다시",
+    "lại"
+   ]
+  ],
+  "ko": "선생님께 전화를 했지만 안 받으셨어요. 그래서 메시지를 보냈어요. 저녁에 다시 전화하려고 해요.",
+  "vi": "Tôi gọi thầy nhưng thầy không bắt máy. Vì thế tôi gửi tin nhắn. Tối tôi định gọi lại.",
+  "question": "저녁에 무엇을 하려고 해요?",
+  "options": [
+   "다시 전화해요.",
+   "처음으로 메시지를 보내요."
+  ],
+  "rule": "Tiểu từ kính trọng người nhận",
+  "gap": "선생님[께] 메시지를 보냈어요.",
+  "why": "께 là dạng kính trọng của 에게 hoặc 한테.",
+  "tip": "Nêu ý định · 전화를 하려고 해요. Đối lập · 했지만"
+ },
+ "practice": [
+  [
+   [
+    "전화",
+    [
+     "lại",
+     "điện thoại",
+     "gửi"
+    ],
+    1,
+    "전화 · điện thoại"
+   ],
+   [
+    "번호",
+    [
+     "điện thoại",
+     "tin nhắn",
+     "số"
+    ],
+    2,
+    "번호 · số"
+   ],
+   [
+    "메시지",
+    [
+     "tin nhắn",
+     "gửi",
+     "lại"
+    ],
+    0,
+    "메시지 · tin nhắn"
+   ],
+   [
+    "보내다",
+    [
+     "gửi",
+     "số",
+     "lại"
+    ],
+    0,
+    "보내다 · gửi"
+   ],
+   [
+    "받다",
+    [
+     "tin nhắn",
+     "lại",
+     "nhận"
+    ],
+    2,
+    "받다 · nhận"
+   ],
+   [
+    "다시",
+    [
+     "lại",
+     "tin nhắn",
+     "số"
+    ],
+    0,
+    "다시 · lại"
+   ]
+  ],
+  [
+   [
+    "Tiểu từ kính trọng người nhận · 선생님___ 메시지를 보냈어요.",
+    [
+     "에서",
+     "께"
+    ],
+    1,
+    "께 là dạng kính trọng của 에게 hoặc 한테."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · A lô, làm ơn cho tôi gặp Jisu.",
+    [
+     "여보세요? 지수 씨 좀 바꿔 주세요.",
+     "지금 자리에 없어요."
+    ],
+    0,
+    "여보세요? 지수 씨 좀 바꿔 주세요. · A lô, làm ơn cho tôi gặp Jisu."
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Hiện Jisu không ở đây.",
+    [
+     "지금 자리에 없어요.",
+     "여보세요? 지수 씨 좀 바꿔 주세요."
+    ],
+    0,
+    "지금 자리에 없어요. · Hiện Jisu không ở đây."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó nhưng thú vị.",
+     "Tôi tặng quà cho bạn.",
+     "Tôi định đi Hàn Quốc."
+    ],
+    1,
+    "친구에게 선물을 줘요. · Tôi tặng quà cho bạn."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi tặng quà cho bạn.",
+     "Tôi định đi Hàn Quốc.",
+     "Tiếng Hàn khó nhưng thú vị."
+    ],
+    2,
+    "한국어가 어렵지만 재미있어요. · Tiếng Hàn khó nhưng thú vị."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó nhưng thú vị.",
+     "Tôi tặng quà cho bạn.",
+     "Tôi định đi Hàn Quốc."
+    ],
+    2,
+    "한국에 가려고 해요. · Tôi định đi Hàn Quốc."
+   ]
+  ],
+  [
+   [
+    "선생님께 전화를 했지만 안 받으셨어요. 그래서 메시지를 보냈어요. 저녁에 다시 전화하려고 해요. 저녁에 무엇을 하려고 해요?",
+    [
+     "처음으로 메시지를 보내요.",
+     "다시 전화해요."
+    ],
+    1,
+    "Tôi gọi thầy nhưng thầy không bắt máy. Vì thế tôi gửi tin nhắn. Tối tôi định gọi lại."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “điện thoại”.",
+    [
+     "받다",
+     "메시지",
+     "전화"
+    ],
+    2,
+    "전화 · điện thoại"
+   ],
+   [
+    "Chọn từ để viết “số”.",
+    [
+     "번호",
+     "보내다",
+     "전화"
+    ],
+    0,
+    "번호 · số"
+   ],
+   [
+    "Chọn từ để viết “tin nhắn”.",
+    [
+     "전화",
+     "다시",
+     "메시지"
+    ],
+    2,
+    "메시지 · tin nhắn"
+   ],
+   [
+    "Chọn từ để viết “gửi”.",
+    [
+     "보내다",
+     "번호",
+     "받다"
+    ],
+    0,
+    "보내다 · gửi"
+   ],
+   [
+    "Chọn từ để viết “nhận”.",
+    [
+     "메시지",
+     "받다",
+     "보내다"
+    ],
+    1,
+    "받다 · nhận"
+   ],
+   [
+    "Chọn từ để viết “lại”.",
+    [
+     "번호",
+     "다시",
+     "보내다"
+    ],
+    1,
+    "다시 · lại"
+   ]
+  ]
  ]
 }
