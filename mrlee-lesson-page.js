@@ -7173,6 +7173,85 @@ async function renderWorkbook(d,units){
 
 const room=document.body?.dataset?.room;
 const pages=[['tu-vung','Từ vựng'],['ngu-phap','Ngữ pháp'],['nghe-noi','Nghe nói'],['workbook','Workbook']];
+const lessonParts=['Từ vựng','Ngữ pháp','Nói','Nghe','Đọc','Viết','Workbook'];
+function lessonSkills(nav){
+ const selected=Number(p.get('skill'));
+ const active=room==='tu-vung'?1:room==='ngu-phap'?2:room==='workbook'?7:
+   room==='nghe-noi'?([3,4,5,6].includes(selected)?selected:3):
+   ([2,3,4,5,6].includes(selected)?selected:0);
+ const href=n=>{
+   const slug=n===1?'tu-vung':n===2?'ngu-phap':n===7?'workbook':'nghe-noi';
+   const full=!room&&n>=2&&n<=6;
+   return (full?'hoc-theo-bai':'bai-'+slug)+'.html?cap='+cap+'&bai='+bai+((full||slug==='nghe-noi')?'&skill='+n:'');
+ };
+ nav.classList.add('lessonSkills');
+ nav.replaceChildren();
+ lessonParts.forEach((label,i)=>{
+   const a=document.createElement('a');
+   a.href=href(i+1);a.textContent=label;
+   if(active===i+1)a.setAttribute('aria-current','page');
+   nav.append(a);
+ });
+ // Keep site controls in the lesson flow, even when their modules arrive late.
+ const tools=document.createElement('div');
+ tools.className='skillTools';
+ nav.append(tools);
+ tools.append(nav.querySelector('a:last-of-type'));
+ const dock=()=>{
+   for(const item of document.querySelectorAll('body > lee-menu,body > #mrleeQuest')){
+     if(!item.shadowRoot)continue;
+     const css=document.createElement('style');
+     css.textContent='#launch,button.float{position:static!important;margin:0!important;box-shadow:none!important;min-height:44px;width:100%;padding:6px!important;font-size:13px!important}';
+     item.shadowRoot.append(css);
+     tools.append(item);
+   }
+ };
+ dock();
+ const observer=new MutationObserver(dock);
+ observer.observe(document.body,{childList:true});
+ window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+ const book=$('openBook');
+ if(book){
+   book.textContent='Tra cứu giáo trình ↗';
+   book.href='giao-trinh.html?cap='+cap+'&bai='+bai+'&skill='+(active===7?1:active);
+   $('lessonContent').after(book);
+ }
+ if(active<2||active>6)return;
+ const host=document.createElement('div');
+ host.id='lessonStudy';
+ host.dataset.skill=String(active);
+ host.dataset.cap=String(cap);
+ host.dataset.bai=String(bai);
+ host.textContent='Đang tải phần '+lessonParts[active-1]+'…';
+ nav.after(host);
+ const old=$('lessonContent');
+ if(room==='nghe-noi'){
+   const extra=document.createElement('details');
+   extra.className='skillExtra';
+   const summary=document.createElement('summary');
+   summary.textContent='Luyện thêm · 10 câu nghe, ghi âm và đối chiếu';
+   extra.append(summary);old.before(extra);extra.append(old);
+ }
+ if(room)document.title=lessonParts[active-1]+' · '+document.title.split(' · ').slice(1).join(' · ');
+ const footer=document.createElement('nav');
+ footer.className='skillSteps';
+ footer.setAttribute('aria-label','Chuyển phần');
+ for(const n of [active-1,active+1]){
+   const a=document.createElement('a');
+   a.href=href(n);a.textContent=n<active?'← '+lessonParts[n-1]:lessonParts[n-1]+' →';
+   footer.append(a);
+ }
+ host.after(footer);
+ if(active===2){
+   const a=document.createElement('a');a.href='#lessonSectionGrammar';a.textContent='Các mẫu ngữ pháp ↓';
+   footer.insertBefore(a,footer.lastChild);
+ }
+ import('./assets/textbook/book.js?v=lesson188').catch(()=>{
+   host.textContent='Chưa tải được hoạt động. ';
+   const retry=document.createElement('button');retry.textContent='Tải lại';retry.onclick=()=>location.reload();host.append(retry);
+ });
+}
+
 function lessonPages(d,u){
  const link=slug=>'bai-'+slug+'.html?cap='+cap+'&bai='+bai;
  const nav=document.querySelector(room?'.roomNav':'.mr-lesson-jump');
@@ -7187,6 +7266,7 @@ function lessonPages(d,u){
    const requested=Number(p.get('mau'));
    const at=Number.isInteger(requested)&&requested>0&&requested<=d.grammar.length?requested-1:0;
    $('syntax').innerHTML=d.grammar.map((g,index)=>`<a href="${link(room)}&amp;mau=${index+1}" ${at===index?'aria-current="step"':''}>${index+1}. <span lang="ko">${esc(g.formula)}</span></a>`).join('');
+   if(cap<=2)for(const a of $('syntax').querySelectorAll('a'))a.hash='lessonSectionGrammar';
    renderGrammar({...d,grammar:[d.grammar[at]]});
    $('lessonGrammar').querySelector('.mr-sc-summary')?.remove();
    const more=$('lessonGrammar').querySelector('.leeMore');
@@ -7209,6 +7289,7 @@ function showLesson(){
   const detail=room==='ngu-phap'?'Mẫu '+sample+' · '+u.title:u.title;
   import('./learning-tracker.js').then(({recordEvent}) => recordEvent('lesson', `Cấp ${cap} · Bài ${bai}`, detail)).catch(error => console.warn('Lịch sử học:', error.code));
   lessonPages(d,u);
+  if(cap<=2)lessonSkills(document.querySelector(room?'.roomNav':'.mr-lesson-jump'));
   if(room){
     if(room==='nghe-noi'){
       $('lessonOldLink').href=u.lessonUrl||'lo-trinh-1-6.html';

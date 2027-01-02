@@ -80,3 +80,9 @@ button.topic-art[aria-expanded=true]{width:min(210px,100%);margin:auto}
 .deck span{position:absolute;inset:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:1.55rem;border-radius:16px;backface-visibility:hidden}
 .deck span+span{transform:rotateY(180deg);background:var(--accent);color:white}
 .quiz-listen{display:block;margin:8px 0}
+:host{display:block;font:16px/1.55 system-ui,sans-serif;--muted:var(--ink);color:var(--ink,#123b34)}
+:host article{padding:clamp(12px,2vw,22px)}
+:host h2{font-size:1.18rem;margin:6px 0}
+:host #work{padding-top:6px}
+:host #unit-practice{scroll-margin-top:80px}
+:host #notice:empty{display:none}

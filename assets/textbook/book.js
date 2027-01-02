@@ -1,7 +1,17 @@
 import {currentStore} from '../studio/learner-store.js';
-const $=id=>document.getElementById(id), work=$('work');
+const host=document.getElementById('lessonStudy');
+const root=host?host.attachShadow({mode:'open'}):document;
+if(host){
+ const style=document.createElement('link');
+ style.rel='stylesheet';style.href='assets/textbook/book.css?v=lesson188';
+ root.append(style);
+ const article=document.createElement('article');
+ article.innerHTML='<small id="page"></small><h2 id="title"></h2><section id="work">Đang tải bài…</section><p id="notice" role="status"></p>';
+ root.append(article);
+}
+const $=id=>root.getElementById(id), work=$('work');
 const skills=['Từ vựng','Ngữ pháp','Nói','Nghe','Đọc','Viết'];
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(host?{cap:host.dataset.cap,bai:host.dataset.bai,skill:host.dataset.skill}:location.search);
 function param(name,max,defaultValue){
  const x=Number(params.get(name));
  return Number.isInteger(x)&&x>=1&&x<=max?x:defaultValue;
@@ -35,8 +45,9 @@ function field(parent,label){
 }
 let db,lesson,title,vi,lines,epoch=0,rec=null,rate=1,closed=false;
 let quizAudio;
-function stop(except){
+function stop(except,keepLessonAudio=false){
  quizAudio?.pause();
+ if(host&&!keepLessonAudio)window.LeeListen?.cancel?.();
  const media=work.querySelector('audio');
  if(media&&media!==except)media.pause();
  work.querySelector('#original-tracks iframe')?.remove();
@@ -382,8 +393,8 @@ function read(){
  quiz();
 }
 function write(grammar=false){
- el(work,'h2',grammar?'Đặt câu với '+lesson.form:'Viết về '+vi.toLowerCase());
- el(work,'p',first?'Tự giới thiệu bằng tên gọi, quốc tịch và nghề nghiệp. Có thể dùng thông tin hư cấu.':level<=2?'Dựa vào hội thoại, viết 2–3 câu với thông tin của bạn.':level<=4?'Viết một đoạn nêu tình huống, trải nghiệm và cách giải quyết.':'Nêu quan điểm, đưa dẫn chứng và phản hồi một ý kiến trái chiều.');
+ el(work,'h2',grammar?(host?'Đặt câu · '+lesson.studio.rule:'Đặt câu với '+lesson.form):'Viết về '+vi.toLowerCase());
+ el(work,'p',host&&grammar?'Áp dụng mẫu vừa học. Thay một chi tiết để viết câu của riêng bạn.':first?'Tự giới thiệu bằng tên gọi, quốc tịch và nghề nghiệp. Có thể dùng thông tin hư cấu.':level<=2?'Dựa vào hội thoại, viết 2–3 câu với thông tin của bạn.':level<=4?'Viết một đoạn nêu tình huống, trải nghiệm và cách giải quyết.':'Nêu quan điểm, đưa dẫn chứng và phản hồi một ý kiến trái chiều.');
  const k=key+(grammar?'sentence':'writing');
  const grid=check(work,'Nền ô vuông');
  const area=field(work,'한국어로 써 보세요.');
@@ -468,7 +479,10 @@ function beginner(page){
  }
  const jump=el(panel,'a','Làm bài tập · '+lesson.practice[skill-1].length+' câu ↓','go');
  jump.href='#unit-practice';
- jump.onclick=()=>{$('unit-practice').open=true};
+ jump.onclick=e=>{
+  e.preventDefault();
+  const drill=$('unit-practice');drill.open=true;drill.scrollIntoView({block:'start'});drill.querySelector('summary').focus({preventScroll:true});
+ };
 }
 
 function review(){
@@ -797,12 +811,21 @@ async function init(){
  const [catalog,data,store]=await Promise.all([get('index'),get(level+'-'+unit),currentStore()]);
  db=store;lesson=data;lines=lesson.lines;
  const last=Number(db.getItem('textbook.last'));
- if(!params.has('cap')&&last>0&&last<=540&&Number.isInteger(last)&&last!==3){
+ if(!host&&!params.has('cap')&&last>0&&last<=540&&Number.isInteger(last)&&last!==3){
   el($('state').parentNode,'a','Học tiếp ↗','go').href=url(Math.floor((last-1)/6),(last-1)%6+1);
  }
  if(params.has('cap')||!last)db.setItem('textbook.last',String(index*6+skill));
  const page=catalog[index];[title,vi]=page;
  $('page').textContent='Quyển '+level+' · Bài '+unit+' · tr. '+page[2];
+ if(host){
+  $('page').textContent='Bài '+unit+' · '+skills[skill-1]+' · Trang '+(page[4][skill]-1);
+  $('title').textContent=title+' · '+vi;
+  scene();
+  document.addEventListener('play',event=>{if(event.target.matches('audio'))stop(null,true)},true);
+  document.addEventListener('click',event=>{
+   if(!event.composedPath().includes(host)&&event.target.closest('button,a,summary'))stop(null,true);
+  },true);
+ }else{
  $('state').textContent='Luyện thêm · MR LEE';
  $('title').textContent=title+' · '+vi;
  scene();
@@ -817,12 +840,18 @@ async function init(){
   const a=el($('tabs'),'a',name);a.href=url(index,i+1);
   if(i+1===skill)a.setAttribute('aria-current','page');
  });
+ }
  work.replaceChildren();
  const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];
  classroom(page,sources);
  if(lesson.studio)beginner(page);
  if(level===1&&unit<=2){focus();if(skill===1)pictureLab()}
- [study,study,roleplay,listen,read,write][skill-1]();
+ if(host&&skill===2){
+  const link=el(work,'a','Xem các mẫu ngữ pháp trong bài ↓','go');
+  link.href='#lessonSectionGrammar';
+  write(true);
+ }
+ else [study,study,roleplay,listen,read,write][skill-1]();
  if(first){
   const culture=el(work,'details');
   el(culture,'summary','Phát âm và văn hóa · Chào hỏi');
@@ -855,6 +884,10 @@ async function init(){
   link.href='https://drive.google.com/'+(i===2?'drive/folders/'+sources[i]:'file/d/'+sources[i]+'/view');
   link.target='_blank';link.rel='noopener noreferrer';
  });
+ if(host){
+  el(work,'small','Bài luyện do MR LEE biên soạn theo chủ đề giáo trình.');
+  return;
+ }
  const details=el(work,'details');
  el(details,'summary',level>2?'Học liệu MR LEE cùng số bài · Chủ đề có thể khác':'Học liệu MR LEE cùng bài');
  for(const [slug,label] of [['tu-vung','Flashcard 3D'],['ngu-phap','Ngữ pháp'],['nghe-noi','Nghe mẫu và ghi âm']])el(el(details,'p'),'a',label+' ↗').href=legacy(slug);
