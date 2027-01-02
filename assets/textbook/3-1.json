@@ -1,0 +1,15 @@
+{
+ "word": "수강 신청",
+ "mean": "đăng ký học phần",
+ "form": "아/어야 하다",
+ "lines": [
+  [
+   "수강 신청 전에 뭘 해야 해요?",
+   "Trước khi đăng ký học phần cần làm gì?"
+  ],
+  [
+   "먼저 시간표가 겹치는지 확인해야 해요.",
+   "Trước hết phải kiểm tra xem lịch học có trùng không."
+  ]
+ ]
+}

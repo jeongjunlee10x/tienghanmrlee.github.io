@@ -1,0 +1,23 @@
+{
+ "word": "비빔밥",
+ "mean": "cơm trộn",
+ "form": "고 싶다",
+ "lines": [
+  [
+   "뭐 먹고 싶어요?",
+   "Bạn muốn ăn gì?"
+  ],
+  [
+   "비빔밥을 먹고 싶어요.",
+   "Mình muốn ăn cơm trộn."
+  ],
+  [
+   "매운 음식도 좋아해요?",
+   "Bạn cũng thích món cay à?"
+  ],
+  [
+   "아니요, 매운 음식은 잘 못 먹어요.",
+   "Không, mình ăn cay không giỏi."
+  ]
+ ]
+}

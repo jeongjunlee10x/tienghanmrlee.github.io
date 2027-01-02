@@ -1,0 +1,23 @@
+{
+ "word": "거실",
+ "mean": "phòng khách",
+ "form": "안에",
+ "lines": [
+  [
+   "열쇠가 어디에 있어요?",
+   "Chìa khóa ở đâu?"
+  ],
+  [
+   "거실에 있는 가방 안에 있어요.",
+   "Ở trong chiếc túi ngoài phòng khách."
+  ],
+  [
+   "이 검은색 가방이에요?",
+   "Chiếc túi đen này à?"
+  ],
+  [
+   "네, 맞아요.",
+   "Vâng, đúng rồi."
+  ]
+ ]
+}

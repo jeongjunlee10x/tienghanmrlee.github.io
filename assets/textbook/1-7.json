@@ -1,0 +1,23 @@
+{
+ "word": "사과",
+ "mean": "táo",
+ "form": "주세요",
+ "lines": [
+  [
+   "사과 한 개에 얼마예요?",
+   "Táo bao nhiêu một quả?"
+  ],
+  [
+   "한 개에 천 원이에요.",
+   "Một nghìn won một quả."
+  ],
+  [
+   "세 개 주세요.",
+   "Cho tôi ba quả."
+  ],
+  [
+   "네, 삼천 원입니다.",
+   "Vâng, ba nghìn won ạ."
+  ]
+ ]
+}
