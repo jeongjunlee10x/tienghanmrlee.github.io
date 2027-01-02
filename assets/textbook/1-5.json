@@ -19,5 +19,22 @@
    "아홉 시부터예요.",
    "Từ chín giờ."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_05/listen_01.mp3",
+   "학교에 가요.",
+   "Tôi đi đến trường."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_05/listen_02.mp3",
+   "학생이에요.",
+   "Là học sinh."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_05/listen_03.mp3",
+   "안 가요.",
+   "Không đi."
+  ]
  ]
 }

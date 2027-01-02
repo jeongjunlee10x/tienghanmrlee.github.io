@@ -19,5 +19,22 @@
    "네, 따뜻하게 입으세요.",
    "Vâng, hãy mặc ấm nhé."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_11/listen_01.mp3",
+   "밥을 먹고 공부해요.",
+   "Tôi ăn cơm rồi học."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_11/listen_02.mp3",
+   "9시부터 5시까지 일해요.",
+   "Tôi làm việc từ 9 giờ đến 5 giờ."
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_1/BAI_11/listen_03.mp3",
+   "내일 한국에 갈 거예요.",
+   "Ngày mai tôi sẽ đi Hàn Quốc."
+  ]
  ]
 }

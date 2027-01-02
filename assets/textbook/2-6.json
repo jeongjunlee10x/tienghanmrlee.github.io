@@ -11,5 +11,17 @@
    "시청역에서 이 호선으로 갈아타세요.",
    "Hãy đổi sang tuyến số hai tại ga Tòa thị chính."
   ]
+ ],
+ "clips": [
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_2/BAI_06/listen_01.mp3",
+   "한국어가 어렵지요?",
+   "Tiếng Hàn khó đúng không?"
+  ],
+  [
+   "MRLEE_PRO_AUDIO/lessons/CAP_2/BAI_06/listen_02.mp3",
+   "첫 번째",
+   "thứ nhất"
+  ]
  ]
 }
