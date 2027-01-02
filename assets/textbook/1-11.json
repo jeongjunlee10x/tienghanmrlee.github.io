@@ -36,5 +36,244 @@
    "내일 한국에 갈 거예요.",
    "Ngày mai tôi sẽ đi Hàn Quốc."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "날씨",
+    "thời tiết"
+   ],
+   [
+    "흐리다",
+    "âm u"
+   ],
+   [
+    "덥다",
+    "nóng"
+   ],
+   [
+    "춥다",
+    "lạnh"
+   ],
+   [
+    "비",
+    "mưa"
+   ],
+   [
+    "내일",
+    "ngày mai"
+   ]
+  ],
+  "ko": "오늘은 맑고 따뜻해요. 내일은 아침부터 저녁까지 비가 올 거예요. 모레는 추울 거예요.",
+  "vi": "Hôm nay trời quang và ấm. Ngày mai trời sẽ mưa từ sáng đến tối. Ngày kia trời sẽ lạnh.",
+  "question": "언제 비가 올 거예요?",
+  "options": [
+   "내일",
+   "모레"
+  ],
+  "rule": "Bất quy tắc ㅂ với 아/어요",
+  "gap": "오늘은 아주 [더워요]. (덥다)",
+  "why": "ㅂ chuyển thành 우 rồi kết hợp với 어요 thành 워요.",
+  "tip": "부터…까지 là từ…đến · 아침부터 저녁까지"
+ },
+ "practice": [
+  [
+   [
+    "날씨",
+    [
+     "mưa",
+     "nóng",
+     "thời tiết"
+    ],
+    2,
+    "날씨 · thời tiết"
+   ],
+   [
+    "흐리다",
+    [
+     "nóng",
+     "lạnh",
+     "âm u"
+    ],
+    2,
+    "흐리다 · âm u"
+   ],
+   [
+    "덥다",
+    [
+     "mưa",
+     "thời tiết",
+     "nóng"
+    ],
+    2,
+    "덥다 · nóng"
+   ],
+   [
+    "춥다",
+    [
+     "lạnh",
+     "ngày mai",
+     "thời tiết"
+    ],
+    0,
+    "춥다 · lạnh"
+   ],
+   [
+    "비",
+    [
+     "âm u",
+     "lạnh",
+     "mưa"
+    ],
+    2,
+    "비 · mưa"
+   ],
+   [
+    "내일",
+    [
+     "mưa",
+     "lạnh",
+     "ngày mai"
+    ],
+    2,
+    "내일 · ngày mai"
+   ]
+  ],
+  [
+   [
+    "Bất quy tắc ㅂ với 아/어요 · 오늘은 아주 ___. (덥다)",
+    [
+     "더워요",
+     "덥어요"
+    ],
+    0,
+    "ㅂ chuyển thành 우 rồi kết hợp với 어요 thành 워요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ngoài trời đang mưa à?",
+    [
+     "네, 바람도 많이 불어요.",
+     "밖에 비가 와요?"
+    ],
+    1,
+    "밖에 비가 와요? · Ngoài trời đang mưa à?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ừ, gió cũng mạnh lắm.",
+    [
+     "네, 바람도 많이 불어요.",
+     "밖에 비가 와요?"
+    ],
+    0,
+    "네, 바람도 많이 불어요. · Ừ, gió cũng mạnh lắm."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi ăn cơm rồi học.",
+     "Ngày mai tôi sẽ đi Hàn Quốc.",
+     "Tôi làm việc từ 9 giờ đến 5 giờ."
+    ],
+    0,
+    "밥을 먹고 공부해요. · Tôi ăn cơm rồi học."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Ngày mai tôi sẽ đi Hàn Quốc.",
+     "Tôi ăn cơm rồi học.",
+     "Tôi làm việc từ 9 giờ đến 5 giờ."
+    ],
+    2,
+    "9시부터 5시까지 일해요. · Tôi làm việc từ 9 giờ đến 5 giờ."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi làm việc từ 9 giờ đến 5 giờ.",
+     "Ngày mai tôi sẽ đi Hàn Quốc.",
+     "Tôi ăn cơm rồi học."
+    ],
+    1,
+    "내일 한국에 갈 거예요. · Ngày mai tôi sẽ đi Hàn Quốc."
+   ]
+  ],
+  [
+   [
+    "오늘은 맑고 따뜻해요. 내일은 아침부터 저녁까지 비가 올 거예요. 모레는 추울 거예요. 언제 비가 올 거예요?",
+    [
+     "내일",
+     "모레"
+    ],
+    0,
+    "Hôm nay trời quang và ấm. Ngày mai trời sẽ mưa từ sáng đến tối. Ngày kia trời sẽ lạnh."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “thời tiết”.",
+    [
+     "날씨",
+     "비",
+     "내일"
+    ],
+    0,
+    "날씨 · thời tiết"
+   ],
+   [
+    "Chọn từ để viết “âm u”.",
+    [
+     "내일",
+     "흐리다",
+     "비"
+    ],
+    1,
+    "흐리다 · âm u"
+   ],
+   [
+    "Chọn từ để viết “nóng”.",
+    [
+     "춥다",
+     "덥다",
+     "내일"
+    ],
+    1,
+    "덥다 · nóng"
+   ],
+   [
+    "Chọn từ để viết “lạnh”.",
+    [
+     "내일",
+     "춥다",
+     "흐리다"
+    ],
+    1,
+    "춥다 · lạnh"
+   ],
+   [
+    "Chọn từ để viết “mưa”.",
+    [
+     "날씨",
+     "덥다",
+     "비"
+    ],
+    2,
+    "비 · mưa"
+   ],
+   [
+    "Chọn từ để viết “ngày mai”.",
+    [
+     "내일",
+     "비",
+     "춥다"
+    ],
+    0,
+    "내일 · ngày mai"
+   ]
+  ]
  ]
 }

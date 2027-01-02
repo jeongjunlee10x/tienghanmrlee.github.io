@@ -28,5 +28,244 @@
    "한국어를 배우기 위해서 한국에 왔어요.",
    "Tôi đến Hàn Quốc để học tiếng Hàn."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "휴일",
+    "ngày nghỉ"
+   ],
+   [
+    "연휴",
+    "kỳ nghỉ liền ngày"
+   ],
+   [
+    "바다",
+    "biển"
+   ],
+   [
+    "예약",
+    "đặt chỗ"
+   ],
+   [
+    "계획",
+    "kế hoạch"
+   ],
+   [
+    "숙소",
+    "chỗ nghỉ"
+   ]
+  ],
+  "ko": "이번 연휴에는 산이나 바다에 가고 싶어요. 숙소를 예약하기 위해서 여러 곳에 전화했어요. 빈방이 있으면 좋겠어요.",
+  "vi": "Kỳ nghỉ này tôi muốn lên núi hoặc ra biển. Tôi đã gọi nhiều nơi để đặt chỗ nghỉ. Mong là còn phòng trống.",
+  "question": "왜 여러 곳에 전화했어요?",
+  "options": [
+   "숙소를 예약하려고요.",
+   "산에 가는 길을 물어보려고요."
+  ],
+  "rule": "Lựa chọn danh từ bằng (이)나",
+  "gap": "산[이나] 바다에 가고 싶어요.",
+  "why": "산 có phụ âm cuối nên dùng 이나. Đảo lại là 바다나 산.",
+  "tip": "Mục đích · 예약하기 위해서. Mong ước · 있으면 좋겠어요."
+ },
+ "practice": [
+  [
+   [
+    "휴일",
+    [
+     "kỳ nghỉ liền ngày",
+     "ngày nghỉ",
+     "biển"
+    ],
+    1,
+    "휴일 · ngày nghỉ"
+   ],
+   [
+    "연휴",
+    [
+     "kỳ nghỉ liền ngày",
+     "kế hoạch",
+     "chỗ nghỉ"
+    ],
+    0,
+    "연휴 · kỳ nghỉ liền ngày"
+   ],
+   [
+    "바다",
+    [
+     "biển",
+     "kế hoạch",
+     "đặt chỗ"
+    ],
+    0,
+    "바다 · biển"
+   ],
+   [
+    "예약",
+    [
+     "kế hoạch",
+     "chỗ nghỉ",
+     "đặt chỗ"
+    ],
+    2,
+    "예약 · đặt chỗ"
+   ],
+   [
+    "계획",
+    [
+     "kế hoạch",
+     "kỳ nghỉ liền ngày",
+     "chỗ nghỉ"
+    ],
+    0,
+    "계획 · kế hoạch"
+   ],
+   [
+    "숙소",
+    [
+     "biển",
+     "chỗ nghỉ",
+     "ngày nghỉ"
+    ],
+    1,
+    "숙소 · chỗ nghỉ"
+   ]
+  ],
+  [
+   [
+    "Lựa chọn danh từ bằng (이)나 · 산___ 바다에 가고 싶어요.",
+    [
+     "나",
+     "이나"
+    ],
+    1,
+    "산 có phụ âm cuối nên dùng 이나. Đảo lại là 바다나 산."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn đã định làm gì kỳ nghỉ này?",
+    [
+     "가족하고 캠핑을 가기로 했어요.",
+     "이번 연휴에는 뭘 하기로 했어요?"
+    ],
+    1,
+    "이번 연휴에는 뭘 하기로 했어요? · Bạn đã định làm gì kỳ nghỉ này?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình đã quyết định đi cắm trại cùng gia đình.",
+    [
+     "이번 연휴에는 뭘 하기로 했어요?",
+     "가족하고 캠핑을 가기로 했어요."
+    ],
+    1,
+    "가족하고 캠핑을 가기로 했어요. · Mình đã quyết định đi cắm trại cùng gia đình."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi uống cà phê hoặc trà.",
+     "Giá mà tôi giỏi tiếng Hàn thì tốt.",
+     "Tôi đến Hàn Quốc để học tiếng Hàn."
+    ],
+    0,
+    "커피나 차를 마셔요. · Tôi uống cà phê hoặc trà."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Giá mà tôi giỏi tiếng Hàn thì tốt.",
+     "Tôi uống cà phê hoặc trà.",
+     "Tôi đến Hàn Quốc để học tiếng Hàn."
+    ],
+    0,
+    "한국어를 잘하면 좋겠어요. · Giá mà tôi giỏi tiếng Hàn thì tốt."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi đến Hàn Quốc để học tiếng Hàn.",
+     "Tôi uống cà phê hoặc trà.",
+     "Giá mà tôi giỏi tiếng Hàn thì tốt."
+    ],
+    0,
+    "한국어를 배우기 위해서 한국에 왔어요. · Tôi đến Hàn Quốc để học tiếng Hàn."
+   ]
+  ],
+  [
+   [
+    "이번 연휴에는 산이나 바다에 가고 싶어요. 숙소를 예약하기 위해서 여러 곳에 전화했어요. 빈방이 있으면 좋겠어요. 왜 여러 곳에 전화했어요?",
+    [
+     "숙소를 예약하려고요.",
+     "산에 가는 길을 물어보려고요."
+    ],
+    0,
+    "Kỳ nghỉ này tôi muốn lên núi hoặc ra biển. Tôi đã gọi nhiều nơi để đặt chỗ nghỉ. Mong là còn phòng trống."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “ngày nghỉ”.",
+    [
+     "휴일",
+     "숙소",
+     "계획"
+    ],
+    0,
+    "휴일 · ngày nghỉ"
+   ],
+   [
+    "Chọn từ để viết “kỳ nghỉ liền ngày”.",
+    [
+     "연휴",
+     "휴일",
+     "바다"
+    ],
+    0,
+    "연휴 · kỳ nghỉ liền ngày"
+   ],
+   [
+    "Chọn từ để viết “biển”.",
+    [
+     "연휴",
+     "바다",
+     "계획"
+    ],
+    1,
+    "바다 · biển"
+   ],
+   [
+    "Chọn từ để viết “đặt chỗ”.",
+    [
+     "휴일",
+     "예약",
+     "바다"
+    ],
+    1,
+    "예약 · đặt chỗ"
+   ],
+   [
+    "Chọn từ để viết “kế hoạch”.",
+    [
+     "계획",
+     "예약",
+     "숙소"
+    ],
+    0,
+    "계획 · kế hoạch"
+   ],
+   [
+    "Chọn từ để viết “chỗ nghỉ”.",
+    [
+     "숙소",
+     "계획",
+     "바다"
+    ],
+    0,
+    "숙소 · chỗ nghỉ"
+   ]
+  ]
  ]
 }

@@ -28,5 +28,244 @@
    "여기에서 사진을 찍으면 안 돼요.",
    "Không được chụp ảnh ở đây."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "공공장소",
+    "nơi công cộng"
+   ],
+   [
+    "규칙",
+    "quy tắc"
+   ],
+   [
+    "전시실",
+    "phòng triển lãm"
+   ],
+   [
+    "촬영",
+    "chụp quay"
+   ],
+   [
+    "조용히",
+    "yên lặng"
+   ],
+   [
+    "금지",
+    "cấm"
+   ]
+  ],
+  "ko": "전시실에서 사진을 찍으면 안 돼요. 설명을 들으면서 작품을 보세요. 전화는 밖에서 해 주세요.",
+  "vi": "Trong phòng triển lãm không được chụp ảnh. Hãy vừa nghe thuyết minh vừa xem tác phẩm. Vui lòng gọi điện ở bên ngoài.",
+  "question": "어디에서 전화할 수 있어요?",
+  "options": [
+   "전시실 밖",
+   "전시실 안"
+  ],
+  "rule": "Cấm làm với -(으)면 안 되다",
+  "gap": "사진을 찍[으면 안 돼요].",
+  "why": "찍- có phụ âm cuối nên dùng 으면 안 돼요.",
+  "tip": "Đồng thời · 들으면서 봐요. Đáp ngắn lịch sự · 어디요? 밖이요."
+ },
+ "practice": [
+  [
+   [
+    "공공장소",
+    [
+     "quy tắc",
+     "cấm",
+     "nơi công cộng"
+    ],
+    2,
+    "공공장소 · nơi công cộng"
+   ],
+   [
+    "규칙",
+    [
+     "chụp quay",
+     "phòng triển lãm",
+     "quy tắc"
+    ],
+    2,
+    "규칙 · quy tắc"
+   ],
+   [
+    "전시실",
+    [
+     "quy tắc",
+     "phòng triển lãm",
+     "yên lặng"
+    ],
+    1,
+    "전시실 · phòng triển lãm"
+   ],
+   [
+    "촬영",
+    [
+     "chụp quay",
+     "nơi công cộng",
+     "quy tắc"
+    ],
+    0,
+    "촬영 · chụp quay"
+   ],
+   [
+    "조용히",
+    [
+     "yên lặng",
+     "nơi công cộng",
+     "cấm"
+    ],
+    0,
+    "조용히 · yên lặng"
+   ],
+   [
+    "금지",
+    [
+     "yên lặng",
+     "quy tắc",
+     "cấm"
+    ],
+    2,
+    "금지 · cấm"
+   ]
+  ],
+  [
+   [
+    "Cấm làm với -(으)면 안 되다 · 사진을 찍___.",
+    [
+     "면 돼요",
+     "으면 안 돼요"
+    ],
+    1,
+    "찍- có phụ âm cuối nên dùng 으면 안 돼요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ăn trong phòng đọc được không?",
+    [
+     "열람실에서 음식을 먹어도 돼요?",
+     "아니요, 여기서는 먹으면 안 돼요."
+    ],
+    0,
+    "열람실에서 음식을 먹어도 돼요? · Ăn trong phòng đọc được không?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Không, ở đây không được ăn.",
+    [
+     "아니요, 여기서는 먹으면 안 돼요.",
+     "열람실에서 음식을 먹어도 돼요?"
+    ],
+    0,
+    "아니요, 여기서는 먹으면 안 돼요. · Không, ở đây không được ăn."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Không được chụp ảnh ở đây.",
+     "Tôi vừa nghe nhạc vừa học.",
+     "Ai là học sinh?"
+    ],
+    1,
+    "음악을 들으면서 공부해요. · Tôi vừa nghe nhạc vừa học."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Ai là học sinh?",
+     "Không được chụp ảnh ở đây.",
+     "Tôi vừa nghe nhạc vừa học."
+    ],
+    0,
+    "가: 누가 학생이에요? · Ai là học sinh?"
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Không được chụp ảnh ở đây.",
+     "Tôi vừa nghe nhạc vừa học.",
+     "Ai là học sinh?"
+    ],
+    0,
+    "여기에서 사진을 찍으면 안 돼요. · Không được chụp ảnh ở đây."
+   ]
+  ],
+  [
+   [
+    "전시실에서 사진을 찍으면 안 돼요. 설명을 들으면서 작품을 보세요. 전화는 밖에서 해 주세요. 어디에서 전화할 수 있어요?",
+    [
+     "전시실 안",
+     "전시실 밖"
+    ],
+    1,
+    "Trong phòng triển lãm không được chụp ảnh. Hãy vừa nghe thuyết minh vừa xem tác phẩm. Vui lòng gọi điện ở bên ngoài."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “nơi công cộng”.",
+    [
+     "전시실",
+     "규칙",
+     "공공장소"
+    ],
+    2,
+    "공공장소 · nơi công cộng"
+   ],
+   [
+    "Chọn từ để viết “quy tắc”.",
+    [
+     "촬영",
+     "금지",
+     "규칙"
+    ],
+    2,
+    "규칙 · quy tắc"
+   ],
+   [
+    "Chọn từ để viết “phòng triển lãm”.",
+    [
+     "규칙",
+     "전시실",
+     "공공장소"
+    ],
+    1,
+    "전시실 · phòng triển lãm"
+   ],
+   [
+    "Chọn từ để viết “chụp quay”.",
+    [
+     "촬영",
+     "조용히",
+     "공공장소"
+    ],
+    0,
+    "촬영 · chụp quay"
+   ],
+   [
+    "Chọn từ để viết “yên lặng”.",
+    [
+     "조용히",
+     "전시실",
+     "공공장소"
+    ],
+    0,
+    "조용히 · yên lặng"
+   ],
+   [
+    "Chọn từ để viết “cấm”.",
+    [
+     "조용히",
+     "전시실",
+     "금지"
+    ],
+    2,
+    "금지 · cấm"
+   ]
+  ]
  ]
 }

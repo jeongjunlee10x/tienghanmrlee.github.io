@@ -28,5 +28,244 @@
    "한국에 간 적이 있어요.",
    "Tôi đã từng đi Hàn Quốc."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "여행",
+    "du lịch"
+   ],
+   [
+    "경험",
+    "trải nghiệm"
+   ],
+   [
+    "섬",
+    "đảo"
+   ],
+   [
+    "풍경",
+    "phong cảnh"
+   ],
+   [
+    "찍다",
+    "chụp"
+   ],
+   [
+    "구경하다",
+    "tham quan"
+   ]
+  ],
+  "ko": "제주도에 두 번 간 적이 있어요. 보통 바다에서 사진을 찍거나 시장을 구경해요. 지금은 다음 여행을 준비하고 있어요.",
+  "vi": "Tôi từng đến đảo Jeju hai lần. Tôi thường chụp ảnh ở biển hoặc tham quan chợ. Bây giờ tôi đang chuẩn bị cho chuyến đi tiếp theo.",
+  "question": "지금 무엇을 하고 있어요?",
+  "options": [
+   "여행을 준비하고 있어요.",
+   "시장을 구경하고 있어요."
+  ],
+  "rule": "Từng làm với -(으)ㄴ 적이 있다",
+  "gap": "제주도에 [간] 적이 있어요. (가다)",
+  "why": "가- kết hợp với ㄴ thành 간.",
+  "tip": "Lựa chọn hành động · 찍거나 구경해요. Đang làm · 준비하고 있어요."
+ },
+ "practice": [
+  [
+   [
+    "여행",
+    [
+     "chụp",
+     "trải nghiệm",
+     "du lịch"
+    ],
+    2,
+    "여행 · du lịch"
+   ],
+   [
+    "경험",
+    [
+     "du lịch",
+     "trải nghiệm",
+     "phong cảnh"
+    ],
+    1,
+    "경험 · trải nghiệm"
+   ],
+   [
+    "섬",
+    [
+     "tham quan",
+     "đảo",
+     "phong cảnh"
+    ],
+    1,
+    "섬 · đảo"
+   ],
+   [
+    "풍경",
+    [
+     "trải nghiệm",
+     "chụp",
+     "phong cảnh"
+    ],
+    2,
+    "풍경 · phong cảnh"
+   ],
+   [
+    "찍다",
+    [
+     "đảo",
+     "tham quan",
+     "chụp"
+    ],
+    2,
+    "찍다 · chụp"
+   ],
+   [
+    "구경하다",
+    [
+     "tham quan",
+     "đảo",
+     "phong cảnh"
+    ],
+    0,
+    "구경하다 · tham quan"
+   ]
+  ],
+  [
+   [
+    "Từng làm với -(으)ㄴ 적이 있다 · 제주도에 ___ 적이 있어요. (가다)",
+    [
+     "간",
+     "가는"
+    ],
+    0,
+    "가- kết hợp với ㄴ thành 간."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn từng đến Busan chưa?",
+    [
+     "부산에 가 봤어요?",
+     "네, 바다가 정말 아름다웠어요."
+    ],
+    0,
+    "부산에 가 봤어요? · Bạn từng đến Busan chưa?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Rồi, biển thật sự rất đẹp.",
+    [
+     "네, 바다가 정말 아름다웠어요.",
+     "부산에 가 봤어요?"
+    ],
+    0,
+    "네, 바다가 정말 아름다웠어요. · Rồi, biển thật sự rất đẹp."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Bây giờ tôi đang học tiếng Hàn.",
+     "Tôi đã từng đi Hàn Quốc.",
+     "Cuối tuần tôi xem phim hoặc đọc sách."
+    ],
+    2,
+    "주말에 영화를 보거나 책을 읽어요. · Cuối tuần tôi xem phim hoặc đọc sách."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Cuối tuần tôi xem phim hoặc đọc sách.",
+     "Tôi đã từng đi Hàn Quốc.",
+     "Bây giờ tôi đang học tiếng Hàn."
+    ],
+    2,
+    "지금 한국어를 공부하고 있어요. · Bây giờ tôi đang học tiếng Hàn."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Cuối tuần tôi xem phim hoặc đọc sách.",
+     "Bây giờ tôi đang học tiếng Hàn.",
+     "Tôi đã từng đi Hàn Quốc."
+    ],
+    2,
+    "한국에 간 적이 있어요. · Tôi đã từng đi Hàn Quốc."
+   ]
+  ],
+  [
+   [
+    "제주도에 두 번 간 적이 있어요. 보통 바다에서 사진을 찍거나 시장을 구경해요. 지금은 다음 여행을 준비하고 있어요. 지금 무엇을 하고 있어요?",
+    [
+     "여행을 준비하고 있어요.",
+     "시장을 구경하고 있어요."
+    ],
+    0,
+    "Tôi từng đến đảo Jeju hai lần. Tôi thường chụp ảnh ở biển hoặc tham quan chợ. Bây giờ tôi đang chuẩn bị cho chuyến đi tiếp theo."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “du lịch”.",
+    [
+     "섬",
+     "구경하다",
+     "여행"
+    ],
+    2,
+    "여행 · du lịch"
+   ],
+   [
+    "Chọn từ để viết “trải nghiệm”.",
+    [
+     "풍경",
+     "경험",
+     "구경하다"
+    ],
+    1,
+    "경험 · trải nghiệm"
+   ],
+   [
+    "Chọn từ để viết “đảo”.",
+    [
+     "구경하다",
+     "찍다",
+     "섬"
+    ],
+    2,
+    "섬 · đảo"
+   ],
+   [
+    "Chọn từ để viết “phong cảnh”.",
+    [
+     "풍경",
+     "여행",
+     "구경하다"
+    ],
+    0,
+    "풍경 · phong cảnh"
+   ],
+   [
+    "Chọn từ để viết “chụp”.",
+    [
+     "찍다",
+     "여행",
+     "풍경"
+    ],
+    0,
+    "찍다 · chụp"
+   ],
+   [
+    "Chọn từ để viết “tham quan”.",
+    [
+     "섬",
+     "구경하다",
+     "여행"
+    ],
+    1,
+    "구경하다 · tham quan"
+   ]
+  ]
  ]
 }

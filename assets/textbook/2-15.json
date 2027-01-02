@@ -23,5 +23,232 @@
    "한국어는 어려운데 재미있어요.",
    "Tiếng Hàn khó nhưng thú vị."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "방",
+    "phòng"
+   ],
+   [
+    "월세",
+    "tiền thuê tháng"
+   ],
+   [
+    "보증금",
+    "tiền đặt cọc"
+   ],
+   [
+    "구하다",
+    "tìm thuê"
+   ],
+   [
+    "고르다",
+    "lựa chọn"
+   ],
+   [
+    "이사하다",
+    "chuyển nhà"
+   ]
+  ],
+  "ko": "친구한테서 방 정보를 들었어요. 첫 번째 방은 넓은데 월세가 비쌌어요. 그래서 작지만 학교에서 가까운 방을 골랐어요.",
+  "vi": "Tôi nghe thông tin về phòng từ bạn. Phòng thứ nhất rộng nhưng tiền thuê cao. Vì vậy tôi chọn căn nhỏ nhưng gần trường.",
+  "question": "어떤 방을 골랐어요?",
+  "options": [
+   "학교에서 가까운 방",
+   "월세가 비싼 첫 번째 방"
+  ],
+  "rule": "Bất quy tắc 르 ở quá khứ",
+  "gap": "방을 [골랐어요]. (고르다)",
+  "why": "Thêm ㄹ vào 고 và đổi 르 thành 라 trước 았어요.",
+  "tip": "Nguồn tin · 친구한테서 들었어요. Bối cảnh tương phản · 방은 넓은데 비싸요."
+ },
+ "practice": [
+  [
+   [
+    "방",
+    [
+     "tiền đặt cọc",
+     "phòng",
+     "tìm thuê"
+    ],
+    1,
+    "방 · phòng"
+   ],
+   [
+    "월세",
+    [
+     "tiền thuê tháng",
+     "phòng",
+     "chuyển nhà"
+    ],
+    0,
+    "월세 · tiền thuê tháng"
+   ],
+   [
+    "보증금",
+    [
+     "tìm thuê",
+     "tiền đặt cọc",
+     "tiền thuê tháng"
+    ],
+    1,
+    "보증금 · tiền đặt cọc"
+   ],
+   [
+    "구하다",
+    [
+     "tìm thuê",
+     "chuyển nhà",
+     "tiền thuê tháng"
+    ],
+    0,
+    "구하다 · tìm thuê"
+   ],
+   [
+    "고르다",
+    [
+     "lựa chọn",
+     "tìm thuê",
+     "phòng"
+    ],
+    0,
+    "고르다 · lựa chọn"
+   ],
+   [
+    "이사하다",
+    [
+     "chuyển nhà",
+     "tìm thuê",
+     "tiền đặt cọc"
+    ],
+    0,
+    "이사하다 · chuyển nhà"
+   ]
+  ],
+  [
+   [
+    "Bất quy tắc 르 ở quá khứ · 방을 ___. (고르다)",
+    [
+     "골랐어요",
+     "고르었어요"
+    ],
+    0,
+    "Thêm ㄹ vào 고 và đổi 르 thành 라 trước 았어요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn mất bao lâu để quen với cuộc sống Hàn Quốc?",
+    [
+     "세 달쯤 걸렸어요.",
+     "한국 생활에 익숙해지는 데 얼마나 걸렸어요?"
+    ],
+    1,
+    "한국 생활에 익숙해지는 데 얼마나 걸렸어요? · Bạn mất bao lâu để quen với cuộc sống Hàn Quốc?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình mất khoảng ba tháng.",
+    [
+     "세 달쯤 걸렸어요.",
+     "한국 생활에 익숙해지는 데 얼마나 걸렸어요?"
+    ],
+    0,
+    "세 달쯤 걸렸어요. · Mình mất khoảng ba tháng."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó nhưng thú vị.",
+     "Tôi nhận quà từ bạn."
+    ],
+    1,
+    "친구에게서 선물을 받았어요. · Tôi nhận quà từ bạn."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tiếng Hàn khó nhưng thú vị.",
+     "Tôi nhận quà từ bạn."
+    ],
+    0,
+    "한국어는 어려운데 재미있어요. · Tiếng Hàn khó nhưng thú vị."
+   ]
+  ],
+  [
+   [
+    "친구한테서 방 정보를 들었어요. 첫 번째 방은 넓은데 월세가 비쌌어요. 그래서 작지만 학교에서 가까운 방을 골랐어요. 어떤 방을 골랐어요?",
+    [
+     "학교에서 가까운 방",
+     "월세가 비싼 첫 번째 방"
+    ],
+    0,
+    "Tôi nghe thông tin về phòng từ bạn. Phòng thứ nhất rộng nhưng tiền thuê cao. Vì vậy tôi chọn căn nhỏ nhưng gần trường."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “phòng”.",
+    [
+     "방",
+     "고르다",
+     "월세"
+    ],
+    0,
+    "방 · phòng"
+   ],
+   [
+    "Chọn từ để viết “tiền thuê tháng”.",
+    [
+     "보증금",
+     "구하다",
+     "월세"
+    ],
+    2,
+    "월세 · tiền thuê tháng"
+   ],
+   [
+    "Chọn từ để viết “tiền đặt cọc”.",
+    [
+     "이사하다",
+     "보증금",
+     "고르다"
+    ],
+    1,
+    "보증금 · tiền đặt cọc"
+   ],
+   [
+    "Chọn từ để viết “tìm thuê”.",
+    [
+     "고르다",
+     "구하다",
+     "이사하다"
+    ],
+    1,
+    "구하다 · tìm thuê"
+   ],
+   [
+    "Chọn từ để viết “lựa chọn”.",
+    [
+     "고르다",
+     "구하다",
+     "보증금"
+    ],
+    0,
+    "고르다 · lựa chọn"
+   ],
+   [
+    "Chọn từ để viết “chuyển nhà”.",
+    [
+     "이사하다",
+     "구하다",
+     "고르다"
+    ],
+    0,
+    "이사하다 · chuyển nhà"
+   ]
+  ]
  ]
 }

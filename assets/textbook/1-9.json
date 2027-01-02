@@ -36,5 +36,244 @@
    "저도 학생이에요.",
    "Tôi cũng là học sinh."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "초대하다",
+    "mời"
+   ],
+   [
+    "집",
+    "nhà"
+   ],
+   [
+    "오른쪽",
+    "bên phải"
+   ],
+   [
+    "왼쪽",
+    "bên trái"
+   ],
+   [
+    "돌다",
+    "rẽ"
+   ],
+   [
+    "건너편",
+    "phía đối diện"
+   ]
+  ],
+  "ko": "우리 집에 놀러 오세요. 은행 앞에서 오른쪽으로 도세요. 약국 건너편이 우리 집이에요.",
+  "vi": "Mời bạn đến nhà tôi chơi. Trước ngân hàng hãy rẽ phải. Nhà tôi ở đối diện hiệu thuốc.",
+  "question": "어디에서 오른쪽으로 돌아요?",
+  "options": [
+   "은행 앞",
+   "약국 안"
+  ],
+  "rule": "Hướng đi với (으)로",
+  "gap": "오른쪽[으로] 가세요.",
+  "why": "쪽 có phụ âm cuối ㄱ. Sau nguyên âm hoặc ㄹ dùng 로.",
+  "tip": "Rủ bạn · 우리 집에 올래요? 친구도 같이 와요."
+ },
+ "practice": [
+  [
+   [
+    "초대하다",
+    [
+     "mời",
+     "bên phải",
+     "bên trái"
+    ],
+    0,
+    "초대하다 · mời"
+   ],
+   [
+    "집",
+    [
+     "nhà",
+     "bên trái",
+     "bên phải"
+    ],
+    0,
+    "집 · nhà"
+   ],
+   [
+    "오른쪽",
+    [
+     "rẽ",
+     "phía đối diện",
+     "bên phải"
+    ],
+    2,
+    "오른쪽 · bên phải"
+   ],
+   [
+    "왼쪽",
+    [
+     "nhà",
+     "mời",
+     "bên trái"
+    ],
+    2,
+    "왼쪽 · bên trái"
+   ],
+   [
+    "돌다",
+    [
+     "rẽ",
+     "mời",
+     "bên trái"
+    ],
+    0,
+    "돌다 · rẽ"
+   ],
+   [
+    "건너편",
+    [
+     "phía đối diện",
+     "nhà",
+     "rẽ"
+    ],
+    0,
+    "건너편 · phía đối diện"
+   ]
+  ],
+  [
+   [
+    "Hướng đi với (으)로 · 오른쪽___ 가세요.",
+    [
+     "로",
+     "으로"
+    ],
+    1,
+    "쪽 có phụ âm cuối ㄱ. Sau nguyên âm hoặc ㄹ dùng 로."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Chìa khóa ở đâu?",
+    [
+     "열쇠가 어디에 있어요?",
+     "거실에 있는 가방 안에 있어요."
+    ],
+    0,
+    "열쇠가 어디에 있어요? · Chìa khóa ở đâu?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ở trong chiếc túi ngoài phòng khách.",
+    [
+     "열쇠가 어디에 있어요?",
+     "거실에 있는 가방 안에 있어요."
+    ],
+    1,
+    "거실에 있는 가방 안에 있어요. · Ở trong chiếc túi ngoài phòng khách."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Bạn có muốn ăn cùng không?",
+     "Tôi cũng là học sinh.",
+     "Đi bằng xe buýt."
+    ],
+    2,
+    "버스로 가요. · Đi bằng xe buýt."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi cũng là học sinh.",
+     "Bạn có muốn ăn cùng không?",
+     "Đi bằng xe buýt."
+    ],
+    1,
+    "같이 먹을래요? · Bạn có muốn ăn cùng không?"
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi cũng là học sinh.",
+     "Bạn có muốn ăn cùng không?",
+     "Đi bằng xe buýt."
+    ],
+    0,
+    "저도 학생이에요. · Tôi cũng là học sinh."
+   ]
+  ],
+  [
+   [
+    "우리 집에 놀러 오세요. 은행 앞에서 오른쪽으로 도세요. 약국 건너편이 우리 집이에요. 어디에서 오른쪽으로 돌아요?",
+    [
+     "은행 앞",
+     "약국 안"
+    ],
+    0,
+    "Mời bạn đến nhà tôi chơi. Trước ngân hàng hãy rẽ phải. Nhà tôi ở đối diện hiệu thuốc."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “mời”.",
+    [
+     "오른쪽",
+     "초대하다",
+     "집"
+    ],
+    1,
+    "초대하다 · mời"
+   ],
+   [
+    "Chọn từ để viết “nhà”.",
+    [
+     "돌다",
+     "집",
+     "초대하다"
+    ],
+    1,
+    "집 · nhà"
+   ],
+   [
+    "Chọn từ để viết “bên phải”.",
+    [
+     "집",
+     "왼쪽",
+     "오른쪽"
+    ],
+    2,
+    "오른쪽 · bên phải"
+   ],
+   [
+    "Chọn từ để viết “bên trái”.",
+    [
+     "집",
+     "왼쪽",
+     "건너편"
+    ],
+    1,
+    "왼쪽 · bên trái"
+   ],
+   [
+    "Chọn từ để viết “rẽ”.",
+    [
+     "초대하다",
+     "건너편",
+     "돌다"
+    ],
+    2,
+    "돌다 · rẽ"
+   ],
+   [
+    "Chọn từ để viết “phía đối diện”.",
+    [
+     "돌다",
+     "건너편",
+     "집"
+    ],
+    1,
+    "건너편 · phía đối diện"
+   ]
+  ]
  ]
 }

@@ -36,5 +36,244 @@
    "같이 공부합시다.",
    "Chúng ta cùng học nhé."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "주말",
+    "cuối tuần"
+   ],
+   [
+    "어제",
+    "hôm qua"
+   ],
+   [
+    "산",
+    "núi"
+   ],
+   [
+    "산책하다",
+    "đi dạo"
+   ],
+   [
+    "같이",
+    "cùng nhau"
+   ],
+   [
+    "쉬다",
+    "nghỉ"
+   ]
+  ],
+  "ko": "지난 토요일에 친구하고 산에 갔어요. 저녁에는 같이 밥을 먹었어요. 일요일에는 집에서 쉬었어요.",
+  "vi": "Thứ bảy tuần trước tôi đi leo núi cùng bạn. Tối đó chúng tôi ăn cùng nhau. Chủ nhật tôi nghỉ ở nhà.",
+  "question": "일요일에 무엇을 했어요?",
+  "options": [
+   "집에서 쉬었어요.",
+   "산에 갔어요."
+  ],
+  "rule": "-았/었어요 kể việc đã qua",
+  "gap": "어제 밥을 먹[었어요].",
+  "why": "먹다 có nguyên âm ㅓ nên dùng 었어요.",
+  "tip": "Rủ cùng làm · 같이 갑시다. 같이 읽읍시다."
+ },
+ "practice": [
+  [
+   [
+    "주말",
+    [
+     "cùng nhau",
+     "cuối tuần",
+     "hôm qua"
+    ],
+    1,
+    "주말 · cuối tuần"
+   ],
+   [
+    "어제",
+    [
+     "hôm qua",
+     "cuối tuần",
+     "cùng nhau"
+    ],
+    0,
+    "어제 · hôm qua"
+   ],
+   [
+    "산",
+    [
+     "cùng nhau",
+     "cuối tuần",
+     "núi"
+    ],
+    2,
+    "산 · núi"
+   ],
+   [
+    "산책하다",
+    [
+     "núi",
+     "hôm qua",
+     "đi dạo"
+    ],
+    2,
+    "산책하다 · đi dạo"
+   ],
+   [
+    "같이",
+    [
+     "đi dạo",
+     "cùng nhau",
+     "cuối tuần"
+    ],
+    1,
+    "같이 · cùng nhau"
+   ],
+   [
+    "쉬다",
+    [
+     "núi",
+     "hôm qua",
+     "nghỉ"
+    ],
+    2,
+    "쉬다 · nghỉ"
+   ]
+  ],
+  [
+   [
+    "-았/었어요 kể việc đã qua · 어제 밥을 먹___.",
+    [
+     "었어요",
+     "았어요"
+    ],
+    0,
+    "먹다 có nguyên âm ㅓ nên dùng 었어요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Cuối tuần bạn đã đi đâu?",
+    [
+     "한강에 갔어요.",
+     "주말에 어디에 갔어요?"
+    ],
+    1,
+    "주말에 어디에 갔어요? · Cuối tuần bạn đã đi đâu?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình đã đến sông Hàn.",
+    [
+     "주말에 어디에 갔어요?",
+     "한강에 갔어요."
+    ],
+    1,
+    "한강에 갔어요. · Mình đã đến sông Hàn."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Hôm qua tôi đã đi đến trường.",
+     "Chúng ta cùng học nhé.",
+     "Tôi xem phim với bạn."
+    ],
+    0,
+    "어제 학교에 갔어요. · Hôm qua tôi đã đi đến trường."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi xem phim với bạn.",
+     "Chúng ta cùng học nhé.",
+     "Hôm qua tôi đã đi đến trường."
+    ],
+    0,
+    "친구하고 영화를 봐요. · Tôi xem phim với bạn."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Hôm qua tôi đã đi đến trường.",
+     "Chúng ta cùng học nhé.",
+     "Tôi xem phim với bạn."
+    ],
+    1,
+    "같이 공부합시다. · Chúng ta cùng học nhé."
+   ]
+  ],
+  [
+   [
+    "지난 토요일에 친구하고 산에 갔어요. 저녁에는 같이 밥을 먹었어요. 일요일에는 집에서 쉬었어요. 일요일에 무엇을 했어요?",
+    [
+     "산에 갔어요.",
+     "집에서 쉬었어요."
+    ],
+    1,
+    "Thứ bảy tuần trước tôi đi leo núi cùng bạn. Tối đó chúng tôi ăn cùng nhau. Chủ nhật tôi nghỉ ở nhà."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “cuối tuần”.",
+    [
+     "주말",
+     "쉬다",
+     "어제"
+    ],
+    0,
+    "주말 · cuối tuần"
+   ],
+   [
+    "Chọn từ để viết “hôm qua”.",
+    [
+     "같이",
+     "주말",
+     "어제"
+    ],
+    2,
+    "어제 · hôm qua"
+   ],
+   [
+    "Chọn từ để viết “núi”.",
+    [
+     "산",
+     "산책하다",
+     "쉬다"
+    ],
+    0,
+    "산 · núi"
+   ],
+   [
+    "Chọn từ để viết “đi dạo”.",
+    [
+     "산책하다",
+     "쉬다",
+     "산"
+    ],
+    0,
+    "산책하다 · đi dạo"
+   ],
+   [
+    "Chọn từ để viết “cùng nhau”.",
+    [
+     "어제",
+     "쉬다",
+     "같이"
+    ],
+    2,
+    "같이 · cùng nhau"
+   ],
+   [
+    "Chọn từ để viết “nghỉ”.",
+    [
+     "산책하다",
+     "쉬다",
+     "주말"
+    ],
+    1,
+    "쉬다 · nghỉ"
+   ]
+  ]
  ]
 }

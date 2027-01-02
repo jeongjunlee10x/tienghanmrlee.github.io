@@ -36,5 +36,244 @@
    "안 가요.",
    "Không đi."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "일어나다",
+    "thức dậy"
+   ],
+   [
+    "오전",
+    "buổi sáng"
+   ],
+   [
+    "오후",
+    "buổi chiều"
+   ],
+   [
+    "반",
+    "rưỡi"
+   ],
+   [
+    "수업",
+    "giờ học"
+   ],
+   [
+    "자다",
+    "ngủ"
+   ]
+  ],
+  "ko": "여섯 시 반에 일어나요. 일곱 시에 학교에 가요. 수업은 아홉 시에 시작해요.",
+  "vi": "Tôi dậy lúc sáu rưỡi. Bảy giờ tôi đi học. Chín giờ bắt đầu vào lớp.",
+  "question": "몇 시에 학교에 가요?",
+  "options": [
+   "일곱 시",
+   "아홉 시"
+  ],
+  "rule": "Số thuần Hàn chỉ giờ",
+  "gap": "7시에 가요. → [일곱] 시에 가요.",
+  "why": "Giờ dùng số thuần Hàn. Phút dùng số Hán Hàn.",
+  "tip": "안 đứng trước động từ · 오늘은 학교에 안 가요."
+ },
+ "practice": [
+  [
+   [
+    "일어나다",
+    [
+     "thức dậy",
+     "buổi chiều",
+     "giờ học"
+    ],
+    0,
+    "일어나다 · thức dậy"
+   ],
+   [
+    "오전",
+    [
+     "ngủ",
+     "buổi sáng",
+     "giờ học"
+    ],
+    1,
+    "오전 · buổi sáng"
+   ],
+   [
+    "오후",
+    [
+     "buổi sáng",
+     "buổi chiều",
+     "rưỡi"
+    ],
+    1,
+    "오후 · buổi chiều"
+   ],
+   [
+    "반",
+    [
+     "buổi sáng",
+     "rưỡi",
+     "ngủ"
+    ],
+    1,
+    "반 · rưỡi"
+   ],
+   [
+    "수업",
+    [
+     "ngủ",
+     "rưỡi",
+     "giờ học"
+    ],
+    2,
+    "수업 · giờ học"
+   ],
+   [
+    "자다",
+    [
+     "buổi sáng",
+     "buổi chiều",
+     "ngủ"
+    ],
+    2,
+    "자다 · ngủ"
+   ]
+  ],
+  [
+   [
+    "Số thuần Hàn chỉ giờ · 7시에 가요. → ___ 시에 가요.",
+    [
+     "일곱",
+     "칠"
+    ],
+    0,
+    "Giờ dùng số thuần Hàn. Phút dùng số Hán Hàn."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn dậy lúc mấy giờ?",
+    [
+     "몇 시에 일어나요?",
+     "아침 여섯 시에 일어나요."
+    ],
+    0,
+    "몇 시에 일어나요? · Bạn dậy lúc mấy giờ?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình dậy lúc sáu giờ sáng.",
+    [
+     "몇 시에 일어나요?",
+     "아침 여섯 시에 일어나요."
+    ],
+    1,
+    "아침 여섯 시에 일어나요. · Mình dậy lúc sáu giờ sáng."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Là học sinh.",
+     "Tôi đi đến trường.",
+     "Không đi."
+    ],
+    1,
+    "학교에 가요. · Tôi đi đến trường."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Không đi.",
+     "Là học sinh.",
+     "Tôi đi đến trường."
+    ],
+    1,
+    "학생이에요. · Là học sinh."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Là học sinh.",
+     "Tôi đi đến trường.",
+     "Không đi."
+    ],
+    2,
+    "안 가요. · Không đi."
+   ]
+  ],
+  [
+   [
+    "여섯 시 반에 일어나요. 일곱 시에 학교에 가요. 수업은 아홉 시에 시작해요. 몇 시에 학교에 가요?",
+    [
+     "아홉 시",
+     "일곱 시"
+    ],
+    1,
+    "Tôi dậy lúc sáu rưỡi. Bảy giờ tôi đi học. Chín giờ bắt đầu vào lớp."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “thức dậy”.",
+    [
+     "수업",
+     "오전",
+     "일어나다"
+    ],
+    2,
+    "일어나다 · thức dậy"
+   ],
+   [
+    "Chọn từ để viết “buổi sáng”.",
+    [
+     "자다",
+     "일어나다",
+     "오전"
+    ],
+    2,
+    "오전 · buổi sáng"
+   ],
+   [
+    "Chọn từ để viết “buổi chiều”.",
+    [
+     "오전",
+     "오후",
+     "자다"
+    ],
+    1,
+    "오후 · buổi chiều"
+   ],
+   [
+    "Chọn từ để viết “rưỡi”.",
+    [
+     "오전",
+     "일어나다",
+     "반"
+    ],
+    2,
+    "반 · rưỡi"
+   ],
+   [
+    "Chọn từ để viết “giờ học”.",
+    [
+     "수업",
+     "일어나다",
+     "자다"
+    ],
+    0,
+    "수업 · giờ học"
+   ],
+   [
+    "Chọn từ để viết “ngủ”.",
+    [
+     "오전",
+     "자다",
+     "수업"
+    ],
+    1,
+    "자다 · ngủ"
+   ]
+  ]
  ]
 }

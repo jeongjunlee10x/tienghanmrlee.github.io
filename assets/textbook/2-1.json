@@ -28,5 +28,244 @@
    "친구에게 한국어를 가르쳐 줘요.",
    "Tôi dạy tiếng Hàn cho bạn."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "방문하다",
+    "đến thăm"
+   ],
+   [
+    "처음",
+    "lần đầu"
+   ],
+   [
+    "공항",
+    "sân bay"
+   ],
+   [
+    "마중",
+    "đón khách"
+   ],
+   [
+    "짐",
+    "hành lý"
+   ],
+   [
+    "들다",
+    "xách"
+   ]
+  ],
+  "ko": "친구의 동생이 처음으로 한국에 왔어요. 저는 공항에 마중을 나갔어요. 짐이 무거워서 제가 들어 줬어요.",
+  "vi": "Em của bạn tôi lần đầu đến Hàn Quốc. Tôi ra sân bay đón. Hành lý nặng nên tôi xách giúp.",
+  "question": "누구를 마중 나갔어요?",
+  "options": [
+   "친구의 동생",
+   "제 동생"
+  ],
+  "rule": "Làm giúp ai với -아/어 주다",
+  "gap": "제가 짐을 들[어 줬어요].",
+  "why": "들다 nối 어 주다, dạng quá khứ thân mật lịch sự là 들어 줬어요.",
+  "tip": "의 chỉ quan hệ · 친구의 동생. Thời điểm · 공항에 갈 때"
+ },
+ "practice": [
+  [
+   [
+    "방문하다",
+    [
+     "sân bay",
+     "đến thăm",
+     "xách"
+    ],
+    1,
+    "방문하다 · đến thăm"
+   ],
+   [
+    "처음",
+    [
+     "hành lý",
+     "lần đầu",
+     "sân bay"
+    ],
+    1,
+    "처음 · lần đầu"
+   ],
+   [
+    "공항",
+    [
+     "lần đầu",
+     "sân bay",
+     "xách"
+    ],
+    1,
+    "공항 · sân bay"
+   ],
+   [
+    "마중",
+    [
+     "hành lý",
+     "đón khách",
+     "sân bay"
+    ],
+    1,
+    "마중 · đón khách"
+   ],
+   [
+    "짐",
+    [
+     "xách",
+     "đón khách",
+     "hành lý"
+    ],
+    2,
+    "짐 · hành lý"
+   ],
+   [
+    "들다",
+    [
+     "sân bay",
+     "xách",
+     "đến thăm"
+    ],
+    1,
+    "들다 · xách"
+   ]
+  ],
+  [
+   [
+    "Làm giúp ai với -아/어 주다 · 제가 짐을 들___.",
+    [
+     "어 줬어요",
+     "아"
+    ],
+    0,
+    "들다 nối 어 주다, dạng quá khứ thân mật lịch sự là 들어 줬어요."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Hai bạn gặp nhau lần đầu ở đâu?",
+    [
+     "두 분은 어디에서 처음 만났어요?",
+     "학교 사진 동아리에서 만났어요."
+    ],
+    0,
+    "두 분은 어디에서 처음 만났어요? · Hai bạn gặp nhau lần đầu ở đâu?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Chúng mình gặp nhau ở câu lạc bộ nhiếp ảnh của trường.",
+    [
+     "두 분은 어디에서 처음 만났어요?",
+     "학교 사진 동아리에서 만났어요."
+    ],
+    1,
+    "학교 사진 동아리에서 만났어요. · Chúng mình gặp nhau ở câu lạc bộ nhiếp ảnh của trường."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi dạy tiếng Hàn cho bạn.",
+     "Khi đi học, tôi đi xe buýt.",
+     "sách của bạn"
+    ],
+    2,
+    "친구의 책 · sách của bạn"
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Khi đi học, tôi đi xe buýt.",
+     "sách của bạn",
+     "Tôi dạy tiếng Hàn cho bạn."
+    ],
+    0,
+    "학교에 갈 때 버스를 타요. · Khi đi học, tôi đi xe buýt."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "sách của bạn",
+     "Tôi dạy tiếng Hàn cho bạn.",
+     "Khi đi học, tôi đi xe buýt."
+    ],
+    1,
+    "친구에게 한국어를 가르쳐 줘요. · Tôi dạy tiếng Hàn cho bạn."
+   ]
+  ],
+  [
+   [
+    "친구의 동생이 처음으로 한국에 왔어요. 저는 공항에 마중을 나갔어요. 짐이 무거워서 제가 들어 줬어요. 누구를 마중 나갔어요?",
+    [
+     "제 동생",
+     "친구의 동생"
+    ],
+    1,
+    "Em của bạn tôi lần đầu đến Hàn Quốc. Tôi ra sân bay đón. Hành lý nặng nên tôi xách giúp."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “đến thăm”.",
+    [
+     "짐",
+     "방문하다",
+     "들다"
+    ],
+    1,
+    "방문하다 · đến thăm"
+   ],
+   [
+    "Chọn từ để viết “lần đầu”.",
+    [
+     "처음",
+     "짐",
+     "마중"
+    ],
+    0,
+    "처음 · lần đầu"
+   ],
+   [
+    "Chọn từ để viết “sân bay”.",
+    [
+     "공항",
+     "마중",
+     "짐"
+    ],
+    0,
+    "공항 · sân bay"
+   ],
+   [
+    "Chọn từ để viết “đón khách”.",
+    [
+     "공항",
+     "들다",
+     "마중"
+    ],
+    2,
+    "마중 · đón khách"
+   ],
+   [
+    "Chọn từ để viết “hành lý”.",
+    [
+     "처음",
+     "짐",
+     "방문하다"
+    ],
+    1,
+    "짐 · hành lý"
+   ],
+   [
+    "Chọn từ để viết “xách”.",
+    [
+     "처음",
+     "들다",
+     "공항"
+    ],
+    1,
+    "들다 · xách"
+   ]
+  ]
  ]
 }

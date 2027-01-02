@@ -28,5 +28,244 @@
    "학교에 가야 해요.",
    "Tôi phải đi học."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "병원",
+    "bệnh viện"
+   ],
+   [
+    "기침",
+    "ho"
+   ],
+   [
+    "약",
+    "thuốc"
+   ],
+   [
+    "식후",
+    "sau ăn"
+   ],
+   [
+    "열",
+    "sốt"
+   ],
+   [
+    "진료",
+    "khám bệnh"
+   ]
+  ],
+  "ko": "어제 병원에서 받은 약은 하루에 세 번 먹어야 해요. 식사할 때마다 한 알씩 먹어요. 오늘은 열이 없지만 아직 기침이 나요.",
+  "vi": "Thuốc nhận ở bệnh viện hôm qua phải uống ba lần mỗi ngày, mỗi lần một viên sau bữa ăn. Hôm nay tôi hết sốt nhưng vẫn ho.",
+  "question": "지금 어떤 증상이 있어요?",
+  "options": [
+   "기침이 나요.",
+   "열이 나요."
+  ],
+  "rule": "Hành động đã hoàn tất bổ nghĩa cho danh từ",
+  "gap": "어제 병원에서 받[은] 약이에요.",
+  "why": "받- có phụ âm cuối nên dùng 은.",
+  "tip": "마다 chỉ mỗi lần · 아침마다. Nghĩa vụ · 먹어야 해요."
+ },
+ "practice": [
+  [
+   [
+    "병원",
+    [
+     "bệnh viện",
+     "khám bệnh",
+     "thuốc"
+    ],
+    0,
+    "병원 · bệnh viện"
+   ],
+   [
+    "기침",
+    [
+     "ho",
+     "thuốc",
+     "bệnh viện"
+    ],
+    0,
+    "기침 · ho"
+   ],
+   [
+    "약",
+    [
+     "sau ăn",
+     "khám bệnh",
+     "thuốc"
+    ],
+    2,
+    "약 · thuốc"
+   ],
+   [
+    "식후",
+    [
+     "ho",
+     "sau ăn",
+     "thuốc"
+    ],
+    1,
+    "식후 · sau ăn"
+   ],
+   [
+    "열",
+    [
+     "sau ăn",
+     "sốt",
+     "khám bệnh"
+    ],
+    1,
+    "열 · sốt"
+   ],
+   [
+    "진료",
+    [
+     "khám bệnh",
+     "ho",
+     "sau ăn"
+    ],
+    0,
+    "진료 · khám bệnh"
+   ]
+  ],
+  [
+   [
+    "Hành động đã hoàn tất bổ nghĩa cho danh từ · 어제 병원에서 받___ 약이에요.",
+    [
+     "는",
+     "은"
+    ],
+    1,
+    "받- có phụ âm cuối nên dùng 은."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Bạn bị ho từ khi nào?",
+    [
+     "어제 저녁부터 기침이 났어요.",
+     "언제부터 기침이 났어요?"
+    ],
+    1,
+    "언제부터 기침이 났어요? · Bạn bị ho từ khi nào?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Tôi ho từ tối qua.",
+    [
+     "언제부터 기침이 났어요?",
+     "어제 저녁부터 기침이 났어요."
+    ],
+    1,
+    "어제 저녁부터 기침이 났어요. · Tôi ho từ tối qua."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "mỗi ngày",
+     "Tôi phải đi học.",
+     "người đã gặp hôm qua"
+    ],
+    2,
+    "어제 만난 사람 · người đã gặp hôm qua"
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "người đã gặp hôm qua",
+     "mỗi ngày",
+     "Tôi phải đi học."
+    ],
+    1,
+    "매일 / 날마다 · mỗi ngày"
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "người đã gặp hôm qua",
+     "Tôi phải đi học.",
+     "mỗi ngày"
+    ],
+    1,
+    "학교에 가야 해요. · Tôi phải đi học."
+   ]
+  ],
+  [
+   [
+    "어제 병원에서 받은 약은 하루에 세 번 먹어야 해요. 식사할 때마다 한 알씩 먹어요. 오늘은 열이 없지만 아직 기침이 나요. 지금 어떤 증상이 있어요?",
+    [
+     "열이 나요.",
+     "기침이 나요."
+    ],
+    1,
+    "Thuốc nhận ở bệnh viện hôm qua phải uống ba lần mỗi ngày, mỗi lần một viên sau bữa ăn. Hôm nay tôi hết sốt nhưng vẫn ho."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “bệnh viện”.",
+    [
+     "약",
+     "병원",
+     "기침"
+    ],
+    1,
+    "병원 · bệnh viện"
+   ],
+   [
+    "Chọn từ để viết “ho”.",
+    [
+     "약",
+     "기침",
+     "병원"
+    ],
+    1,
+    "기침 · ho"
+   ],
+   [
+    "Chọn từ để viết “thuốc”.",
+    [
+     "식후",
+     "기침",
+     "약"
+    ],
+    2,
+    "약 · thuốc"
+   ],
+   [
+    "Chọn từ để viết “sau ăn”.",
+    [
+     "약",
+     "진료",
+     "식후"
+    ],
+    2,
+    "식후 · sau ăn"
+   ],
+   [
+    "Chọn từ để viết “sốt”.",
+    [
+     "식후",
+     "병원",
+     "열"
+    ],
+    2,
+    "열 · sốt"
+   ],
+   [
+    "Chọn từ để viết “khám bệnh”.",
+    [
+     "기침",
+     "식후",
+     "진료"
+    ],
+    2,
+    "진료 · khám bệnh"
+   ]
+  ]
  ]
 }

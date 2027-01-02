@@ -28,5 +28,244 @@
    "제가 도와줄게요.",
    "Tôi sẽ giúp bạn."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "통화",
+    "cuộc gọi"
+   ],
+   [
+    "전하다",
+    "chuyển lời"
+   ],
+   [
+    "회의",
+    "cuộc họp"
+   ],
+   [
+    "연락하다",
+    "liên lạc"
+   ],
+   [
+    "끝나다",
+    "kết thúc"
+   ],
+   [
+    "남기다",
+    "để lại"
+   ]
+  ],
+  "ko": "회의 시간을 확인하려고 전화했어요. 팀장님이 안 계셔서 메시지를 남겼어요. 퇴근하기 전에 다시 전화할게요.",
+  "vi": "Tôi gọi để xác nhận giờ họp. Vì trưởng nhóm đi vắng nên tôi để lại tin nhắn. Tôi sẽ gọi lại trước khi tan làm.",
+  "question": "언제 다시 전화할 거예요?",
+  "options": [
+   "퇴근 전",
+   "퇴근 후"
+  ],
+  "rule": "Trước khi làm với -기 전에",
+  "gap": "퇴근하[기 전에] 전화할게요.",
+  "why": "Gắn 기 전에 vào thân 퇴근하-.",
+  "tip": "Mục đích · 확인하려고. Lời hứa · 전화할게요."
+ },
+ "practice": [
+  [
+   [
+    "통화",
+    [
+     "cuộc gọi",
+     "cuộc họp",
+     "liên lạc"
+    ],
+    0,
+    "통화 · cuộc gọi"
+   ],
+   [
+    "전하다",
+    [
+     "liên lạc",
+     "chuyển lời",
+     "cuộc họp"
+    ],
+    1,
+    "전하다 · chuyển lời"
+   ],
+   [
+    "회의",
+    [
+     "cuộc gọi",
+     "liên lạc",
+     "cuộc họp"
+    ],
+    2,
+    "회의 · cuộc họp"
+   ],
+   [
+    "연락하다",
+    [
+     "để lại",
+     "liên lạc",
+     "kết thúc"
+    ],
+    1,
+    "연락하다 · liên lạc"
+   ],
+   [
+    "끝나다",
+    [
+     "chuyển lời",
+     "kết thúc",
+     "cuộc họp"
+    ],
+    1,
+    "끝나다 · kết thúc"
+   ],
+   [
+    "남기다",
+    [
+     "chuyển lời",
+     "kết thúc",
+     "để lại"
+    ],
+    2,
+    "남기다 · để lại"
+   ]
+  ],
+  [
+   [
+    "Trước khi làm với -기 전에 · 퇴근하___ 전화할게요.",
+    [
+     "고 나서",
+     "기 전에"
+    ],
+    1,
+    "Gắn 기 전에 vào thân 퇴근하-."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Giờ bạn nói chuyện điện thoại được không?",
+    [
+     "지금 통화할 수 있어요?",
+     "회의하는 중이라서 이따 전화할게요."
+    ],
+    0,
+    "지금 통화할 수 있어요? · Giờ bạn nói chuyện điện thoại được không?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Mình đang họp nên lát nữa sẽ gọi.",
+    [
+     "회의하는 중이라서 이따 전화할게요.",
+     "지금 통화할 수 있어요?"
+    ],
+    0,
+    "회의하는 중이라서 이따 전화할게요. · Mình đang họp nên lát nữa sẽ gọi."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Tôi đến Hàn Quốc để học tiếng Hàn.",
+     "Tôi đánh răng trước khi ngủ.",
+     "Tôi sẽ giúp bạn."
+    ],
+    0,
+    "한국어를 배우려고 한국에 왔어요. · Tôi đến Hàn Quốc để học tiếng Hàn."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Tôi đến Hàn Quốc để học tiếng Hàn.",
+     "Tôi đánh răng trước khi ngủ.",
+     "Tôi sẽ giúp bạn."
+    ],
+    1,
+    "자기 전에 이를 닦아요. · Tôi đánh răng trước khi ngủ."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Tôi đánh răng trước khi ngủ.",
+     "Tôi đến Hàn Quốc để học tiếng Hàn.",
+     "Tôi sẽ giúp bạn."
+    ],
+    2,
+    "제가 도와줄게요. · Tôi sẽ giúp bạn."
+   ]
+  ],
+  [
+   [
+    "회의 시간을 확인하려고 전화했어요. 팀장님이 안 계셔서 메시지를 남겼어요. 퇴근하기 전에 다시 전화할게요. 언제 다시 전화할 거예요?",
+    [
+     "퇴근 후",
+     "퇴근 전"
+    ],
+    1,
+    "Tôi gọi để xác nhận giờ họp. Vì trưởng nhóm đi vắng nên tôi để lại tin nhắn. Tôi sẽ gọi lại trước khi tan làm."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “cuộc gọi”.",
+    [
+     "연락하다",
+     "통화",
+     "남기다"
+    ],
+    1,
+    "통화 · cuộc gọi"
+   ],
+   [
+    "Chọn từ để viết “chuyển lời”.",
+    [
+     "통화",
+     "전하다",
+     "남기다"
+    ],
+    1,
+    "전하다 · chuyển lời"
+   ],
+   [
+    "Chọn từ để viết “cuộc họp”.",
+    [
+     "전하다",
+     "연락하다",
+     "회의"
+    ],
+    2,
+    "회의 · cuộc họp"
+   ],
+   [
+    "Chọn từ để viết “liên lạc”.",
+    [
+     "통화",
+     "전하다",
+     "연락하다"
+    ],
+    2,
+    "연락하다 · liên lạc"
+   ],
+   [
+    "Chọn từ để viết “kết thúc”.",
+    [
+     "끝나다",
+     "남기다",
+     "회의"
+    ],
+    0,
+    "끝나다 · kết thúc"
+   ],
+   [
+    "Chọn từ để viết “để lại”.",
+    [
+     "통화",
+     "전하다",
+     "남기다"
+    ],
+    2,
+    "남기다 · để lại"
+   ]
+  ]
  ]
 }

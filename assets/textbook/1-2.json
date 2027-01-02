@@ -41,5 +41,258 @@
    "학생이 아닙니다.",
    "Không phải học sinh."
   ]
+ ],
+ "studio": {
+  "words": [
+   [
+    "교실",
+    "lớp học"
+   ],
+   [
+    "책상",
+    "bàn học"
+   ],
+   [
+    "의자",
+    "ghế"
+   ],
+   [
+    "가방",
+    "cặp"
+   ],
+   [
+    "옆",
+    "bên cạnh"
+   ],
+   [
+    "위",
+    "phía trên"
+   ]
+  ],
+  "ko": "여기는 교실입니다. 책상 위에 책이 있습니다. 가방은 의자 옆에 있습니다.",
+  "vi": "Đây là lớp học. Trên bàn có sách. Cặp ở cạnh ghế.",
+  "question": "가방이 어디에 있습니까?",
+  "options": [
+   "의자 옆",
+   "책상 위"
+  ],
+  "rule": "에 있다 chỉ vị trí",
+  "gap": "교실[에] 의자가 있습니다.",
+  "why": "에 theo sau nơi có người hoặc vật.",
+  "tip": "이/가 아니다 phủ định danh từ · 이것은 책이 아닙니다."
+ },
+ "practice": [
+  [
+   [
+    "교실",
+    [
+     "cặp",
+     "lớp học",
+     "bên cạnh"
+    ],
+    1,
+    "교실 · lớp học"
+   ],
+   [
+    "책상",
+    [
+     "phía trên",
+     "bàn học",
+     "lớp học"
+    ],
+    1,
+    "책상 · bàn học"
+   ],
+   [
+    "의자",
+    [
+     "phía trên",
+     "bên cạnh",
+     "ghế"
+    ],
+    2,
+    "의자 · ghế"
+   ],
+   [
+    "가방",
+    [
+     "bàn học",
+     "cặp",
+     "ghế"
+    ],
+    1,
+    "가방 · cặp"
+   ],
+   [
+    "옆",
+    [
+     "phía trên",
+     "bên cạnh",
+     "ghế"
+    ],
+    1,
+    "옆 · bên cạnh"
+   ],
+   [
+    "위",
+    [
+     "cặp",
+     "phía trên",
+     "ghế"
+    ],
+    1,
+    "위 · phía trên"
+   ]
+  ],
+  [
+   [
+    "에 있다 chỉ vị trí · 교실___ 의자가 있습니다.",
+    [
+     "에서",
+     "에"
+    ],
+    1,
+    "에 theo sau nơi có người hoặc vật."
+   ]
+  ],
+  [
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Thư viện ở đâu?",
+    [
+     "도서관이 어디에 있어요?",
+     "학생 식당 옆에 있어요."
+    ],
+    0,
+    "도서관이 어디에 있어요? · Thư viện ở đâu?"
+   ],
+   [
+    "Nói bằng tiếng Hàn rồi chọn câu tương ứng · Ở bên cạnh nhà ăn sinh viên.",
+    [
+     "도서관이 어디에 있어요?",
+     "학생 식당 옆에 있어요."
+    ],
+    1,
+    "학생 식당 옆에 있어요. · Ở bên cạnh nhà ăn sinh viên."
+   ]
+  ],
+  [
+   [
+    "Nghe MP3 số 1 rồi chọn nghĩa.",
+    [
+     "Có sách.",
+     "Sách ở trên bàn.",
+     "Không phải học sinh.",
+     "Không có sách."
+    ],
+    0,
+    "책이 있습니다. · Có sách."
+   ],
+   [
+    "Nghe MP3 số 2 rồi chọn nghĩa.",
+    [
+     "Có sách.",
+     "Không phải học sinh.",
+     "Sách ở trên bàn.",
+     "Không có sách."
+    ],
+    2,
+    "책이 책상에 있습니다. · Sách ở trên bàn."
+   ],
+   [
+    "Nghe MP3 số 3 rồi chọn nghĩa.",
+    [
+     "Sách ở trên bàn.",
+     "Có sách.",
+     "Không có sách.",
+     "Không phải học sinh."
+    ],
+    2,
+    "책이 없습니다. · Không có sách."
+   ],
+   [
+    "Nghe MP3 số 4 rồi chọn nghĩa.",
+    [
+     "Không phải học sinh.",
+     "Không có sách.",
+     "Có sách.",
+     "Sách ở trên bàn."
+    ],
+    0,
+    "학생이 아닙니다. · Không phải học sinh."
+   ]
+  ],
+  [
+   [
+    "여기는 교실입니다. 책상 위에 책이 있습니다. 가방은 의자 옆에 있습니다. 가방이 어디에 있습니까?",
+    [
+     "의자 옆",
+     "책상 위"
+    ],
+    0,
+    "Đây là lớp học. Trên bàn có sách. Cặp ở cạnh ghế."
+   ]
+  ],
+  [
+   [
+    "Chọn từ để viết “lớp học”.",
+    [
+     "옆",
+     "책상",
+     "교실"
+    ],
+    2,
+    "교실 · lớp học"
+   ],
+   [
+    "Chọn từ để viết “bàn học”.",
+    [
+     "책상",
+     "위",
+     "가방"
+    ],
+    0,
+    "책상 · bàn học"
+   ],
+   [
+    "Chọn từ để viết “ghế”.",
+    [
+     "의자",
+     "위",
+     "가방"
+    ],
+    0,
+    "의자 · ghế"
+   ],
+   [
+    "Chọn từ để viết “cặp”.",
+    [
+     "교실",
+     "옆",
+     "가방"
+    ],
+    2,
+    "가방 · cặp"
+   ],
+   [
+    "Chọn từ để viết “bên cạnh”.",
+    [
+     "가방",
+     "의자",
+     "옆"
+    ],
+    2,
+    "옆 · bên cạnh"
+   ],
+   [
+    "Chọn từ để viết “phía trên”.",
+    [
+     "책상",
+     "옆",
+     "위"
+    ],
+    2,
+    "위 · phía trên"
+   ]
+  ]
  ]
 }

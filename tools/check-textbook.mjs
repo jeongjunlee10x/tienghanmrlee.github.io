@@ -60,3 +60,22 @@ for(const [i,[ko,vi,start,wb,pages,prompt,task]] of catalog.entries()){
 assert.equal(catalog[69][2],179);
 assert.equal(sections,660);
 console.log('PASS',tasks.size,'distinct classroom tasks,',sections,'section references');
+const readings=new Set();
+let drills=0;
+for(let i=0;i<30;i++){
+ const id=(1+Math.floor(i/15))+'-'+(1+i%15);
+ const {studio:s,practice,clips}=read(id);
+ assert(s.ko&&s.vi&&s.question&&s.rule&&s.why&&s.tip&&/\[.+?\]/.test(s.gap),id);
+ assert(!readings.has(s.ko));readings.add(s.ko);
+ assert.equal(new Set(s.words.map(x=>x[0])).size,6);
+ assert.equal(practice.length,6);
+ for(const bank of practice){
+  assert(bank.length);
+  for(const [q,opts,n,why] of bank){
+   assert(q&&why&&opts[n]&&opts.length>=2&&new Set(opts).size===opts.length,id);
+   drills++;
+  }
+ }
+ if(i)assert.deepEqual(practice[3].map(([,o,n])=>o[n]),clips.map(c=>c[2]));
+}
+console.log('PASS',readings.size,'beginner texts and',drills,'practice questions');

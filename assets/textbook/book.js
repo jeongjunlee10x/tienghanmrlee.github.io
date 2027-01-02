@@ -34,7 +34,9 @@ function field(parent,label){
  const input=el(parent,'textarea');input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=1800;return input;
 }
 let db,lesson,title,vi,lines,epoch=0,rec=null,rate=1,closed=false;
+let quizAudio;
 function stop(except){
+ quizAudio?.pause();
  const media=work.querySelector('audio');
  if(media&&media!==except)media.pause();
  work.querySelector('#original-tracks iframe')?.remove();
@@ -414,6 +416,61 @@ function study(){
   function refresh(){action.textContent=db.getItem(key+'saved')?'Bỏ lưu từ':'Lưu từ'}refresh();
  }
 }
+function beginner(page){
+ const {words,ko,vi:meaning,rule,gap,why,tip,question}=lesson.studio;
+ const panel=el(work,'section','','starter');
+ el(panel,'small','MR LEE · Luyện thêm');
+ const actions=()=>el(panel,'div','','actions');
+ function reveal(label,...texts){
+  const d=el(panel,'details');el(d,'summary',label);
+  for(const t of texts)el(d,'p',t);
+ }
+ if(skill===1){
+  const mark=key+'miniCard';
+  let pos=Number(db.getItem(mark))||0;
+  if(!words[pos])pos=0;
+  const count=el(panel,'p');
+  const deck=el(panel,'div','','deck');
+  const row=actions();
+  function show(i){
+   pos=(i+words.length)%words.length;db.setItem(mark,String(pos));
+   count.textContent='Từ '+(pos+1)+' / '+words.length+' · Chạm để lật';
+   deck.replaceChildren();
+   const card=button(deck,'',()=>{
+    const back=card.classList.toggle('back');
+    card.setAttribute('aria-label',words[pos][Number(back)]+' · Lật thẻ');
+   });
+   card.setAttribute('aria-label',words[pos][0]+' · Lật thẻ');
+   el(card,'span',words[pos][0]).lang='ko';el(card,'span',words[pos][1]);
+  }
+  button(row,'Từ trước',()=>show(pos-1));
+  button(row,'Nghe từ',()=>speak(words[pos][0]));
+  button(row,'Từ sau',()=>show(pos+1));
+  show(pos);
+ }else if(skill===2){
+  el(panel,'h2',rule);
+  korean(panel,gap.replace(/\[.+?\]/,'_____'));
+  reveal('Xem cách chia',gap.replace(/[\[\]]/g,''),why,tip);
+ }else if(skill===3){
+  korean(panel,page[5]);
+  el(panel,'p',page[6]);
+  button(panel,'Nghe câu hỏi',()=>speak(page[5]));
+  reveal('Gợi ý diễn đạt',tip);
+ }else if(skill===4){
+  el(panel,'p','Nghe từng bản thu MR LEE và chọn nghĩa. Muốn luyện chính tả, mở mục Nghe MP3 bên dưới.');
+ }else if(skill===5){
+  korean(panel,ko);korean(panel,question);
+  button(panel,'Nghe đoạn đọc',()=>speak(ko));
+  reveal('Bản dịch',meaning);
+ }else{
+  el(panel,'p',page[6]);
+  reveal('Đọc đoạn mẫu cùng chủ đề',ko,meaning,tip);
+ }
+ const jump=el(panel,'a','Làm bài tập · '+lesson.practice[skill-1].length+' câu ↓','go');
+ jump.href='#unit-practice';
+ jump.onclick=()=>{$('unit-practice').open=true};
+}
+
 function review(){
  const bank=lesson.practice?.[skill-1];
  if(!bank)return;
@@ -460,6 +517,19 @@ function review(){
   holder.replaceChildren();controls.replaceChildren();
   const [question,options,correct,explain]=bank[at];
   el(holder,'strong','Câu '+(at+1)+' · '+question);
+  if(skill===4&&!first&&lesson.studio){
+   const status=el(holder,'small');
+   button(holder,'▶ Nghe câu này',()=>{
+    stop();
+    const ticket=epoch;
+    quizAudio=new Audio(lesson.clips[at][0]);
+    quizAudio.playbackRate=rate;
+    status.textContent='Đang tải…';
+    quizAudio.play().then(()=>{if(ticket===epoch)status.textContent=''}).catch(()=>{
+     if(ticket===epoch)status.textContent='Không phát được. Hãy kiểm tra kết nối và thử lại.';
+    });
+   },'quiz-listen');
+  }
   for(const [n,text] of options.entries()){
    const picked=answers[at]===n;
    const b=button(holder,(picked?'Bạn chọn · ':'')+text,()=>{
@@ -475,8 +545,8 @@ function review(){
    const result=el(holder,'p',(answers[at]===correct?'Đúng. ':'Chưa đúng. ')+options[correct]+' · '+explain);
    result.setAttribute('role','status');
   }
-  if(at>0)button(controls,'Câu trước',()=>{at--;display()});
-  if(at<bank.length-1)button(controls,'Câu sau',()=>{at++;display()});
+  if(at>0)button(controls,'Câu trước',()=>{stop();at--;display()});
+  if(at<bank.length-1)button(controls,'Câu sau',()=>{stop();at++;display()});
   if(done(at))button(controls,'Làm lại câu này',()=>{delete answers[at];db.setItem(saved,JSON.stringify(answers));display()});
   score();best();
  }
@@ -723,7 +793,7 @@ function pictureLab(){
  if(skill===4)quiz();else showList();
 }
 async function init(){
- const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json'+(f==='index'?'?v=class1':''));if(!r.ok)throw Error();return r.json()};
+ const get=async f=>{const r=await fetch('assets/textbook/'+f+'.json'+ '?v=beginner1');if(!r.ok)throw Error();return r.json()};
  const [catalog,data,store]=await Promise.all([get('index'),get(level+'-'+unit),currentStore()]);
  db=store;lesson=data;lines=lesson.lines;
  const last=Number(db.getItem('textbook.last'));
@@ -750,6 +820,7 @@ async function init(){
  work.replaceChildren();
  const sources=[["1hlflQp19sBcQW6aMwJrceLzYaiVqMjxS", "1MeRUOkYMenBE-Kk8aBeOL9MctoBN-OYy", "1gK2WPTDgb5scUyGBHnHw4zwppyd0bGB8"], ["1oecbicVHE97dSml3GK22SbNHj0bkrajv", "1Dd7DLdXHfFTJNAhFk8zNKgNctTO_ZJ4R", "1jx24jOx-veFbZDWyuM7ht1de46rTi7Z7"], ["1p3MDH6k2tNPKypxI5PHHWuBwNj6ACoBC", "1A3qY4yyiiM-omOCSlwsRx6U_vaivczTH", "1EVpi_ryBMEF0t4AJE3zjNKfxpmU9idos"], ["1Yx3bCpHUfFjqQChQVAixRZ9skOt_Prz9", "1fY6rn06a4iQ1TAbXhxCwFCZi3cFRDboF", "1ZFQgkeEuwskCi01L60VSCyX3j8tVj5ux"], ["1TyPUx6gog4uYRHkTW59JOw0QQ5DVsU_w", "1d1ZVzl2X2DzUzYUUzSQuyV3eVW9wwSP8", "1NYqLLHvwrQH3rrgabRkJnvpdvS7HEvZU"], ["1jrpghLnmJDe60iqDbwIYfRnKhIhq19UQ", "12DI9e1zsXB6QUBFElew_3yEkXCAu0xLe", "1bSv0IAcHFQXDXRyBEIfnaw9bBn5DxVZY"]][level-1];
  classroom(page,sources);
+ if(lesson.studio)beginner(page);
  if(level===1&&unit<=2){focus();if(skill===1)pictureLab()}
  [study,study,roleplay,listen,read,write][skill-1]();
  if(first){
@@ -769,7 +840,7 @@ async function init(){
   const b=button(offline,audio?'Tải kèm MP3 của MR LEE':'Tải bản chữ',async()=>{
    b.disabled=true;message.textContent='Đang chuẩn bị…';
    try{
-    const {download}=await import('./portable.js');
+    const {download}=await import('./portable.js?v=beginner1');
     await download(lesson,title+' · '+vi,level+'-'+unit,audio);
     message.textContent='Đã yêu cầu tải. Kiểm tra mục Tải xuống của trình duyệt.';
    }catch{message.textContent='Chưa tạo được tệp. Kiểm tra mạng rồi thử lại hoặc tải bản chữ.'}
