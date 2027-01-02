@@ -39,3 +39,4 @@ main{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 input[type=checkbox]{vertical-align:middle;min-height:22px;width:20px;accent-color:var(--accent)}
 .actions label{padding:6px 0}
 .go{display:inline-block;margin:6px 0}
+body:has(#mr4-switcher-toggle) header #theme{display:none!important}
